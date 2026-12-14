@@ -434,10 +434,22 @@ button:disabled {
 /* Sign-in scene: the arch draws itself once and the sun comes up behind it. */
 .scene-arch {
   stroke-dasharray: 1;
-  animation: scene-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scene-draw 2.8s cubic-bezier(0.25, 0.15, 0.6, 1) 0.2s both;
+}
+/* Each cable, then each stage, appears as the arch reaches it. */
+.scene-stop {
+  animation: scene-fade 0.45s ease-out calc(0.2s + var(--stop) * 0.85s) backwards;
+}
+.scene-hanger {
+  animation: scene-fade 0.4s ease-out calc(0.3s + var(--at) * 2.4s) backwards;
 }
 .scene-sun {
-  animation: scene-rise 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scene-rise 3.8s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes scene-draw {
   from {
@@ -446,11 +458,13 @@ button:disabled {
 }
 @keyframes scene-rise {
   from {
-    transform: translateY(48px);
+    transform: translateY(96px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-arch,
+  .scene-hanger,
+  .scene-stop,
   .scene-sun {
     animation: none;
   }

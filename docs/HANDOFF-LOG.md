@@ -405,3 +405,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Not yet checked on a phone, Safari or a projector. The panel is hidden below 1024px, as before.
 - **Next person, start here:** Look at the sign-in page on the demo laptop and projector.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : sign-in animation, a stuck button and the sidebar logo
+
+- **Did:** The sign-in panel animates slower and in order (decision 26). Fixed the sign-in button spinning for ever after the Back button (`ce3a119`). The sidebar draws a heavier mark, sharp when collapsed (`d164189`). Retook the README screenshots. 29 browser tests passed locally.
+- **Left unfinished:** The video and the deck show the old design. On a phone the leave calendar opens at April.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Not yet checked on a phone, Safari or a projector.
+- **Next person, start here:** Look at the sign-in page and the collapsed sidebar on the demo laptop and projector.
+- **Setup to refresh:** none.

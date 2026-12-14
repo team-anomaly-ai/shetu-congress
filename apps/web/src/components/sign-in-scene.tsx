@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * The sign-in panel's bridge: the sidebar's sunset scene drawn large, with one pier for each stage
  * of a leave. Decorative, so the stage names below it are the only part read aloud.
@@ -20,7 +22,7 @@ const HANGERS = Array.from({ length: 29 }, (_, i) => PIERS[0] + 18 * (i + 1));
 export function SignInScene() {
   return (
     // Narrower on short screens so the scene never runs into the words above it.
-    <div className="mx-auto w-full max-w-[min(100%,88dvh)]">
+    <div className="scene-root mx-auto w-full max-w-[min(100%,88dvh)]">
       <svg aria-hidden viewBox="0 0 720 248" className="block w-full overflow-visible" fill="none">
         <defs>
           <radialGradient id="sun-glow">
@@ -33,9 +35,15 @@ export function SignInScene() {
             <stop offset="1" stopColor="#f0644f" />
           </linearGradient>
         </defs>
-        <g className="scene-sun">
-          <circle cx="500" cy="112" r="160" fill="url(#sun-glow)" />
-          <circle cx="500" cy="112" r="56" fill="url(#sun-face)" />
+        {/* Clipped at the deck, so the sun comes up from behind the horizon. */}
+        <clipPath id="sky">
+          <rect x="-400" y="-80" width="1520" height={DECK + 80} />
+        </clipPath>
+        <g clipPath="url(#sky)">
+          <g className="scene-sun">
+            <circle cx="500" cy="112" r="160" fill="url(#sun-glow)" />
+            <circle cx="500" cy="112" r="56" fill="url(#sun-face)" />
+          </g>
         </g>
         <path
           d="M40 196V166h22v-20h26v34h20v-52h18v-14h10v14h8v52h26v-30h34v18h22v-40h30v52h28v-24h18v-34h24v58h34v-44h16v-22h8v22h16v44h30v-28h38v28h24v-56h28v56h26v-36h30v20h22v-30h24v46h36v26V196Z"
@@ -56,6 +64,8 @@ export function SignInScene() {
         {HANGERS.filter((x) => x < PIERS[3]).map((x) => (
           <line
             key={x}
+            className="scene-hanger"
+            style={{ "--at": (x - PIERS[0]) / (PIERS[3] - PIERS[0]) } as CSSProperties}
             x1={x}
             x2={x}
             y1={archY(x)}
@@ -82,16 +92,18 @@ export function SignInScene() {
           strokeLinecap="round"
           opacity="0.55"
         />
-        {PIERS.map((x) => (
-          <g key={x}>
+        {PIERS.map((x, i) => (
+          <g key={x} className="scene-stop" style={{ "--stop": i } as CSSProperties}>
             <line x1={x} x2={x} y1={DECK} y2={DECK + 30} stroke="#ffd1bd" strokeWidth="5" />
             <circle cx={x} cy={DECK} r="7" fill="#fff" stroke="#8c0622" strokeWidth="3" />
           </g>
         ))}
       </svg>
       <ol className="grid grid-cols-4 text-center text-xs font-semibold text-white/90">
-        {STAGES.map((s) => (
-          <li key={s}>{s}</li>
+        {STAGES.map((s, i) => (
+          <li key={s} className="scene-stop" style={{ "--stop": i } as CSSProperties}>
+            {s}
+          </li>
         ))}
       </ol>
     </div>
