@@ -18,7 +18,7 @@ const STAGES = [
   ],
   [
     "During leave",
-    "Cover colleagues need no account: each gets a signed link to a phone page with only their own duties and an Ask the handover box. Answers cite their sources, or the question is refused and goes to the manager. Changes are reported in one plain sentence.",
+    "Cover colleagues need no account: each gets a signed link to a phone page listing their own duties, with an Ask the handover box. Answers cite their sources, or the question is refused and recorded for the manager. Changes are reported in one plain sentence.",
   ],
   [
     "At return",
@@ -179,7 +179,14 @@ export default function DocsPage() {
             </li>
             <li>
               Ask the handover retrieves passages from that leave&rsquo;s own sources with keyword search and
-              answers only from them, citing each one. When nothing fits it refuses and tells the manager.
+              answers only from them, citing each one. When nothing fits it refuses and records the question
+              for the manager. Before searching, the model writes a line of context for each passage, used to
+              find it and never quoted (Contextual Retrieval).
+            </li>
+            <li>
+              Signed-in questions also get facts from a small knowledge graph of who covers each duty, built
+              in memory from the leave&rsquo;s records. There is no graph database, and no model builds the
+              graph.
             </li>
             <li>The AI never approves anything, and it never scores or ranks a person.</li>
           </ul>
@@ -200,8 +207,9 @@ export default function DocsPage() {
             </li>
             <li>
               Who sees what: the employee, the manager and HR of the same organization see the leave. A cover
-              colleague opens a link that shows only their own duties and stops working after the leave. The
-              person on leave is never contacted.
+              colleague opens a link that lists their own duties and stops working after the leave; the
+              question box on it searches the whole handover for that leave. The person on leave is never
+              contacted.
             </li>
             <li>
               Where the AI runs: in this demo, on cloud models (Groq, with Gemini as a fallback), so interview
@@ -216,8 +224,10 @@ export default function DocsPage() {
           <p>
             Retrieval for Ask the handover, on 30 hand-written questions over synthetic duties (10 per kind of
             question, plus 18 questions about things not in the leave, which must be refused). Measured on 10
-            Dec 2026. The embeddings column is a test with a local model and is not in the product yet; its
-            threshold was chosen on the same small set, so read it as an indication.
+            Dec 2026. The embeddings column is a test with a local model; the option is built but switched off
+            in the live demo, and its threshold was chosen on the same small set. On 14 Dec, adding the
+            model-written context to keyword search found reworded questions first 40 to 70% of the time over
+            three runs, against 10% without it.
           </p>
           <div
             role="region"
@@ -229,7 +239,7 @@ export default function DocsPage() {
               <thead>
                 <tr className="border-b border-line text-left text-muted-foreground">
                   <th className="px-4 py-2.5 font-semibold">Question</th>
-                  <th className="px-4 py-2.5 font-semibold">Keyword search (in the product)</th>
+                  <th className="px-4 py-2.5 font-semibold">Keyword search alone</th>
                   <th className="px-4 py-2.5 font-semibold">Embeddings (tested)</th>
                 </tr>
               </thead>
