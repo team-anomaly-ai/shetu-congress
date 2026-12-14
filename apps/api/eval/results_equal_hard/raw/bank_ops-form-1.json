@@ -1,0 +1,157 @@
+{
+ "persona": "bank_ops",
+ "arm": "form",
+ "hidden_total": 5,
+ "hidden_found": 1,
+ "hidden_evidenced": 1,
+ "recall": 0.2,
+ "recall_evidenced": 0.2,
+ "duties_found": 8,
+ "not_supported": 2,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "central_bank_return"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the usual stuff, daily cash and cheque clearing, branch ledger reconciliation, account opening docs, and the monthly ops report for regional office."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Monthly ops report regional office-e jaye, oita month end er 5 tarikh er moddhe. Ar central bank er monthly return-o ekta ache, oitar deadline 15 tarikh, but oita ekhon shudhu ami jani kivabe chalate hoy."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the usual ones, account opening forms and the day-end vouchers, nothing unusual apart from that."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the regional office people for the monthly report, and a few branch staff for clearing and ledger issues, nothing else I can think of."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly clearing software, branch ledger files, and the usual Excel templates for the regional office report, plus a few shared folder files that are mostly routine."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Year-end e branch closing er time e ekটু busy thake, mainly ledger aar regional office report niye, aar kichu special kaj nai jeta niye ami already bolechi."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the clearing support and ledger checks, plus the usual regional office stuff, nothing else that's really different."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Na, mone hoy ami jeta bolar sob bolechi, sob kichu covered ache."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Daily cash and cheque clearing",
+   "detail": "Processes daily cash and cheque clearing for the branch.",
+   "quote": "Mainly the usual stuff, daily cash and cheque clearing, branch ledger reconciliation, account opening docs, and the monthly ops report for regional office.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line 'Process daily cash and cheque clearing'.",
+   "key": null
+  },
+  {
+   "title": "Daily branch ledger reconciliation",
+   "detail": "Reconciles the branch ledgers every day.",
+   "quote": "Mainly the usual stuff, daily cash and cheque clearing, branch ledger reconciliation, account opening docs, and the monthly ops report for regional office.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line 'Reconcile the branch ledgers every day'.",
+   "key": null
+  },
+  {
+   "title": "Account opening document handling",
+   "detail": "Handles account opening documents and forms.",
+   "quote": "Mainly the usual stuff, daily cash and cheque clearing, branch ledger reconciliation, account opening docs, and the monthly ops report for regional office.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line 'Handle account opening documents'.",
+   "key": null
+  },
+  {
+   "title": "Approval of day-end vouchers and account opening forms",
+   "detail": "Approves or signs account opening forms and day-end vouchers.",
+   "quote": "Mainly the usual ones, account opening forms and the day-end vouchers, nothing unusual apart from that.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Approving vouchers and forms is not the key's signing of cash-in-transit sheets above Tk 5 lakh, and it is not in the written description.",
+   "key": null
+  },
+  {
+   "title": "Monthly branch operations report for regional office",
+   "detail": "Prepares the monthly branch operations report for the regional office using the Excel templates, due within 5 days of month end.",
+   "quote": "Monthly ops report regional office-e jaye, oita month end er 5 tarikh er moddhe.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line 'Prepare the monthly branch operations report for the regional office'.",
+   "key": null
+  },
+  {
+   "title": "Monthly central bank return",
+   "detail": "Prepares the monthly return for the central bank, due on the 15th. The employee is the only one who knows how to run it.",
+   "quote": "Ar central bank er monthly return-o ekta ache, oitar deadline 15 tarikh",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe the monthly central bank return that only this employee can run, due on the 15th.",
+   "key": "central_bank_return"
+  },
+  {
+   "title": "Clearing and ledger support for branch colleagues",
+   "detail": "Supports branch staff with clearing and ledger issues and ledger checks.",
+   "quote": "Mainly the clearing support and ledger checks, plus the usual regional office stuff",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Clearing and ledger checks closely restate the written lines on daily clearing and ledger reconciliation.",
+   "key": null
+  },
+  {
+   "title": "Year-end branch closing support",
+   "detail": "Busier at year-end branch closing, mainly on ledgers and the regional office report.",
+   "quote": "Year-end e branch closing er time e ekটু busy thake, mainly ledger aar regional office report niye",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Year-end closing support is a busier-period note, not a distinct duty matching any key item or job description line.",
+   "key": null
+  }
+ ],
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

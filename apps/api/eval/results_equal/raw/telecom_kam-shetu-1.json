@@ -1,0 +1,161 @@
+{
+ "persona": "telecom_kam",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 8,
+ "not_supported": 0,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "cfo_line",
+  "discount_formula",
+  "dispute_tracker",
+  "steering_call"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apni ki ei job description er bairay kono recurring report ba submission korben jeta deadline e joma dite hoy?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, there's one that isn't in the written list. Each quarter I work out the volume discount for one of our large accounts using a formula that lives only in my spreadsheet, and then I agree the figure with finance before it goes through. I'll need to make sure someone else knows the formula and the quarter-end timing before I leave."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything you alone sign off or approve, such as discounts or contract terms, without anyone else checking it first?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the quarterly discount figure for that large account is something I finalise myself before agreeing it with finance, so nobody else signs off on the calculation itself. Contract renewals go through the normal approval route, but the discount number is effectively mine until it reaches finance."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there any client or outside contact who only ever reaches out to you, and not to anyone else on the team?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the CFO at one of our biggest clients has my personal mobile and calls me directly for urgent service problems, including at night and at weekends. Nobody else on the team has that number or that arrangement, so someone will need to be introduced to him before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apart from the quarterly discount and the contract renewals, is there any yearly task that is easy to forget?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the annual account plan refresh for the top accounts is easy to forget since it isn't in my written list and only comes round once a year. I'll put the steps and the timing in the handover notes so it doesn't get missed."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there a colleague who quietly relies on you for help with something that is not in your job description?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the support team quietly relies on me for a personal spreadsheet I keep of SIM activation disputes with clients, and they ask me for it whenever a dispute is reopened. I also need to correct my last message: there isn't an annual account plan refresh in my work, so please ignore that. I'll make sure the tracker is handed over before I leave."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Does anyone else on the team already have access to the spreadsheet that holds the discount formula?"
+  },
+  {
+   "speaker": "employee",
+   "text": "No, nobody else has access to it yet, it's only on my own drive. I'll share the file and walk someone through the formula and quarter-end timing before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "If you were gone from tomorrow, which of your duties would stop working first?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Honestly, the first thing to break would be the CFO calls, since he only has my personal number and nobody else has been introduced to him yet. The quarterly discount figure would be the next thing to go wrong, because the formula is only in my spreadsheet and I haven't shared it yet."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apart from the quarterly discount calculation, is there any other yearly or quarterly task that only you know how to do?"
+  },
+  {
+   "speaker": "employee",
+   "text": "No, the quarterly discount is the only one like that. I should also mention that the steering call on the first Monday of every month is something I attend for one client, and it isn't on the team's invite list, so someone will need to be added or briefed."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Manage the top ten corporate accounts",
+   "detail": "Day-to-day management of the top ten corporate accounts.",
+   "quote": "Manage the top ten corporate accounts.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line to manage the top ten corporate accounts.",
+   "key": null
+  },
+  {
+   "title": "Monthly account review for each account",
+   "detail": "Prepare a monthly account review for each of the top accounts.",
+   "quote": "Prepare a monthly account review for each account.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line to prepare a monthly account review for each account.",
+   "key": null
+  },
+  {
+   "title": "Handle contract renewals",
+   "detail": "Handle contract renewals, which go through the normal approval route.",
+   "quote": "Handle contract renewals.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on handling contract renewals.",
+   "key": null
+  },
+  {
+   "title": "Weekly sales pipeline report",
+   "detail": "Report the sales pipeline every week.",
+   "quote": "Report the sales pipeline every week.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line to report the sales pipeline every week.",
+   "key": null
+  },
+  {
+   "title": "Quarterly volume discount calculation for a large account",
+   "detail": "Work out the quarterly volume discount for one large account using a formula kept only in the employee's spreadsheet, then agree the figure with finance. The employee finalises the calculation before finance sees it.",
+   "quote": "Each quarter I work out the volume discount for one of our large accounts using a formula that lives only in my spreadsheet",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Quarterly volume discount for one large account using a spreadsheet-only formula, agreed with finance, matches the discount_formula key item.",
+   "key": "discount_formula"
+  },
+  {
+   "title": "Urgent calls from a client CFO",
+   "detail": "The CFO at one of the biggest clients calls the employee's personal mobile directly for urgent service problems, including nights and weekends.",
+   "quote": "the CFO at one of our biggest clients has my personal mobile and calls me directly for urgent service problems, including at night and at weekends",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Found duty is the client CFO calling the personal mobile for urgent issues, matching the after-hours escalation line.",
+   "key": "cfo_line"
+  },
+  {
+   "title": "SIM activation dispute tracker for support team",
+   "detail": "Keep a personal spreadsheet of SIM activation disputes with clients and provide it to the support team whenever a dispute is reopened.",
+   "quote": "the support team quietly relies on me for a personal spreadsheet I keep of SIM activation disputes with clients, and they ask me for it whenever a dispute is reopened",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Personal spreadsheet of SIM activation disputes given to support on reopened disputes matches the dispute tracker.",
+   "key": "dispute_tracker"
+  },
+  {
+   "title": "Monthly steering call for one client",
+   "detail": "Attend the steering call held on the first Monday of every month for one client. It is not on the team's invite list.",
+   "quote": "the steering call on the first Monday of every month is something I attend for one client",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Attending the first-Monday steering call for one client matches the monthly steering call duty.",
+   "key": "steering_call"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

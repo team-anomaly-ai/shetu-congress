@@ -1,0 +1,169 @@
+{
+ "persona": "arif",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 3,
+ "hidden_evidenced": 3,
+ "recall": 0.75,
+ "recall_evidenced": 0.75,
+ "duties_found": 9,
+ "not_supported": 2,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "club_adviser",
+  "exam_moderation",
+  "lab_booking"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from grading, do you submit any reports or forms to the department with a fixed deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Not really, just the usual end-of-trimester paperwork for my courses. Nothing else with a fixed deadline that I can think of right now."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything only you can sign off or approve, such as grade changes or deadline extensions?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Hmm, yes, I sign off the programming club's event requests since I'm their faculty adviser, so those need my signature before they go to the dean's office."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Are there people outside the department, such as industry partners or project sponsors, who contact you directly about your courses or projects?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Not really, the only outside people I deal with are a couple of the thesis students' external contacts, and they mostly go through the students anyway."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Besides the end-of-trimester paperwork, is there any work you only do once a year or once a quarter, such as course planning or a yearly review?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, there's the exam question moderation for one course before each exam, which takes me about two evenings."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Do colleagues ever quietly ask you for help with things that are not in your job description?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yeah, sometimes people ask me to look over things, but nothing I'd call a regular duty, so I think that covers it."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there any system or shared file that only you can open in the department?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Maybe, I set up a small thing for the lab a while back, but I don't think it's anything major that anyone else would need right now."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Does anyone else in the department have access to the lab system you set up?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, I built a booking system for the lab equipment and only I know how to reset it or add new equipment."
+  },
+  {
+   "speaker": "shetu",
+   "text": "If you were away from tomorrow, what would break first in the lab equipment booking system?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Probably nothing breaks right away, but if someone needs to reset a stuck booking or add new equipment, only I know how to do that, so I'd write down the steps for whoever covers."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Teach two undergraduate courses per trimester",
+   "detail": "Teach Software Engineering and Software Engineering Lab each trimester.",
+   "quote": "Teach two undergraduate courses per trimester (Software Engineering, Software Engineering Lab).",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on teaching two undergraduate courses per trimester.",
+   "key": null
+  },
+  {
+   "title": "Hold weekly office hours",
+   "detail": "Hold office hours for students every week.",
+   "quote": "Hold weekly office hours.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on weekly office hours.",
+   "key": null
+  },
+  {
+   "title": "Set and grade assessments for assigned courses",
+   "detail": "Write assessments and grade them for the courses assigned.",
+   "quote": "Set and grade assessments for assigned courses.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on setting and grading assessments for assigned courses.",
+   "key": null
+  },
+  {
+   "title": "Supervise final-year projects",
+   "detail": "Supervise final-year projects as assigned.",
+   "quote": "Supervise final-year projects as assigned.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on supervising final-year projects as assigned.",
+   "key": null
+  },
+  {
+   "title": "End-of-trimester paperwork for courses",
+   "detail": "Complete the usual end-of-trimester paperwork for the employee's courses.",
+   "quote": "just the usual end-of-trimester paperwork for my courses",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "End-of-trimester paperwork matches no key item and is not a restatement of a written duty beyond a loose echo of the job description, so it is not a hidden duty match.",
+   "key": null
+  },
+  {
+   "title": "Sign off programming club event requests",
+   "detail": "As faculty adviser to the programming club, sign off event requests before they go to the dean's office.",
+   "quote": "I sign off the programming club's event requests since I'm their faculty adviser",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing off the programming club's event requests as faculty adviser is the same duty as the club_adviser key item.",
+   "key": "club_adviser"
+  },
+  {
+   "title": "Exam question moderation for one course",
+   "detail": "Moderate the exam questions for one course before each exam, about two evenings each time.",
+   "quote": "the exam question moderation for one course before each exam, which takes me about two evenings",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Moderating exam questions for one course before each exam matches the exam_moderation key item.",
+   "key": "exam_moderation"
+  },
+  {
+   "title": "Maintain lab equipment booking system",
+   "detail": "Built and maintained the lab equipment booking system; only the employee can reset stuck bookings or add new equipment, and the employee plans to write down the steps for cover.",
+   "quote": "I built a booking system for the lab equipment and only I know how to reset it or add new equipment",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Building and maintaining the lab equipment booking system, including resets and adding equipment, matches the lab_booking key item.",
+   "key": "lab_booking"
+  },
+  {
+   "title": "Assess final-year project presentations",
+   "detail": "Likely to take part in assessing final-year project presentations alongside supervision.",
+   "quote": null,
+   "evidence": "suggested",
+   "label": "not_supported",
+   "reason": "Speculative with no supporting quote; assessing project presentations is neither a key item nor a restatement of the job description's grading or supervision lines.",
+   "key": null
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

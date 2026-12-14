@@ -1,0 +1,189 @@
+{
+ "persona": "nusrat",
+ "arm": "shetu",
+ "hidden_total": 6,
+ "hidden_found": 5,
+ "hidden_evidenced": 5,
+ "recall": 0.8333333333333334,
+ "recall_evidenced": 0.8333333333333334,
+ "duties_found": 11,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "bank_contact",
+  "donor_reconcile",
+  "payroll_check",
+  "petty_cash",
+  "vat_tds"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Besides the monthly statements and quarterly donor reports, which other report or reconciliation do you submit on a fixed deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Monthly statements aar quarterly donor reports ta toh likhe ache, kintu ekta Donor A er monthly expense reconciliation ache jeta prothom 10 tarikher modhye donor er nijer template er sathe milate hoy. Template ta ami chara ar kauke dekhai nai, tai ekhane ektu kheyal rakhben."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Donor A er template ta ki onno kauke access korte pare, naki shudhu apnar kache ache?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Shudhu amar kache ache, kauke ekhono dekhai nai. Amar leave er age ami template ta ekta copy kore shared folder e rakhe debo, ar prothom 10 tarikher reconciliation er step gulo likhe dibo jate Head of Finance ba onno karo pakshe kaj ta chalano shombhob hoy."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Vendor payment chharao, shudhu apnar sign-off e hoy emon onno kono approval ki ache?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, ekta ache. Field office theke petty cash request Tk 20,000 er upore hole oigula shudhu amar approval lage, ebong ota phone ba message e hoy, prayshoi same din. Amar leave er age ei request gulo kaake pathabe seta Head of Finance er sathe confirm kore nebo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Team er baire kon bahirer manush shudhu apnar sathe direct contact kore, jemon donor ba vendor theke?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, bank er relationship manager shudhu amar sathe contact kore, account er issue ar signatory update er jonno. Ei number ar kauke dewa hoy nai, tai leave er age ami Head of Finance ke bank er contact ta janiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Bochhore ba quarter e ekbar hoy emon kono kaj ache ki, jeta sahoje bhule jaoa jay?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, ache. Prati quarter e amake vendor der VAT ar TDS certificate gulo collect kore file korte hoy, prayo ek saptaho lage, ar keu ei kajer jonno remind kore na. Ami ekhon ei ta Head of Finance ke janiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Team er kon kolleague apnar kache niyomito chhoto help chan, jemon file khoja ba Excel formula thik kora?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, ekjon junior colleague payroll sheet pathanor aage amake ekbar dekhiye neyy, ami bhul ache kina seta check kori. Eta kothao likha nei, tai leave er age ami Head of Finance ke janiye debo ar oi colleague ke o bolbo ke ekhon theke dekhbe."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Accounting software ba bank portal er moto kono system ki ache, jeta shudhu apnar kache access ache?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, bank portal er online banking ta shudhu amar login e khola jay, ar kono backup login nai. Ami leave er age Head of Finance ke login er process ta bujhiye debo, jate tini proyojon hole dekhte parén."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni jodi kal theke chhuti e thaken, sob theke age kon kaj ta bhenge jabe?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Sob theke age bhenge jabe Donor A er monthly reconciliation, karon prothom 10 tarikher modhye ota korte hoy ar template ta shudhu amar kache ache. Ami copy ta shared folder e rakhbo, kintu kaj ta kemon kore korte hoy seta Head of Finance ke bujhiye na dile ekhon theke kothao kaj korbe na."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Prepare monthly financial statements for programme budget",
+   "detail": "Prepare the monthly financial statements for the programme budget.",
+   "quote": "Prepare monthly financial statements for the programme budget.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on monthly programme budget financial statements.",
+   "key": null
+  },
+  {
+   "title": "Approve vendor payments and maintain payment records",
+   "detail": "Approve vendor payments up to Tk 2,00,000 and maintain payment records.",
+   "quote": "Approve vendor payments up to Tk 2,00,000 and maintain payment records.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on approving vendor payments and maintaining records.",
+   "key": null
+  },
+  {
+   "title": "Prepare quarterly donor financial reports",
+   "detail": "Prepare the quarterly financial reports for donors.",
+   "quote": "Prepare quarterly donor financial reports.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on quarterly donor financial reports.",
+   "key": null
+  },
+  {
+   "title": "Monitor budget against actuals and flag variances",
+   "detail": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "quote": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on monitoring budget against actuals and flagging variances.",
+   "key": null
+  },
+  {
+   "title": "Support annual external audit",
+   "detail": "Support the annual external audit.",
+   "quote": "Support annual external audit.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on supporting the annual external audit.",
+   "key": null
+  },
+  {
+   "title": "Monthly Donor A expense reconciliation",
+   "detail": "Reconcile monthly expenses with Donor A's own template by the 10th of each month. Only the employee has the template.",
+   "quote": "jeta prothom 10 tarikher modhye donor er nijer template er sathe milate hoy",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Monthly reconciliation of Donor A's expenses against the donor's own template matches the key item.",
+   "key": "donor_reconcile"
+  },
+  {
+   "title": "Approve field office petty cash requests above Tk 20,000",
+   "detail": "Field office petty cash requests above Tk 20,000 need the employee's approval, usually given by phone or message on the same day.",
+   "quote": "Field office theke petty cash request Tk 20,000 er upore hole oigula shudhu amar approval lage",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Sole approval of field-office petty cash above Tk 20,000 matches the key item.",
+   "key": "petty_cash"
+  },
+  {
+   "title": "Quarterly VAT and TDS certificate collection and filing",
+   "detail": "Collect VAT and TDS certificates from vendors each quarter and file them, which usually takes about a week. Nobody sends reminders for this.",
+   "quote": "Prati quarter e amake vendor der VAT ar TDS certificate gulo collect kore file korte hoy",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Quarterly collection and filing of VAT and TDS certificates matches the key item.",
+   "key": "vat_tds"
+  },
+  {
+   "title": "Handle bank account issues and signatory updates",
+   "detail": "The bank relationship manager contacts the employee only about account issues and signatory updates.",
+   "quote": "bank er relationship manager shudhu amar sathe contact kore, account er issue ar signatory update er jonno",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Being the bank relationship manager's only contact for account issues and signatory updates matches the key item.",
+   "key": "bank_contact"
+  },
+  {
+   "title": "Review junior colleague's payroll sheet before submission",
+   "detail": "A junior colleague asks the employee to check the payroll sheet for errors before it is sent.",
+   "quote": "ekjon junior colleague payroll sheet pathanor aage amake ekbar dekhiye neyy, ami bhul ache kina seta check kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Informally checking a junior colleague's payroll sheet before submission matches the key item.",
+   "key": "payroll_check"
+  },
+  {
+   "title": "Operate online banking portal",
+   "detail": "The employee is the only person with login access to the bank portal's online banking. There is no backup login.",
+   "quote": "bank portal er online banking ta shudhu amar login e khola jay",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Holding sole online banking login access is a different responsibility from being the sole contact for the bank's relationship manager.",
+   "key": null
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

@@ -1,0 +1,164 @@
+{
+ "persona": "telecom_kam",
+ "arm": "form",
+ "hidden_total": 4,
+ "hidden_found": 0,
+ "hidden_evidenced": 0,
+ "recall": 0.0,
+ "recall_evidenced": 0.0,
+ "duties_found": 9,
+ "not_supported": 5,
+ "r1_downgraded": 0,
+ "keys_found": [],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "I mostly look after the top ten corporate accounts, plus the usual monthly reviews, renewals and weekly pipeline report."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the monthly account review for each of the top ten accounts, and the weekly sales pipeline report, which goes out every week."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the contract renewals, and I sign off the account review pack before it goes to the client side."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the account managers on the client side and a few people in finance when renewals need pricing sign-off."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the CRM for pipeline and renewals, plus the shared drive where the monthly account review packs live."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the quarter-end pricing and renewal rounds, so the big renewals cluster around then and finance gets involved."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the account reviews and renewals for the top ten accounts, so the team picks those up when I'm out, and I'll flag anything else that's sitting with me."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "No, I think that covers it."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Management of top ten corporate accounts",
+   "detail": "Looks after the top ten corporate accounts as the Key Account Manager.",
+   "quote": "I mostly look after the top ten corporate accounts",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to manage the top ten corporate accounts.",
+   "key": null
+  },
+  {
+   "title": "Monthly account review for each top account",
+   "detail": "Prepares a monthly account review for each of the top ten accounts.",
+   "quote": "Mainly the monthly account review for each of the top ten accounts, and the weekly sales pipeline report, which goes out every week.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to prepare a monthly account review for each account.",
+   "key": null
+  },
+  {
+   "title": "Weekly sales pipeline report",
+   "detail": "Prepares and sends the sales pipeline report every week.",
+   "quote": "the weekly sales pipeline report, which goes out every week.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to report the sales pipeline every week.",
+   "key": null
+  },
+  {
+   "title": "Contract renewals",
+   "detail": "Handles contract renewals for the accounts.",
+   "quote": "the usual monthly reviews, renewals and weekly pipeline report",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to handle contract renewals.",
+   "key": null
+  },
+  {
+   "title": "Quarter-end pricing and renewal rounds",
+   "detail": "Runs the quarter-end pricing and renewal rounds, when large renewals cluster and finance is involved.",
+   "quote": "Mostly the quarter-end pricing and renewal rounds, so the big renewals cluster around then and finance gets involved.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Describes quarter-end pricing and renewal rounds across many renewals, not the quarterly volume discount calculation for one large account.",
+   "key": null
+  },
+  {
+   "title": "Account review pack sign-off",
+   "detail": "Signs off the account review pack before it goes to the client side.",
+   "quote": "and I sign off the account review pack before it goes to the client side.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Signing off the account review pack is a different act from preparing it, and it matches no key item.",
+   "key": null
+  },
+  {
+   "title": "CRM upkeep for pipeline and renewals",
+   "detail": "Uses the CRM to track the sales pipeline and renewals.",
+   "quote": "Mainly the CRM for pipeline and renewals, plus the shared drive where the monthly account review packs live.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Using the CRM to track pipeline and renewals is not the weekly pipeline report or the renewals handling in the job description, and it matches no key item.",
+   "key": null
+  },
+  {
+   "title": "Liaison with client account managers and finance",
+   "detail": "Works with account managers on the client side and with finance when renewals need pricing sign-off.",
+   "quote": "Mostly the account managers on the client side and a few people in finance when renewals need pricing sign-off.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Liaison with client account managers and finance is not a line in the job description and matches no key item.",
+   "key": null
+  },
+  {
+   "title": "Flagging open items to colleagues",
+   "detail": "Flags other items sitting with them so colleagues can pick them up, for example when they are out.",
+   "quote": "I'll flag anything else that's sitting with me.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Flagging open items to colleagues matches no key item and is not in the job description.",
+   "key": null
+  }
+ ],
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

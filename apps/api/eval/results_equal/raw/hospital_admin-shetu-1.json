@@ -1,0 +1,170 @@
+{
+ "persona": "hospital_admin",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 9,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "doctor_payments",
+  "infection_report",
+  "night_swaps",
+  "oxygen_vendor"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from the monthly administration report, do you send any other report or submission on a fixed deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, মাসিক প্রশাসনিক রিপোর্ট ছাড়াও প্রতি তিন মাস পর পর মন্ত্রণালয়ের জন্য সংক্রমণ নিয়ন্ত্রণ রিপোর্টটা আমাকেই তৈরি করতে হয়। এর জন্য তিনটি ওয়ার্ড থেকে সংখ্যা সংগ্রহ করে সেগুলো সাজাতে হয়, তাই ডেডলাইনের আগে ওয়ার্ডগুলোকে একটু মনে করিয়ে দিতে হবে।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "অফিসের কেনাকাটা বা ক্রয়ের অনুরোধ ছাড়া আর কোন কাজে শুধু আপনারই অনুমোদন বা স্বাক্ষর লাগে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, প্রতি মাসের ৫ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট আমাকে তৈরি করে পরিচালকের স্বাক্ষরের জন্য নিয়ে যেতে হয়। এটা কেনাকাটার বাইরের কাজ, কিন্তু ৫ তারিখ পার হলে ডাক্তারদের পেমেন্ট আটকে যেতে পারে, তাই এটা আগে বুঝিয়ে দেওয়া দরকার।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "ভিজিটিং ডাক্তারদের পেমেন্ট নিয়ে হাসপাতালের বাইরের কেউ কি সরাসরি আপনার কাছে যোগাযোগ করেন?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, ভিজিটিং ডাক্তারদের কেউ কেউ পেমেন্ট নিয়ে সরাসরি আমাকে ফোন বা মেসেজ করেন, বিশেষ করে মাসের শুরুতে। আমি সাধারণত তাদের বিল মিলিয়ে দেখি, তাই কারো সাথে কথা হলে তাদের নামগুলোও আপনাকে একটা তালিকায় দিয়ে যাব।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "ভিজিটিং ডাক্তারদের বিল মেলানোর বাইরে আপনার কোনো কাজ কি বছরে একবার বা প্রতি কোয়ার্টারে হয়, যা সহজে মনে থাকে না?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, প্রতি কোয়ার্টারের সংক্রমণ নিয়ন্ত্রণ রিপোর্টটাই সবচেয়ে গুরুত্বপূর্ণ, যেটা আগে বলেছি। এর জন্য তিনটি ওয়ার্ড থেকে সংখ্যা নিতে হয়, তাই ওয়ার্ডগুলোর ইনচার্জদের নাম আর যোগাযোগের নম্বর একটা নোটে লিখে দিয়ে যাব।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "সহকর্মীদের মধ্যে কে কে আপনার কাছে নিয়মিত এমন সাহায্য চান, যা কাজের তালিকায় লেখা নেই?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, নার্সরা প্রায়ই আমার কাছে রাতের শিফট বদলের অনুরোধ করেন। নার্সিং রোস্টার আসলে নার্সিং অফিসের, কিন্তু আমি হাতে করে রোস্টারে বদল করে দিই। তাই এই অনুরোধগুলো কারা কখন করেছেন, সেটা একটা নোটে লিখে দিয়ে যাব।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "নার্সদের রাতের শিফট বদলের জন্য যে রোস্টার ফাইলটি আপনি হাতে বদলান, সেটি খুলতে কি শুধু আপনারই অ্যাক্সেস আছে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, নার্সিং রোস্টার ফাইলটি আমার কম্পিউটার থেকে খোলা যায়, অন্য কারো কাছে সম্ভবত অ্যাক্সেস নেই। আমার সিস্টেম লগইন আর পাসওয়ার্ডটাও আপনাকে আলাদা করে লিখে দিতে হবে, নইলে আপনি ফাইলে ঢুকতে পারবেন না।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "আপনি যদি আগামীকাল থেকে ছুটিতে যান, তাহলে অফিসের কোন কাজটি সবচেয়ে আগে আটকে যাবে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "সবচেয়ে আগে অক্সিজেন সিলিন্ডার রিফিলের কাজটি আটকে যাবে। সিলিন্ডার দশটির নিচে নামলে আমিই ভেন্ডরকে অর্ডার দিই, আর স্টক রুম এখন পর্যন্ত অন্য কেউ দেখেন না। তাই ভেন্ডরের যোগাযোগের নম্বর আর স্টক দেখার নিয়মটা আলাদা নোটে লিখে দেব।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "অক্সিজেন সিলিন্ডার অর্ডার দেওয়ার পর ভেন্ডরের কাছ থেকে সিলিন্ডার পৌঁছাতে সাধারণত কত দিন লাগে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "সাধারণত অর্ডার দেওয়ার পর একদিন থেকে দুই দিনের মধ্যে সিলিন্ডার পৌঁছে যায়, তবে ভেন্ডরের সাথে আগে থেকে কথা বলে নিলে ভালো হয়। আমি যোগাযোগের নম্বর আর আগের অর্ডারগুলোর তারিখ একটা নোটে লিখে দিয়ে যাব।"
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly duty roster for administrative staff",
+   "detail": "Prepare the monthly duty roster for administrative staff.",
+   "quote": "Prepare the monthly duty roster for administrative staff.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about the monthly duty roster for administrative staff.",
+   "key": null
+  },
+  {
+   "title": "Office supplies and purchase requests",
+   "detail": "Manage office supplies and purchase requests.",
+   "quote": "Manage office supplies and purchase requests.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about office supplies and purchase requests.",
+   "key": null
+  },
+  {
+   "title": "Visitor and vendor records",
+   "detail": "Keep the visitor and vendor records.",
+   "quote": "Keep the visitor and vendor records.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about keeping visitor and vendor records.",
+   "key": null
+  },
+  {
+   "title": "Monthly administration report for director",
+   "detail": "Prepare the monthly administration report for the director.",
+   "quote": "Prepare the monthly administration report for the director.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about the monthly administration report for the director.",
+   "key": null
+  },
+  {
+   "title": "Quarterly infection control report for ministry",
+   "detail": "Prepare the quarterly infection control report for the ministry by collecting and organising figures from three wards. Remind the wards before the deadline.",
+   "quote": "প্রতি তিন মাস পর পর মন্ত্রণালয়ের জন্য সংক্রমণ নিয়ন্ত্রণ রিপোর্টটা আমাকেই তৈরি করতে হয়",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Same work as the key's quarterly infection-control report to the ministry, compiled from figures collected from three wards.",
+   "key": "infection_report"
+  },
+  {
+   "title": "Visiting doctors payment sheet for director signature",
+   "detail": "Prepare the visiting doctors payment sheet on the 5th of each month and take it to the director for signature.",
+   "quote": "প্রতি মাসের ৫ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট আমাকে তৈরি করে পরিচালকের স্বাক্ষরের জন্য নিয়ে যেতে হয়",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Preparing the visiting doctors' payment sheet on the 5th for director signature is the same work as the key item.",
+   "key": "doctor_payments"
+  },
+  {
+   "title": "Reconciling visiting doctors' bills and payment queries",
+   "detail": "Check and reconcile visiting doctors' bills, and respond to doctors who call or message about payments, especially at the start of the month.",
+   "quote": "আমি সাধারণত তাদের বিল মিলিয়ে দেখি",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Checking bills and answering doctors' payment queries is related but is not the key's work of preparing the monthly payment sheet for signature.",
+   "key": null
+  },
+  {
+   "title": "Manual night shift swaps in nursing roster",
+   "detail": "Handle nurses' night shift change requests by changing the nursing roster file by hand. The roster file is accessible only from the employee's computer.",
+   "quote": "আমি হাতে করে রোস্টারে বদল করে দিই",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Hand-editing the nursing roster for nurses' night shift swap requests is the same work as the key item.",
+   "key": "night_swaps"
+  },
+  {
+   "title": "Oxygen cylinder refill ordering and stock check",
+   "detail": "When oxygen cylinders fall below ten, place the refill order with the vendor. The employee is currently the only person who checks the stock room.",
+   "quote": "সিলিন্ডার দশটির নিচে নামলে আমিই ভেন্ডরকে অর্ডার দিই",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Placing oxygen cylinder refill orders with the vendor when stock falls below ten matches the key item.",
+   "key": "oxygen_vendor"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

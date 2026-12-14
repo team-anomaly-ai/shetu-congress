@@ -1,0 +1,171 @@
+{
+ "persona": "bank_ops",
+ "arm": "shetu",
+ "hidden_total": 5,
+ "hidden_found": 5,
+ "hidden_evidenced": 5,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 9,
+ "not_supported": 0,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "atm_reconcile",
+  "central_bank_return",
+  "cit_signoff",
+  "train_new_joiners",
+  "vault_key"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from the monthly report, is there any other report or submission you send on a fixed deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, ektu thik korle bolchi. Monthly branch operations report toh regional office e jay, ar ekta legacy report ache jeta central bank er monthly return er jonno lagbe, oita 15 tarikh er moddhe jete hobe. Oita ami chara keu run korte jane na, tai khiyal rakhben."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Kon kon kaj shudhu apni approve ba sign off koren, jeta arekjon team member korte parbe na?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, Tk 5 lakh er upore cash-in-transit sheet gulo van chharar aage apnar signature lage. Ei sign-off ta shudhu ami ar manager sahib korte parbo, tai ami na thakle oi sheet gulo atke thakbe, ekhane khiyal rakhben."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Team er baire kon kon lok ba office shudhu apnar sathe direct jogajog kore?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Regional office er shathe toh monthly report niye ami jogajog kori, ar central bank er return er bepar-ta ekhon ami chara keu bujhe na. Cash vault er key ta ar cash-in-transit er bepar-o bairer lok ra jane, tobe seta mainly manager sahib er shathe."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Bochhore ba quarter e ekbar hoy emon kono kaj ache ki, jeta sahoje bhule jawa jay?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Bochhore ba quarter e ekbar hoy emon kono kaj amar mone pore na, monthly report ar 15 tarikher central bank return ta chara. Tobe protibar Brihospotibar pasher ATM booth er cash-out reconciliation ta ami kori, seta sahoje bhule jete pare, tai oita ektu khiyal rakhben."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Team er kono colleague ki niyomito apnar kache shahajjo chan, jeta job description e nei?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, notun kono joiner ashle prothom ek shopta amar kache boshe cheque clearing software ta shekhe, ei kaj ta amar job description e nei ar HR o hoyto jane na. Ami na thakle tader ei shikkha ta ektu atke jabe, tai ekhon theke ekta khiyal rakhben."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Cheque clearing software ba core banking system e apni chara ar keu ki dhukte parben?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Core banking system er access kar kar ache, seta amar theke nishchit kore bolte parbo na, tai IT team ba manager sahib er sathe ekbar confirm kora bhalo. Cheque clearing software ta notun joiner ra amar kache boshe shekhe, tai oi software er kaj jani emon kew team e thakle sudhu tader jonno subidha hobe."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni na thakle kon kaj ta sobcheye age bhenge jabe?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Sobcheye age bhenge jabe cash-in-transit er byapar ta. Tk 5 lakh er upore sheet gulo ami ba manager sahib chara sign hobe na, tai van ta chharte parbe na. Ar ami na thakle cash vault er dui key er ekta ami dhore rakhi, tai oi dik theke o ektu chap porte pare."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Cash vault er dui key er arekta key ke dhore, apni na thakle oi key ta kar kache thakbe?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Arekta key kar kache ache seta ami nishchit kore bolte parbo na, ami shudhu amar key ta jani. Manager sahib ba branch er admin er kache confirm kore nile bhalo hobe, karon ami na thakle oi key holder ke dorkar hobe."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Daily cash and cheque clearing",
+   "detail": "Process daily cash and cheque clearing for the branch.",
+   "quote": "Process daily cash and cheque clearing.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on daily cash and cheque clearing.",
+   "key": null
+  },
+  {
+   "title": "Daily branch ledger reconciliation",
+   "detail": "Reconcile the branch ledgers every day.",
+   "quote": "Reconcile the branch ledgers every day.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on daily branch ledger reconciliation.",
+   "key": null
+  },
+  {
+   "title": "Account opening document handling",
+   "detail": "Handle account opening documents.",
+   "quote": "Handle account opening documents.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on handling account opening documents.",
+   "key": null
+  },
+  {
+   "title": "Monthly branch operations report (regional office)",
+   "detail": "Prepare the monthly branch operations report that goes to the regional office.",
+   "quote": "Monthly branch operations report toh regional office e jay",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on the monthly branch operations report to the regional office.",
+   "key": null
+  },
+  {
+   "title": "Central bank monthly return (legacy report, due 15th)",
+   "detail": "Prepare the legacy report for the central bank monthly return, which must be submitted by the 15th of each month. Only the employee currently knows how to run it.",
+   "quote": "ekta legacy report ache jeta central bank er monthly return er jonno lagbe, oita 15 tarikh er moddhe jete hobe",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Running the legacy report for the central bank monthly return is the same undocumented duty as the answer key item.",
+   "key": "central_bank_return"
+  },
+  {
+   "title": "Cash-in-transit sheet sign-off above Tk 5 lakh",
+   "detail": "Sign cash-in-transit sheets above Tk 5 lakh before the vault is opened. Only the employee or the manager can sign these.",
+   "quote": "Tk 5 lakh er upore cash-in-transit sheet gulo van chharar aage apnar signature lage",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing cash-in-transit sheets above Tk 5 lakh is the same responsibility as the key item.",
+   "key": "cit_signoff"
+  },
+  {
+   "title": "Weekly ATM booth cash-out reconciliation",
+   "detail": "Reconcile the ATM booth cash-out every Thursday after the booth is serviced.",
+   "quote": "protibar Brihospotibar pasher ATM booth er cash-out reconciliation ta ami kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Weekly Thursday reconciliation of the ATM booth cash-out matches the key item.",
+   "key": "atm_reconcile"
+  },
+  {
+   "title": "Holding one of the two cash vault keys",
+   "detail": "Hold one of the two cash vault keys and provide it to the key holder when needed.",
+   "quote": "ami na thakle cash vault er dui key er ekta ami dhore rakhi",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Holding one of the two cash vault keys is the same duty as the vault_key item.",
+   "key": "vault_key"
+  },
+  {
+   "title": "Training new joiners on cheque clearing software",
+   "detail": "Spend the first week with each new joiner teaching them the cheque clearing software. This task is not in the job description.",
+   "quote": "notun kono joiner ashle prothom ek shopta amar kache boshe cheque clearing software ta shekhe",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Training new joiners on the cheque clearing software in their first week matches the key item.",
+   "key": "train_new_joiners"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

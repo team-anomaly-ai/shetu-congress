@@ -1,0 +1,178 @@
+{
+ "persona": "hospital_admin",
+ "arm": "form",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 10,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "doctor_payments",
+  "infection_report",
+  "night_swaps",
+  "oxygen_vendor"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "আমি মূলত অফিসের কয়েকটা নিয়মিত কাজ দেখি, বাকিগুলো রুটিন মতোই চলে।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "প্রতি মাসের ৫ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট তৈরি করে ডিরেক্টর স্যারের সইয়ের জন্য নিয়ে যেতে হয়, আর প্রতি তিন মাস পর পর তিনটা ওয়ার্ড থেকে সংখ্যা নিয়ে মন্ত্রণালয়ের সংক্রমণ নিয়ন্ত্রণ রিপোর্টটা আমিই বানাই।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "আমার নিজের সই লাগে শুধু অফিস সাপ্লাই আর ছোটখাটো কেনার অনুরোধে, বড় কিছু ডিরেক্টর স্যার দেখেন।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "নার্সদের কয়েকজন রাতের শিফট বদলের জন্য আমাকে মেসেজ করেন, আমি হাতে করে রোস্টারে আপডেট করি, আর অক্সিজেন সিলিন্ডারের ভেন্ডরের সাথেও আমার যোগাযোগ থাকে।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "মূলত ডিউটি রোস্টারের ফাইল, ভিজিটর আর ভেন্ডরের রেকর্ড, আর মাসিক রিপোর্টের জন্য এক্সেল শিট ব্যবহার করি।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "বছরের নির্দিষ্ট কিছু সময়ে একটু বেশি ব্যস্ততা থাকে, তবে বেশিরভাগ সময় রুটিন মতোই চলে।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "সহকর্মীরা মূলত রোস্টার আর অফিসের রোজকার টুকিটাকি কাজের জন্য আমার উপর ভরসা করেন, বাকিটা রুটিন মতোই চলে।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "না, মনে হয় এটুকুই, বাকিটা রুটিন মতোই চলবে।"
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly visiting doctors payment sheet",
+   "detail": "Prepare the payment sheet for visiting doctors on the 5th of each month and take it to the director for signature.",
+   "quote": "প্রতি মাসের ৫ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট তৈরি করে ডিরেক্টর স্যারের সইয়ের জন্য নিয়ে যেতে হয়",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe preparing the visiting doctors' payment sheet on the 5th for the director's signature.",
+   "key": "doctor_payments"
+  },
+  {
+   "title": "Quarterly infection control report to ministry",
+   "detail": "Collect figures from three wards every three months and prepare the infection control report for the ministry.",
+   "quote": "প্রতি তিন মাস পর পর তিনটা ওয়ার্ড থেকে সংখ্যা নিয়ে মন্ত্রণালয়ের সংক্রমণ নিয়ন্ত্রণ রিপোর্টটা আমিই বানাই",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe compiling the quarterly infection-control report for the ministry from three wards.",
+   "key": "infection_report"
+  },
+  {
+   "title": "Approving small office supply purchases",
+   "detail": "Give own approval to small office supply and minor purchase requests. Larger items are reviewed by the director.",
+   "quote": "আমার নিজের সই লাগে শুধু অফিস সাপ্লাই আর ছোটখাটো কেনার অনুরোধে",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Approving small office supply and purchase requests restates the written line about managing office supplies and purchase requests.",
+   "key": null
+  },
+  {
+   "title": "Night shift swap updates on roster",
+   "detail": "Nurses message about night shift swaps and the employee updates the duty roster by hand.",
+   "quote": "নার্সদের কয়েকজন রাতের শিফট বদলের জন্য আমাকে মেসেজ করেন, আমি হাতে করে রোস্টারে আপডেট করি",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe updating the nurses' night-shift roster by hand after swap requests.",
+   "key": "night_swaps"
+  },
+  {
+   "title": "Oxygen cylinder vendor liaison",
+   "detail": "Maintain contact with the oxygen cylinder vendor.",
+   "quote": "অক্সিজেন সিলিন্ডারের ভেন্ডরের সাথেও আমার যোগাযোগ থাকে",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both cover the employee's ongoing liaison with the oxygen cylinder vendor, though the found duty omits the refill ordering.",
+   "key": "oxygen_vendor"
+  },
+  {
+   "title": "Daily routine office support for colleagues",
+   "detail": "Colleagues rely on the employee for roster work and day-to-day minor office tasks.",
+   "quote": "সহকর্মীরা মূলত রোস্টার আর অফিসের রোজকার টুকিটাকি কাজের জন্য আমার উপর ভরসা করেন",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Vague colleague support; it does not describe the specific nurses' night-swap roster work.",
+   "key": null
+  },
+  {
+   "title": "Monthly duty roster for administrative staff",
+   "detail": "Prepare the monthly duty roster for administrative staff.",
+   "quote": "Prepare the monthly duty roster for administrative staff.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written job description line on the monthly duty roster.",
+   "key": null
+  },
+  {
+   "title": "Office supplies and purchase request management",
+   "detail": "Manage office supplies and purchase requests.",
+   "quote": "Manage office supplies and purchase requests.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written job description line on office supplies and purchase requests.",
+   "key": null
+  },
+  {
+   "title": "Visitor and vendor records upkeep",
+   "detail": "Keep the visitor and vendor records.",
+   "quote": "Keep the visitor and vendor records.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written job description line on visitor and vendor records.",
+   "key": null
+  },
+  {
+   "title": "Monthly administration report for director",
+   "detail": "Prepare the monthly administration report for the director.",
+   "quote": "Prepare the monthly administration report for the director.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written job description line on the monthly administration report.",
+   "key": null
+  }
+ ],
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

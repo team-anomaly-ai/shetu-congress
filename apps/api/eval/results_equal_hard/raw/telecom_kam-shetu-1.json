@@ -1,0 +1,150 @@
+{
+ "persona": "telecom_kam",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 2,
+ "hidden_evidenced": 2,
+ "recall": 0.5,
+ "recall_evidenced": 0.5,
+ "duties_found": 7,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "cfo_line",
+  "discount_formula"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apni ki monthly account review ta kivabe toiri koren, ar kon tool e?"
+  },
+  {
+   "speaker": "employee",
+   "text": "I use the standard monthly review template for each account and pull the usage and billing numbers from the usual reports. I can walk you through the template on a call before I go if that helps."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything you alone sign off or approve for these accounts, such as discounts or contract terms?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the contract renewals come through me, and I'll put together a list of anything else that needs sign-off before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there any client contact outside our team who only ever calls or emails you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, there's one client contact who sometimes reaches me directly rather than through the team, and I'll make sure that's in the handover notes before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which of the top ten accounts has the most renewal dates coming up in the next few months?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Honestly I'd have to check the renewal calendar, but I can pull the dates for the top ten accounts and send you the list before I leave."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Besides the monthly reviews and the weekly pipeline report, is there any yearly or quarterly account work that is easy to forget?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Apart from the usual account work, nothing else comes to mind right now, but I'll go through my notes and add anything I've missed to the handover."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Do colleagues often come to you for small favours outside your job description, such as a quick figure or a file?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yeah, now and then people ask me for a figure or a file, but mostly it's just the usual account stuff."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there a billing system or file for these accounts that only you can open?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Not really, the billing numbers come out of the shared reports that anyone on the team can open."
+  },
+  {
+   "speaker": "shetu",
+   "text": "If you were gone from tomorrow, which account task would stall first?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Probably the quarterly discount work for our biggest account, since that one only lives in my spreadsheet and I agree it with finance each quarter."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly account review for each account",
+   "detail": "Prepare the monthly review for each of the top ten accounts using the standard template, pulling usage and billing numbers from the usual reports.",
+   "quote": "I use the standard monthly review template for each account and pull the usage and billing numbers from the usual reports.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to prepare a monthly account review for each account.",
+   "key": null
+  },
+  {
+   "title": "Manage top ten corporate accounts",
+   "detail": "Day-to-day management of the top ten corporate accounts.",
+   "quote": "Manage the top ten corporate accounts.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line to manage the top ten corporate accounts.",
+   "key": null
+  },
+  {
+   "title": "Handle contract renewals",
+   "detail": "Handle renewals for the top accounts; renewals come through the employee.",
+   "quote": "Mainly the contract renewals come through me",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line to handle contract renewals.",
+   "key": null
+  },
+  {
+   "title": "Weekly sales pipeline report",
+   "detail": "Report the sales pipeline to management every week.",
+   "quote": "Report the sales pipeline every week.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line to report the sales pipeline every week.",
+   "key": null
+  },
+  {
+   "title": "Quarterly discount agreement for biggest account",
+   "detail": "Quarterly discount work for the biggest account, tracked in a personal spreadsheet and agreed with finance each quarter.",
+   "quote": "I agree it with finance each quarter",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Quarterly volume discount work for one large account, agreed with finance, matches the discount_formula key item.",
+   "key": "discount_formula"
+  },
+  {
+   "title": "Direct contact from one client",
+   "detail": "Handle the one client contact who reaches the employee directly instead of through the team.",
+   "quote": "there's one client contact who sometimes reaches me directly rather than through the team",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Handling the one client contact who reaches the employee directly matches the key's direct after-hours line from one client's CFO.",
+   "key": "cfo_line"
+  },
+  {
+   "title": "Ad hoc figure and file requests from colleagues",
+   "detail": "Colleagues sometimes ask the employee for a figure or a file related to the accounts.",
+   "quote": "people ask me for a figure or a file",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "General ad hoc figure and file requests from colleagues do not match the key's specific dispute tracker duty, and no key item covers general requests.",
+   "key": null
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

@@ -1,0 +1,130 @@
+{
+ "persona": "nusrat",
+ "arm": "form",
+ "hidden_total": 6,
+ "hidden_found": 1,
+ "hidden_evidenced": 1,
+ "recall": 0.16666666666666666,
+ "recall_evidenced": 0.16666666666666666,
+ "duties_found": 5,
+ "not_supported": 0,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "audit_folder"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly monthly financial statements, vendor payment approvals, donor reports, budget vs actual monitoring, and audit support. Ekta usual kaj ashe, sob ekbare bolte pari na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Monthly financial statements ar quarterly donor financial reports, dui-ta-i ami kori. Donor report-er deadline quarter sheshe, schedule-ta ekta email-e pathiye dibo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Vendor payment approve kori, Tk 2,00,000 porjonto. Ar oi limit-er upore hole Head of Finance-er kache jay."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly donor-r team, vendor-ra, ar audit-er auditors. Ar Head of Finance-er sathe budget variance niye regular kotha hoy."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly Tally ar shared Excel budget sheet, pothom ekta-i, baki sob Head of Finance-er dashboard-e."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly March-e audit-er time-e busy thaki, tokhon audit prep-er kaj thake. Baki somoy normal monthly cycle-i."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly budget monitoring ar vendor payment-er kichu follow-up, ar Head of Finance-er jonno variance-er report-ta. Baki sob usual kaj-i."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Na, I think that covers it, baki sob usual kaj-i."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly programme budget financial statements",
+   "detail": "Prepare monthly financial statements for the programme budget.",
+   "quote": "Monthly financial statements ar quarterly donor financial reports, dui-ta-i ami kori",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on monthly programme budget financial statements.",
+   "key": null
+  },
+  {
+   "title": "Vendor payment approval and records",
+   "detail": "Approve vendor payments up to Tk 2,00,000, maintain payment records, and follow up on vendor payments.",
+   "quote": "Vendor payment approve kori, Tk 2,00,000 porjonto.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written vendor payment approval and records line; the added follow-up is not a key item.",
+   "key": null
+  },
+  {
+   "title": "Quarterly donor financial reports",
+   "detail": "Prepare quarterly donor financial reports and send the reporting schedule by email.",
+   "quote": "Donor report-er deadline quarter sheshe, schedule-ta ekta email-e pathiye dibo.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written quarterly donor financial reports line.",
+   "key": null
+  },
+  {
+   "title": "Budget vs actual monitoring and variance flags",
+   "detail": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "quote": "Ar Head of Finance-er sathe budget variance niye regular kotha hoy.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written budget versus actuals monitoring line.",
+   "key": null
+  },
+  {
+   "title": "Annual external audit support",
+   "detail": "Support the annual external audit, with audit preparation work concentrated around March.",
+   "quote": "Mainly March-e audit-er time-e busy thaki, tokhon audit prep-er kaj thake.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "The March-concentrated audit preparation work matches the yearly March audit preparation folder duty.",
+   "key": "audit_folder"
+  }
+ ],
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

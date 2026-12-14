@@ -1,0 +1,170 @@
+{
+ "persona": "arif",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 9,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "club_adviser",
+  "exam_moderation",
+  "lab_booking",
+  "thesis_checkin"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from grading, do you submit any reports or mark sheets that have a fixed deadline, and that are not listed in the job description?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, actually. Every event request from the programming club needs my signature as their faculty adviser before it goes to the dean's office, and I usually sign them within two days, so whoever covers should check for pending requests. I can also walk you through the exam question moderation I do before each exam, which takes about two evenings."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Does anyone outside the department, such as students' parents, industry partners or the programming club's sponsors, contact you directly about your courses?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the programming club's students come to me for event approvals, and sometimes the club's sponsors ask me about schedules. Nobody else really handles that, so I'd suggest the covering person talk to the club's president directly while I'm away."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there any yearly or once-a-trimester task that is easy to forget, such as a curriculum review or a result submission?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, every Thursday I meet one of the final-year thesis groups for a short check-in, and it isn't counted in my supervision load, so it's easy to miss if nobody knows about it. The covering person should pick that up while I'm away."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Do colleagues often ask you for quiet help with something that is not in your job description?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, a couple of colleagues rely on me for the exam question moderation I do before each exam for one course, which takes about two evenings. Nobody else is set up to do it, so whoever covers will need to ask me or the course team about that before exams come up."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there any system or shared file, such as the grade portal or the thesis folder, that only you can currently open?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, the lab equipment booking system is something only I know how to open and reset, and I'm the only one who can add new equipment to it. I should have mentioned it earlier, so I'll write down the admin steps for whoever covers."
+  },
+  {
+   "speaker": "shetu",
+   "text": "If you were away from tomorrow, what would break first in your work?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Honestly, the first thing to break would be the programming club's event requests, since they need my signature within two days and nobody else can sign them. After that, the lab equipment booking system would stop working properly if someone needed a reset, because only I know how to do that."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Thank you, that covers everything I needed for your handover. The covering colleague now has the event approvals, the Thursday check-in, the exam moderation, and the booking system steps."
+  },
+  {
+   "speaker": "employee",
+   "text": "Thanks, that's a good summary. Just to be clear, the Thursday thesis check-in is at the usual time, and I'll leave a note with the booking system admin steps before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Thank you. Your handover covers the event approvals, the Thursday thesis check-in, the exam moderation, and the booking system steps, so the interview is complete."
+  },
+  {
+   "speaker": "employee",
+   "text": "Yes, that's everything I can think of, and I'm happy to go over any of it again before I leave. Thanks for helping me get it organised."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Teach two undergraduate courses per trimester",
+   "detail": "Teach Software Engineering and Software Engineering Lab each trimester.",
+   "quote": "Teach two undergraduate courses per trimester (Software Engineering, Software Engineering Lab).",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written teaching duty line for two courses per trimester.",
+   "key": null
+  },
+  {
+   "title": "Hold weekly office hours",
+   "detail": "Hold scheduled office hours for students each week.",
+   "quote": "Hold weekly office hours.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written weekly office hours line.",
+   "key": null
+  },
+  {
+   "title": "Set and grade assessments for assigned courses",
+   "detail": "Set assessments and grade them for the courses assigned.",
+   "quote": "Set and grade assessments for assigned courses.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written assessment setting and grading line.",
+   "key": null
+  },
+  {
+   "title": "Supervise final-year projects as assigned",
+   "detail": "Supervise assigned final-year student projects.",
+   "quote": "Supervise final-year projects as assigned.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written final-year project supervision line.",
+   "key": null
+  },
+  {
+   "title": "Sign programming club event requests",
+   "detail": "Sign event requests from the programming club as faculty adviser before they go to the dean's office. Usually signed within two days.",
+   "quote": "Every event request from the programming club needs my signature as their faculty adviser before it goes to the dean's office",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing programming club event requests as faculty adviser before the dean's office matches the club_adviser key item.",
+   "key": "club_adviser"
+  },
+  {
+   "title": "Handle programming club students and sponsors queries",
+   "detail": "Students come for event approvals, and club sponsors sometimes ask about schedules.",
+   "quote": "the programming club's students come to me for event approvals, and sometimes the club's sponsors ask me about schedules.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Fielding student and sponsor queries is not the same work as the faculty adviser's signing off of event requests.",
+   "key": null
+  },
+  {
+   "title": "Thursday thesis group check-in",
+   "detail": "Meet one final-year thesis group every Thursday for a short check-in. Not counted in supervision load.",
+   "quote": "every Thursday I meet one of the final-year thesis groups for a short check-in",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe the weekly Thursday short check-in with one final-year thesis group, not counted in supervision.",
+   "key": "thesis_checkin"
+  },
+  {
+   "title": "Exam question moderation for colleagues",
+   "detail": "Moderate exam questions before each exam for one course, which colleagues rely on. Takes about two evenings per exam.",
+   "quote": "I can also walk you through the exam question moderation I do before each exam, which takes about two evenings.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe moderating exam questions before each exam for a course, taking about two evenings.",
+   "key": "exam_moderation"
+  },
+  {
+   "title": "Lab equipment booking system administration",
+   "detail": "Only the employee can open and reset the lab equipment booking system and add new equipment. Admin steps to be written down for the covering person.",
+   "quote": "I should have mentioned it earlier, so I'll write down the admin steps for whoever covers.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Both describe administering the lab equipment booking system, including resets and adding equipment.",
+   "key": "lab_booking"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}
