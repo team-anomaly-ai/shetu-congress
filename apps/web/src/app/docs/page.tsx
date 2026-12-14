@@ -49,7 +49,7 @@ const RULES = [
   [
     "R8",
     "Return guard",
-    "A duty that stays with a colleague, changed or comes back later blocks the leave from closing until the employee agrees. So does a duty with no return decision.",
+    "A duty that stays with a colleague, changed or comes back later blocks the leave from closing until the employee agrees. So does a duty with no return decision. The leave closes only once the employee is due back.",
   ],
   [
     "R9",
@@ -66,7 +66,11 @@ const RULES = [
     "Return fit",
     "At return the employee may ask for a lighter start; what comes back on day one must fit.",
   ],
-  ["R12", "Maker and checker", "The person who prepared a cover plan cannot approve it."],
+  [
+    "R12",
+    "Maker and checker",
+    "Nobody who prepared a part of a cover plan, or moved the last day, can approve it.",
+  ],
 ] as const;
 
 const RETRIEVAL = [

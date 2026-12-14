@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from shetu_api.db import get_sessionmaker
-from shetu_api.models import Leave, ReturnItem
+from shetu_api.models import Leave, LeaveStatus, ReturnItem
 from tests.conftest import approve, as_
 
 API = "/api/v1/leaves"
@@ -104,11 +104,10 @@ def test_the_return_waits_until_every_reported_change_is_decided(client: TestCli
     decide = f"/api/v1/changes/{change['id']}/decision"
     assert client.post(decide, headers=boss, json={"approve": False}).status_code == 200
     assert client.post(f"{NUSRAT}/demo/fast-forward", headers=boss).status_code == 200
-    # Once the return started, a late change can be reported but not applied to the plan.
+    # The return is being prepared, not over: a late change is decided like any other.
     late = client.post(f"{NUSRAT}/changes", headers=as_("karim"), json=text).json()
     decide = f"/api/v1/changes/{late['id']}/decision"
-    assert client.post(decide, headers=boss, json={"approve": True}).status_code == 409
-    assert client.post(decide, headers=boss, json={"approve": False}).status_code == 200
+    assert client.post(decide, headers=boss, json={"approve": True}).status_code == 200
 
 
 def test_another_answer_after_cover_is_proposed_does_not_copy_the_role_map(
@@ -212,5 +211,9 @@ def test_only_the_manager_moves_the_end_and_within_limits(client: TestClient) ->
     assert _move_end(client, start + timedelta(days=5)).status_code == 422
     assert _move_end(client, start + timedelta(days=6)).status_code == 200
     assert _move_end(client, start + timedelta(days=730)).status_code == 422
-    client.post(f"{NUSRAT}/demo/fast-forward", headers=as_("rafiq"))
+    with get_sessionmaker()() as s:
+        leave = s.get(Leave, "leave-nusrat")
+        assert leave is not None
+        leave.status = LeaveStatus.CLOSED
+        s.commit()
     assert _move_end(client, old).status_code == 409

@@ -109,6 +109,9 @@ class LeaveSummary(ORM):
     ends_on: date
     handback_days: int
     status: LeaveStatus
+    demo_today: date | None = Field(
+        default=None, description="Demo only: the simulated day this one leave is on."
+    )
 
 
 class FitOut(BaseModel):
@@ -140,6 +143,7 @@ class LeaveDetail(LeaveSummary):
     capacity: list[CapacityOut]
     plan_maker: PersonOut | None = None
     plan_version: str = Field(description="Changes with the plan. Send it back to approve.")
+    ended: bool = Field(description="The last day has passed: the employee is due back.")
 
 
 class ApproveIn(BaseModel):
@@ -203,6 +207,10 @@ class ReturnView(BaseModel):
     open_problem: str | None = Field(description="Why the return check cannot open today.")
     finding: FindingOut
     can_close: bool
+    close_problem: str | None = Field(description="Why the leave cannot close now.")
+    cover_open: list[str] = Field(
+        description="Duties with days of the leave that have no approved cover."
+    )
     needs: ReturnNeedsIn | None
     first_weeks_hours: float
     fit: FindingOut

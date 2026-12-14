@@ -62,17 +62,13 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
   const tasks: Task[] = [];
   for (const { leave: l, changes, ret } of rows) {
     const first = l.employee.name.split(" ")[0];
-    const pending = l.assignments.some((a) => a.status === "proposed");
+    // After the last day, cover that was never approved is history and nobody's task.
+    const over = l.status === "closed" || (l.status === "returning" && l.ended);
+    const pending = !over && l.assignments.some((a) => a.status === "proposed");
     const manager = me.id === l.manager.id;
     const hr = me.role === "hr" && me.organization === l.employee.organization;
     // can_approve reports plan readiness. R12 also depends on who is viewing it.
-    if (
-      (manager || hr) &&
-      l.plan_maker?.id !== me.id &&
-      (l.status === "planning" || l.status === "active") &&
-      pending &&
-      l.can_approve
-    )
+    if ((manager || hr) && l.plan_maker?.id !== me.id && pending && l.can_approve)
       tasks.push({
         id: `${l.id}-approve`,
         leaveId: l.id,
@@ -85,7 +81,7 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
       const ask = new Set(l.capacity.filter((c) => c.ask_again).map((c) => c.person_id));
       const unanswered = new Set(
         l.assignments
-          .filter((a) => a.status === "proposed")
+          .filter((a) => pending && a.status === "proposed")
           .map((a) => a.cover_person_id)
           .filter((p): p is string => Boolean(p) && ask.has(p!)),
       );

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from shetu_api.db import get_sessionmaker
 from shetu_api.domain.rules import MAX_PHASE_WEEKS, ReturnFact, check_return
 from shetu_api.models import Assignment, AssignmentStatus, ChangeRequest, ChangeStatus, Leave
-from tests.conftest import as_
+from tests.conftest import Clock, as_
 
 API = "/api/v1/leaves"
 LEAVE = f"{API}/leave-farhana"  # active in the seed, with an approved plan
@@ -71,18 +71,25 @@ def _item(view: dict[str, Any], item_id: str) -> dict[str, Any]:
     return next(i for i in view["items"] if i["id"] == item_id)
 
 
+def _view(client: TestClient) -> Any:
+    return client.get(f"{LEAVE}/return", headers=as_(BOSS)).json()
+
+
 def _close(client: TestClient) -> Any:
     return client.post(f"{LEAVE}/close", headers=as_(BOSS))
 
 
-def test_an_unchanged_job_returns_and_closes_without_the_demo_jump(client: TestClient) -> None:
+def test_an_unchanged_job_returns_and_closes_without_the_demo_jump(
+    client: TestClient, later: Clock
+) -> None:
     _end_in(5)
     duties = client.get(LEAVE, headers=as_(BOSS)).json()["duties"]
     view = _open(client)
     assert [i["duty_id"] for i in view["items"]] == [d["id"] for d in duties]
     assert all(i["outcome"] == "returns" and i["employee_agreed"] for i in view["items"])
     assert all(i["covered_by"] for i in view["items"])
-    assert view["can_close"] and _close(client).json()["status"] == "closed"
+    later(6)  # they are due back
+    assert _view(client)["can_close"] and _close(client).json()["status"] == "closed"
     log = [e["action"] for e in client.get(f"{LEAVE}/audit", headers=as_(HR)).json()]
     assert "return.opened" in log and "leave.closed" in log and "demo.jumped" not in log
 
@@ -106,7 +113,7 @@ def test_only_the_manager_opens_it_and_only_once(client: TestClient) -> None:
     assert client.post(f"{LEAVE}/return/open", headers=as_(BOSS)).status_code == 409
 
 
-def test_a_recorded_change_waits_for_the_employee(client: TestClient) -> None:
+def test_a_recorded_change_waits_for_the_employee(client: TestClient, later: Clock) -> None:
     _end_in(5)
     duty = client.get(LEAVE, headers=as_(BOSS)).json()["duties"][0]
     _record_change(duty["id"], "The report now uses a new template.")
@@ -117,11 +124,12 @@ def test_a_recorded_change_waits_for_the_employee(client: TestClient) -> None:
     assert "Waiting for the employee's answer" in view["finding"]["message"]
     assert _close(client).status_code == 409
     assert _answer(client, item, "return").status_code == 409  # it is already theirs
+    later(6)  # they are due back
     view = _answer(client, item, "agree").json()
     assert view["can_close"] and _close(client).status_code == 200
 
 
-def test_a_transfer_is_disputed_then_changed_then_agreed(client: TestClient) -> None:
+def test_a_transfer_is_disputed_then_changed_then_agreed(client: TestClient, later: Clock) -> None:
     _end_in(5)
     item = _open(client)["items"][0]
     holder = item["covered_by"][-1]
@@ -144,12 +152,13 @@ def test_a_transfer_is_disputed_then_changed_then_agreed(client: TestClient) -> 
     item = _item(view, item["id"])
     assert item["employee_agreed"] is None and item["holder_id"] is None
     assert item["employee_note"] == ""
+    later(6)  # they are due back
     view = _answer(client, item, "agree").json()
     assert view["can_close"] and _close(client).status_code == 200
 
 
 def test_an_agreed_transfer_closes_and_the_employee_can_take_a_duty_back(
-    client: TestClient,
+    client: TestClient, later: Clock
 ) -> None:
     _end_in(5)
     first, second = _open(client)["items"][:2]
@@ -159,6 +168,7 @@ def test_an_agreed_transfer_closes_and_the_employee_can_take_a_duty_back(
     view = _answer(client, back, "return").json()
     assert _item(view, back["id"])["outcome"] == "returns"
     assert _item(view, back["id"])["holder_id"] is None
+    later(6)  # they are due back
     assert _close(client).status_code == 200
 
 
@@ -174,7 +184,7 @@ def test_an_answer_counts_only_for_the_proposal_it_was_given_to(client: TestClie
 
 
 def test_a_temporary_extension_needs_both_people_and_keeps_the_cover_link(
-    client: TestClient,
+    client: TestClient, later: Clock
 ) -> None:
     end = _end_in(5)
     until = end + timedelta(weeks=4)
@@ -189,6 +199,7 @@ def test_a_temporary_extension_needs_both_people_and_keeps_the_cover_link(
     view = _answer(client, item, "agree").json()
     assert view["finding"]["ok"] and not view["can_close"]  # the manager approves the whole set
     assert _close(client).status_code == 409
+    later(6)  # they are due back
     view = client.post(f"{LEAVE}/return/phase/approve", headers=as_(BOSS)).json()
     assert view["phase_approved"] and view["can_close"]
 

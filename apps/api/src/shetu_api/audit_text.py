@@ -79,7 +79,9 @@ def sentence(
             why = f": {detail['reason']}" if detail.get("reason") else ""
             return f"{actor} asked {question}. It was not answered{why}."
         case "demo.jumped":
-            return f"{actor} jumped to the return day (demo). The first answers were scripted."
+            day = f", {detail['to']}" if detail.get("to") else ""
+            script = " The first answers were scripted." if detail.get("scripted", True) else ""
+            return f"{actor} jumped to the return day{day} (demo).{script}"
         case "return.opened":
             n = detail.get("changed")
             more = f"; {_count(n, 'duty')} changed during the leave." if n else "."
@@ -111,5 +113,9 @@ def sentence(
         case "leave.end_changed":
             return f"{actor} moved the last day from {detail.get('before')} to {detail.get('ends_on')}."
         case "leave.closed":
-            return f"{actor} closed the leave."
+            simulated = detail.get("demo_today")
+            when = f" on the simulated day {simulated} (demo)" if simulated else ""
+            gaps = detail.get("cover_open")
+            left = f" {_count(len(gaps), 'duty')} had days without approved cover." if gaps else ""
+            return f"{actor} closed the leave{when}.{left}"
     return f"{actor}: {action.replace('.', ' ').replace('_', ' ')}."

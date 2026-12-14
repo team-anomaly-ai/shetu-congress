@@ -8,7 +8,15 @@ employee left it. Opening the return check makes one decision per duty from what
 
 After that the manager may propose something else for a duty and the employee answers. Each proposal
 has a revision number and an answer names the one it is for, so nobody agrees to a text that
-changed after they read it. The demo jump goes through these same functions.
+changed after they read it.
+
+Preparing the return does not end the leave. Until it closes, the cover plan can be changed and
+approved, changes can be reported and decided, and the last day can move; all of these keep the
+comparison true (return_items.py). It can close from the day after the last day. A day that never
+got approved cover is history by then: it does not hold the return, and the audit log keeps which
+duties it was.
+
+The demo jump goes through these same functions, on a simulated day that only this leave is on.
 """
 
 from datetime import date, timedelta
@@ -27,6 +35,12 @@ from shetu_api.models import (
     ReturnItem,
     ReturnOutcome,
 )
+from shetu_api.return_items import (
+    UNCHANGED,
+    back_to_employee,
+    recorded_changes,
+    withdraw_restarts,
+)
 from shetu_api.schemas import (
     PhaseSuggestionOut,
     ReturnItemOut,
@@ -40,16 +54,18 @@ from shetu_api.services import (
     duty_facts,
     findings_out,
     held_elsewhere,
+    lock_leave,
     lock_people,
     names,
     others_away,
     team,
     today,
+    today_for,
     window,
 )
 
 DAY = timedelta(days=1)
-UNCHANGED = "Returns to the employee unchanged."
+OPEN_CHANGES = "Decide the open changes first, so the employee sees what really changed."
 
 
 class ReturnConflictError(Exception):
@@ -88,9 +104,26 @@ def open_problem(leave: Leave, on: date | None) -> str | None:
         return "Only a running leave with an approved plan has a return to prepare."
     if on is not None and on < opens_on(leave):
         return f"The return check opens on {opens_on(leave):%d %b %Y}."
-    if any(c.status == ChangeStatus.PROPOSED for c in leave.changes):
-        return "Decide the open changes first, so the employee sees what really changed."
+    if has_open_changes(leave):
+        return OPEN_CHANGES
     return None
+
+
+def has_open_changes(leave: Leave) -> bool:
+    return any(c.status == ChangeStatus.PROPOSED for c in leave.changes)
+
+
+def cover_open(leave: Leave) -> list[Duty]:
+    """Duties with days of the leave that nobody was approved for: a gap, added days that still wait
+    for approval, or a new colleague nobody has approved."""
+    approved = [
+        rules.AssignmentFact(a.duty_id, a.cover_person_id, a.starts_on, a.ends_on)
+        for d in leave.duties
+        for a in d.assignments
+        if a.status == AssignmentStatus.APPROVED
+    ]
+    missing = set(rules.check_coverage(window(leave), duty_facts(leave), approved).refs)
+    return [d for d in leave.duties if d.id in missing]
 
 
 def facts(leave: Leave) -> list[rules.ReturnFact]:
@@ -139,13 +172,36 @@ def returning_duties(leave: Leave) -> list[rules.ReturningDuty]:
     ]
 
 
+def close_check(leave: Leave) -> rules.Finding:
+    """Whether this leave may close now; if not, the first thing in the way. The page shows this and
+    the close itself obeys it."""
+    if leave.status != LeaveStatus.RETURNING:
+        return rules.Finding(
+            rules.Rule.R8_RETURN_GUARD, False, "A leave closes only from its return check."
+        )
+    guard = return_guard(leave)
+    if not guard.ok:
+        return guard
+    fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
+    if not fit.ok:
+        return fit
+    if any(i.phase_until for i in leave.return_items) and not leave.return_phase_approved:
+        return rules.Finding(
+            rules.Rule.R11_RETURN_FIT, False, "The manager has not approved the phased return."
+        )
+    if has_open_changes(leave):
+        return rules.Finding(rules.Rule.R8_RETURN_GUARD, False, OPEN_CHANGES)
+    due = rules.check_return_due(leave.ends_on, today_for(leave))
+    return guard if due.ok else due
+
+
 def return_view(leave: Leave) -> ReturnView:
     guard = return_guard(leave)
     needs = return_needs(leave)
     duties = returning_duties(leave)
     fit = rules.check_return_fit(needs, duties)
     suggestions = rules.suggest_phasing(needs, duties) if needs and not fit.ok else []
-    phased = any(i.phase_until for i in leave.return_items)
+    closing = close_check(leave)
     return ReturnView(
         items=[
             ReturnItemOut(
@@ -165,12 +221,11 @@ def return_view(leave: Leave) -> ReturnView:
             for i in sorted(leave.return_items, key=lambda i: i.duty.position)
         ],
         opens_on=opens_on(leave),
-        open_problem=open_problem(leave, today()),
+        open_problem=open_problem(leave, today_for(leave)),
         finding=findings_out([guard])[0],
-        can_close=leave.status == LeaveStatus.RETURNING
-        and guard.ok
-        and fit.ok
-        and (not phased or leave.return_phase_approved),
+        can_close=closing.ok,
+        close_problem=None if closing.ok else closing.message,
+        cover_open=[d.title for d in cover_open(leave)],
         needs=ReturnNeedsIn(
             hours_per_week=needs.hours_per_week,
             phase_weeks=needs.phase_weeks,
@@ -207,15 +262,14 @@ def comparison(leave: Leave, people: dict[str, str]) -> list[dict[str, Any]]:
 
 
 def open_return(session: Session, leave: Leave, actor: Person, on: date | None) -> None:
-    """Start the return check from the records. on: today, or None for the demo jump."""
-    session.refresh(leave, with_for_update=True)
+    """Start the return check from the records. on: today, or None for the demo jump, which also puts
+    this leave on its return day."""
+    lock_leave(session, leave)
     if problem := open_problem(leave, on):
         raise ReturnConflictError(problem)
-    changed: dict[str, list[str]] = {}
-    for c in sorted(leave.changes, key=lambda c: c.created_at.replace(tzinfo=None)):
-        if c.status == ChangeStatus.APPROVED and c.parsed.get("kind") == "duty_changed":
-            text = str(c.parsed.get("summary") or c.raw_text)
-            changed.setdefault(str(c.parsed.get("duty_id")), []).append(text)
+    if on is None:
+        _jump_to_return_day(session, leave, actor)
+    changed = recorded_changes(leave)
     planned = {d.id for d in rules.duties_in_plan(duty_facts(leave))}
     for duty in leave.duties:
         if duty.id not in planned:
@@ -243,12 +297,16 @@ def open_return(session: Session, leave: Leave, actor: Person, on: date | None) 
     session.refresh(leave)
 
 
-def _open_item(session: Session, item: ReturnItem, revision: int) -> None:
-    """One step at a time on a leave, and only on the proposal the person was looking at."""
-    session.refresh(item.leave, with_for_update=True)
-    session.refresh(item)
-    if item.leave.status != LeaveStatus.RETURNING:
+def _lock_returning(session: Session, leave: Leave) -> None:
+    """One step at a time. The leave may have closed while this step waited for the lock."""
+    lock_leave(session, leave)
+    if leave.status != LeaveStatus.RETURNING:
         raise ReturnConflictError("This leave is not at the return stage.")
+
+
+def _open_item(session: Session, item: ReturnItem, revision: int) -> None:
+    """Only on the proposal the person was looking at."""
+    _lock_returning(session, item.leave)
     if item.revision != revision:
         raise ReturnConflictError(
             "This duty changed since you opened it. Read it again, then decide."
@@ -282,13 +340,16 @@ def propose_return(
         raise ReturnConflictError("Say why, so the employee can decide.")
     if until or item.phase_until:  # duties that come back later are approved as one set
         leave.return_phase_approved = False
-    item.outcome = (
-        ReturnOutcome.RETURNS if body.outcome == "extended" else ReturnOutcome(body.outcome)
-    )
-    item.holder_id, item.phase_until = holder, until
-    item.note = body.note.strip() or UNCHANGED
-    item.employee_agreed = True if body.outcome == "returns" else None
-    item.employee_note = ""
+    if body.outcome == "returns":
+        back_to_employee(leave, item, body.note.strip() or UNCHANGED)
+    else:
+        item.outcome, item.note = ReturnOutcome.RETURNS, body.note.strip()
+        if body.outcome != "extended":
+            item.outcome = ReturnOutcome(body.outcome)
+        elif changes := recorded_changes(leave).get(duty.id):  # later, and not as it was
+            item.outcome, item.note = ReturnOutcome.CHANGED, " ".join([item.note, *changes])
+        item.holder_id, item.phase_until = holder, until
+        item.employee_agreed, item.employee_note = None, ""
     item.revision += 1
     audit(
         session,
@@ -317,15 +378,11 @@ def decide_return(
             raise ReturnConflictError("Say what is wrong, so the manager can fix it.")
         item.employee_agreed, item.employee_note = False, note.strip()
     else:
-        if item.outcome == ReturnOutcome.CHANGED:
+        if item.outcome == ReturnOutcome.CHANGED and item.phase_until is None:
             raise ReturnConflictError(
                 "This duty is already yours. Agree to the change or dispute it."
             )
-        if item.phase_until:
-            item.leave.return_phase_approved = False
-        item.outcome, item.holder_id, item.phase_until = ReturnOutcome.RETURNS, None, None
-        item.employee_agreed, item.employee_note = True, ""
-        item.note = "Returns to the employee, as the handover agreed."
+        back_to_employee(item.leave, item, "Returns to the employee, as the handover agreed.")
     item.revision += 1
     audit(session, actor, f"return.{decision}", item.leave, duty_id=item.duty_id)
     session.commit()
@@ -333,17 +390,11 @@ def decide_return(
 
 def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor: Person) -> None:
     """The employee says what they can take on at first. Any earlier phasing starts over."""
-    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
+    _lock_returning(session, leave)  # not while the manager approves the old one
     leave.return_hours = needs.hours_per_week if needs.phase_weeks else None
     leave.return_phase_weeks = needs.phase_weeks
     leave.return_no_travel = needs.no_travel and needs.phase_weeks > 0
-    leave.return_phase_approved = False
-    for i in leave.return_items:
-        if i.phase_until is not None:
-            i.phase_until, i.holder_id = None, None
-            if i.outcome == ReturnOutcome.RETURNS:
-                i.employee_agreed, i.employee_note = True, ""
-            i.revision += 1
+    withdraw_restarts(leave)
     audit(session, actor, "return.needs_set", leave, weeks=needs.phase_weeks)
     session.commit()
 
@@ -351,7 +402,7 @@ def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor
 def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
     """The employee accepts Shetu's suggestion: those duties stay with cover a little longer. A
     change to a duty that they have not answered still waits for its own answer."""
-    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
+    _lock_returning(session, leave)  # not while the manager approves the old one
     needs = return_needs(leave)
     if needs is None:
         return 0
@@ -373,7 +424,7 @@ def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Find
     the colleagues who keep a duty longer: they are there on all those days (R5), they have the
     hours next to everything else they cover (R4) by a recent answer (R7), and they may sign for it
     (R10). Returns what is in the way."""
-    session.refresh(leave, with_for_update=True)
+    _lock_returning(session, leave)
     fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
     if not fit.ok:
         return fit
@@ -414,27 +465,24 @@ def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Find
 
 
 def close_leave(session: Session, leave: Leave, actor: Person) -> rules.Finding:
-    """Close only when every duty is settled, the return fits and any later restart is approved."""
-    session.refresh(leave, with_for_update=True)
-    if leave.status != LeaveStatus.RETURNING:
-        return rules.Finding(
-            rules.Rule.R8_RETURN_GUARD, False, "A leave closes only from its return check."
-        )
-    guard = return_guard(leave)
-    if not guard.ok:
-        return guard
-    fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
-    if not fit.ok:
-        return fit
-    if any(i.phase_until for i in leave.return_items) and not leave.return_phase_approved:
-        return rules.Finding(
-            rules.Rule.R11_RETURN_FIT, False, "The manager has not approved the phased return."
-        )
+    """Close when every duty is settled and the employee is due back. This ends all temporary cover
+    except an approved later restart."""
+    lock_leave(session, leave)
+    check = close_check(leave)
+    if not check.ok:
+        return check
     leave.status = LeaveStatus.CLOSED
-    audit(session, actor, "leave.closed", leave)
+    detail: dict[str, Any] = {}
+    if missing := cover_open(leave):
+        detail["cover_open"] = [d.title for d in missing]
+    if today_for(leave) != today():
+        detail["demo_today"] = today_for(leave).isoformat()
+    audit(session, actor, "leave.closed", leave, **detail)
     session.commit()
-    return guard
+    return check
 
+
+# --- demo ----------------------------------------------------------------------------------------
 
 # First duty, second duty, third duty: what is proposed, why, and whether the employee answers.
 DEMO_SCRIPT = (
@@ -444,13 +492,29 @@ DEMO_SCRIPT = (
 )
 
 
+def _jump_to_return_day(session: Session, leave: Leave, actor: Person) -> None:
+    leave.demo_today = leave.ends_on + DAY
+    audit(
+        session,
+        actor,
+        "demo.jumped",
+        leave,
+        to=leave.demo_today.isoformat(),
+        scripted=leave.status == LeaveStatus.ACTIVE,
+    )
+
+
 def demo_jump(session: Session, leave: Leave, actor: Person) -> None:
-    """Demo only: open the return today and play three scripted proposals through the real steps.
-    The third one waits for the employee, so the return guard (R8) has something to stop. The audit
-    log says that the answers were scripted."""
-    if problem := open_problem(leave, None):
-        raise ReturnConflictError(problem)
-    audit(session, actor, "demo.jumped", leave)
+    """Demo only: put this leave on its return day. If the return is not open yet, open it and play
+    three scripted proposals through the real steps; the third waits for the employee, so the
+    return guard (R8) has something to stop. The audit log names the day and the script."""
+    lock_leave(session, leave)
+    if leave.status == LeaveStatus.RETURNING:
+        if today_for(leave) > leave.ends_on:
+            raise ReturnConflictError("This leave has reached its return day already.")
+        _jump_to_return_day(session, leave, actor)
+        session.commit()
+        return
     open_return(session, leave, actor, on=None)
     items = sorted(leave.return_items, key=lambda i: i.duty.position)
     for item, (outcome, note, answered) in zip(items, DEMO_SCRIPT, strict=False):

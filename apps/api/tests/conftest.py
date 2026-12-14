@@ -1,5 +1,6 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,20 @@ def api_client(url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     with api_client(f"sqlite:///{tmp_path / 'test.db'}", monkeypatch) as c:
         yield c
+
+
+Clock = Callable[[int], None]
+
+
+@pytest.fixture
+def later(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    """Let a number of days pass for the API."""
+    from shetu_api import services
+
+    def go(days: int) -> None:
+        monkeypatch.setattr(services, "today", lambda: date.today() + timedelta(days=days))
+
+    return go
 
 
 def as_(persona: str) -> dict[str, str]:

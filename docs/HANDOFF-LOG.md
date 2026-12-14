@@ -459,3 +459,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** One more migration (two columns with defaults and one unique constraint on `return_items`). R1 proves that a quote exists, not that it fits the duty. A leave that starts after a colleague's cover was approved shows on that plan as R5, but nobody is told. After a duty moves to a colleague for good, their old answer about spare hours is out of date.
 - **Next person, start here:** `apps/api/src/shetu_api/returns.py` and `apps/api/tests/test_returns.py`. For a rollback, read the end of `docs/deployment.md`.
 - **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`.
+
+### 2026-12-15: Ahmad Maruf Hossain : review of pull request 28, six fixes
+
+- **Did:** On `feat/return-lifecycle`: a leave closes only once the employee is due back (decision 29); cover, changes and the last day stay open while the return is prepared; return steps and approvals check the stage again after they have the lock; moving the last day counts as preparing cover (R12), and so does every edit since the last approval; the migration stops on two different return decisions instead of choosing one; a change approved in the last days goes into the return check and asks the employee again. 245 API tests and 33 browser tests passed locally; 28 API tests need PostgreSQL (CI).
+- **Left unfinished:** The pull request waits for its second review. Do not merge it before the leader says so.
+- **Stubbed or fake:** The demo jump puts one leave on a simulated day and plays scripted answers. The page and the audit log say so.
+- **Broken or risky:** The server's day is UTC, so "due back" starts at 06:00 in Dhaka. A signing amount cannot change after the plan is approved.
+- **Next person, start here:** "The last days of a leave" in `docs/architecture.md`, then `apps/api/tests/test_last_days.py`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db` (the migration has one more column).

@@ -5,6 +5,7 @@ import { FastForward, Languages } from "lucide-react";
 
 import { Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { api, type LeaveDetail, type Person, type ReturnView, unwrap } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
 import { ReturnFit } from "./return-fit";
@@ -41,6 +42,12 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
 
   const items = view?.items ?? [];
   const canOpen = Boolean(view && !view.open_problem);
+  const jump = (
+    <Button variant="secondary" onClick={() => forward.mutate()} busy={forward.isPending}>
+      <FastForward className="size-3.5" aria-hidden />
+      Jump to the return day (demo)
+    </Button>
+  );
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.95fr)_minmax(18rem,1fr)] [&>*]:min-w-0">
@@ -68,10 +75,7 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
                       Open the return check
                     </Button>
                   )}
-                  <Button variant="secondary" onClick={() => forward.mutate()} busy={forward.isPending}>
-                    <FastForward className="size-3.5" aria-hidden />
-                    Jump to the return day (demo)
-                  </Button>
+                  {jump}
                 </div>
               )}
             </Empty>
@@ -88,6 +92,21 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
                 />
               ))}
             </ul>
+          )}
+          {leave.status === "returning" && !leave.ended && (
+            <div className="grid gap-2 border-t border-line px-5 py-4 text-[13px]">
+              <p>
+                {first} is away until {formatDate(leave.ends_on)}. Cover, reported changes and the last day
+                can still be changed.
+              </p>
+              {view && view.cover_open.length > 0 && (
+                <p className="font-semibold text-crimson-ink">
+                  Without approved cover for all days: {view.cover_open.join(", ")}. Settle this in the cover
+                  plan.
+                </p>
+              )}
+              {isManager && <div>{jump}</div>}
+            </div>
           )}
           <div className="px-5 pb-1">
             <ErrorNote message={(open.error ?? forward.error ?? close.error)?.message} />
@@ -157,7 +176,7 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
                         ? `Waiting for ${first}'s decision.`
                         : !view.fit.ok
                           ? `The return does not fit ${first}'s needs yet.`
-                          : "Waiting for the phased return to be approved."}
+                          : view.close_problem}
                 </p>
               </div>
             ) : (

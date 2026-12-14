@@ -213,7 +213,7 @@
      "Leaves"
     ],
     "summary": "Change Leave End",
-    "description": "The manager moves the last day, for a leave that gets longer or shorter. Added days need an\napproved cover plan; no reason is asked or stored.",
+    "description": "The manager moves the last day, for a leave that gets longer or shorter, also while the return\nis prepared. Added days need an approved cover plan. For an early return the last day can be\nyesterday, so that the leave can close today. No reason is asked or stored.",
     "operationId": "change_leave_end_api_v1_leaves__leave_id__end_put",
     "parameters": [
      {
@@ -1374,7 +1374,7 @@
      "Return"
     ],
     "summary": "Demo Fast Forward",
-    "description": "Demo only: open the return today and play scripted proposals through the real steps.",
+    "description": "Demo only: put this one leave on its return day. If the return is not open yet, this opens it\nand plays scripted proposals through the real steps.",
     "operationId": "demo_fast_forward_api_v1_leaves__leave_id__demo_fast_forward_post",
     "parameters": [
      {
@@ -3298,6 +3298,19 @@
      "status": {
       "$ref": "#/components/schemas/LeaveStatus"
      },
+     "demo_today": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Demo Today",
+      "description": "Demo only: the simulated day this one leave is on."
+     },
      "job_description": {
       "type": "string",
       "title": "Job Description"
@@ -3383,6 +3396,11 @@
       "type": "string",
       "title": "Plan Version",
       "description": "Changes with the plan. Send it back to approve."
+     },
+     "ended": {
+      "type": "boolean",
+      "title": "Ended",
+      "description": "The last day has passed: the employee is due back."
      }
     },
     "type": "object",
@@ -3406,7 +3424,8 @@
      "interview_done",
      "fit",
      "capacity",
-     "plan_version"
+     "plan_version",
+     "ended"
     ],
     "title": "LeaveDetail"
    },
@@ -3497,6 +3516,19 @@
      },
      "status": {
       "$ref": "#/components/schemas/LeaveStatus"
+     },
+     "demo_today": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Demo Today",
+      "description": "Demo only: the simulated day this one leave is on."
      }
     },
     "type": "object",
@@ -4018,6 +4050,26 @@
       "type": "boolean",
       "title": "Can Close"
      },
+     "close_problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Close Problem",
+      "description": "Why the leave cannot close now."
+     },
+     "cover_open": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Cover Open",
+      "description": "Duties with days of the leave that have no approved cover."
+     },
      "needs": {
       "anyOf": [
        {
@@ -4054,6 +4106,8 @@
      "open_problem",
      "finding",
      "can_close",
+     "close_problem",
+     "cover_open",
      "needs",
      "first_weeks_hours",
      "fit",

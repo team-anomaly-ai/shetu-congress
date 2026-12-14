@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from shetu_api.ai import tasks
@@ -34,6 +34,7 @@ from shetu_api.models import (
     Speaker,
     TranscriptTurn,
 )
+from shetu_api.return_items import colleague_lost, duty_changed, withdraw_restarts
 from shetu_api.schemas import (
     AwayItemOut,
     CapacityOut,
@@ -51,6 +52,28 @@ MAX_QUESTIONS = 12
 
 def today() -> date:
     return date.today()
+
+
+def today_for(leave: Leave) -> date:
+    """The day this leave is on. The demo can jump one leave to its return day; that day decides only
+    when its own return opens and closes. Capacity, absence and the age of answers use the real
+    date, so a simulated return never frees anyone."""
+    if leave.demo_today is not None and get_settings().demo_mode:
+        return max(today(), leave.demo_today)
+    return today()
+
+
+def lock_leave(session: Session, leave: Leave) -> None:
+    """One step at a time on a leave. Everything read before the lock may be old, so it is read
+    again: check the stage after this call, not only before it."""
+    session.expire_all()
+    session.refresh(leave, with_for_update=True)
+
+
+def not_over() -> ColumnElement[bool]:
+    """SQL: a leave that still counts. One that was closed before its last day, which the demo date
+    allows, keeps its colleagues busy and its employee away until that day."""
+    return or_(Leave.status != LeaveStatus.CLOSED, Leave.ends_on >= today())
 
 
 def audit(
@@ -133,7 +156,8 @@ def held_elsewhere(session: Session, leave: Leave) -> list[Held]:
             .join(Person, Leave.employee_id == Person.id)
             .where(
                 Leave.id != leave.id,
-                Leave.status.in_((LeaveStatus.ACTIVE, LeaveStatus.RETURNING)),
+                Leave.status != LeaveStatus.PLANNING,
+                not_over(),
                 Assignment.status == AssignmentStatus.APPROVED,
                 Assignment.cover_person_id.is_not(None),
                 Assignment.ends_on >= leave.starts_on,
@@ -240,7 +264,7 @@ def others_away(
         .where(
             Leave.id != leave.id,
             Person.organization == leave.employee.organization,
-            Leave.status != LeaveStatus.CLOSED,
+            not_over(),
             Leave.starts_on <= (until or window(leave).latest_assignment_end),
             Leave.ends_on >= leave.starts_on,
         )
@@ -255,17 +279,32 @@ def findings_out(found: list[rules.Finding]) -> list[FindingOut]:
     ]
 
 
-def plan_maker_id(session: Session, leave: Leave) -> str | None:
-    """Who prepared the cover plan: the last person to propose it or change an assignment (R12)."""
-    return session.scalar(
-        select(AuditEvent.actor_id)
+# Every step that puts cover in a plan for someone to approve. Moving the last day proposes cover
+# for the added days. Approving a reported change is not one: it only takes cover away.
+PREPARES_COVER = ("cover.proposed", "assignment.changed", "leave.end_changed")
+
+
+def plan_makers(session: Session, leave: Leave) -> list[str]:
+    """Who prepared what waits for approval, the latest first (R12): everyone who changed the plan
+    since it was last approved. If nothing changed since then, whoever prepared that plan."""
+    makers: list[str] = []
+    for actor, action in session.execute(
+        select(AuditEvent.actor_id, AuditEvent.action)
         .where(
             AuditEvent.leave_id == leave.id,
-            AuditEvent.action.in_(("cover.proposed", "assignment.changed")),
+            AuditEvent.action.in_((*PREPARES_COVER, "cover.approved")),
         )
         .order_by(AuditEvent.at.desc())
-        .limit(1)
-    )
+    ):
+        if action != "cover.approved":
+            makers.append(actor)
+        elif makers:
+            break
+    return list(dict.fromkeys(makers))
+
+
+def plan_maker_id(session: Session, leave: Leave) -> str | None:
+    return next(iter(plan_makers(session, leave)), None)
 
 
 class PlanChangedError(Exception):
@@ -293,7 +332,8 @@ def plan_findings(
     session: Session, leave: Leave, approver_id: str | None = None
 ) -> list[rules.Finding]:
     """The plan's rule checks. Pass the approver to enforce R12 against that person."""
-    maker_id = plan_maker_id(session, leave)
+    makers = plan_makers(session, leave)
+    maker_id = approver_id if approver_id in makers else next(iter(makers), None)
     known = names(session, leave)
     if maker_id and maker_id not in known:  # the manager or HR is not part of the cover team
         maker = session.get(Person, maker_id)
@@ -385,6 +425,7 @@ def leave_detail(session: Session, leave: Leave) -> LeaveDetail:
                     "ends_on",
                     "handback_days",
                     "status",
+                    "demo_today",
                     "job_description",
                     "interview_language",
                 )
@@ -407,6 +448,7 @@ def leave_detail(session: Session, leave: Leave) -> LeaveDetail:
             "plan_maker": PersonOut.model_validate(maker) if maker else None,
             "fit": fit_evidence(session, leave),
             "plan_version": plan_version(leave),
+            "ended": today_for(leave) > leave.ends_on,
         }
     )
 
@@ -510,8 +552,7 @@ def ask_next(session: Session, gw: Gateway, leave: Leave) -> None:
 def _lock_while_planning(session: Session, leave: Leave) -> None:
     """After a model call: read the leave again, under a lock, before anything is written. The
     interview belongs to the planning stage, and the plan may have been approved meanwhile."""
-    session.expire_all()
-    session.refresh(leave, with_for_update=True)
+    lock_leave(session, leave)
     if leave.status != LeaveStatus.PLANNING:
         raise PlanChangedError(
             "The cover plan was approved in the meantime, so the Role Map stays as it was approved."
@@ -661,8 +702,7 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         )
         for pa in proposal.assignments
     }
-    session.expire_all()
-    session.refresh(leave, with_for_update=True)
+    lock_leave(session, leave)
     if leave.status != LeaveStatus.PLANNING:
         raise PlanChangedError(
             "The cover plan was approved while Shetu was writing a new proposal. The approved plan "
@@ -713,8 +753,9 @@ def set_availability(
 def approve_plan(
     session: Session, leave: Leave, actor: Person, version: str
 ) -> list[rules.Finding]:
-    session.expire_all()  # whatever was read before the lock may be old
-    session.refresh(leave, with_for_update=True)  # one approval or edit of a plan at a time
+    lock_leave(session, leave)  # one approval or edit of a plan at a time
+    if leave.status == LeaveStatus.CLOSED:
+        raise PlanChangedError("This leave is closed, so there is no plan to approve.")
     if plan_version(leave) != version:
         raise PlanChangedError("The plan changed since you opened it. Read it again, then approve.")
     lock_people(session, (a.cover_person_id for d in leave.duties for a in d.assignments))
@@ -741,7 +782,8 @@ def approve_plan(
 def change_end(session: Session, leave: Leave, ends_on: date, actor: Person) -> None:
     """Move the last day of a leave. Cover that is approved stays approved for the days it was
     approved for. Days that are added wait for approval like any other cover, with the same
-    colleague proposed, because only they know whether they can go on."""
+    colleague proposed, because only they know whether they can go on. Duties that were to come back
+    later were agreed for the old day, so they are agreed again."""
     old, leave.ends_on = leave.ends_on, ends_on
     for duty in leave.duties:
         for a in list(duty.assignments):
@@ -768,11 +810,31 @@ def change_end(session: Session, leave: Leave, ends_on: date, actor: Person) -> 
         leave,
         before=old.isoformat(),
         ends_on=ends_on.isoformat(),
+        restarts_withdrawn=withdraw_restarts(leave),
     )
     session.commit()
 
 
 # --- changes during leave ------------------------------------------------------------------------
+
+# A report can be decided in the same stages in which it can be made, so none is left hanging. The
+# return is prepared while the leave still runs, so that stage is one of them.
+REPORTING = (LeaveStatus.ACTIVE, LeaveStatus.RETURNING)
+
+
+def report_problem(leave: Leave) -> str | None:
+    if leave.status == LeaveStatus.CLOSED:
+        return "This leave is closed, so there is nothing to change."
+    if leave.status not in REPORTING:
+        return "Changes can be reported once the cover plan is approved."
+    return None
+
+
+def _holds(duty: Duty, person_id: str) -> bool:
+    return any(
+        a.cover_person_id == person_id and a.status == AssignmentStatus.APPROVED
+        for a in duty.assignments
+    )
 
 
 def report_change(
@@ -787,15 +849,9 @@ def report_change(
     refs = _refs(leave)
     people = team(session, leave)
     if own_only:
-        refs = {
-            r: d
-            for r, d in refs.items()
-            if any(
-                a.cover_person_id == actor.id and a.status == AssignmentStatus.APPROVED
-                for a in d.assignments
-            )
-        }
+        refs = {r: d for r, d in refs.items() if _holds(d, actor.id)}
         people = [actor]
+    session.commit()  # no transaction is open while the model reads
     parsed = tasks.parse_change(
         gw,
         text=f"(written by {actor.name}) {text}",  # so "ami" or "I" has a name
@@ -811,6 +867,11 @@ def report_change(
         data["person_id"] = actor.id
         if duty is None and len(refs) == 1 and parsed.kind == "cover_unavailable":
             duty = next(iter(refs.values()))
+    lock_leave(session, leave)  # it may have closed, or the duty moved on, in the meantime
+    if problem := report_problem(leave):
+        raise PlanChangedError(problem)
+    if own_only and not any(_holds(d, actor.id) for d in leave.duties):
+        raise PlanChangedError("You no longer cover a duty on this leave.")
     data["duty_id"] = duty.id if duty else None
     data["duty_title"] = duty.title if duty else None
     change = ChangeRequest(leave_id=leave.id, raw_text=text, parsed=data, created_by_id=actor.id)
@@ -851,11 +912,10 @@ def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
 def change_problem(session: Session, change: ChangeRequest, approve: bool) -> str | None:
     """Why this decision cannot be taken, or None. Each change is decided once, because approving
     one can take a duty off a colleague and a later "reject" would not give it back."""
-    session.refresh(change.leave, with_for_update=True)
-    session.refresh(change, with_for_update=True)
+    lock_leave(session, change.leave)
     if change.status != ChangeStatus.PROPOSED:
         return f"This change was already {change.status.value}. Report a new change instead."
-    if approve and change.leave.status != LeaveStatus.ACTIVE:
+    if approve and change.leave.status not in REPORTING:
         return "The leave is not running, so this change can only be rejected."
     return None
 
@@ -882,6 +942,9 @@ def decide_change(session: Session, change: ChangeRequest, approve: bool, actor:
                             )
                         )
                         a.ends_on = start - timedelta(days=1)
+            colleague_lost(change.leave, duty.id, p.get("person_id"), start)
+    if approve and p.get("kind") == "duty_changed" and p.get("duty_id"):
+        duty_changed(change.leave, p["duty_id"], str(p.get("summary") or change.raw_text))
     action = "change.approved" if approve else "change.rejected"
     audit(session, actor, action, change.leave, change_id=change.id, summary=p.get("summary"))
     session.commit()

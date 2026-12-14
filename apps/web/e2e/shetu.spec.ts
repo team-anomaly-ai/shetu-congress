@@ -624,3 +624,35 @@ test("a longer leave: the added days wait for approval with the same colleagues"
     page.getByText("The leave was extended. The same colleague is proposed.").first(),
   ).toBeVisible();
 });
+
+test("a return prepared early: the last days stay open and the leave closes only when they are back", async ({
+  page,
+}) => {
+  await signIn(page, "rafiq");
+  // The test before this one made the leave longer. End it in five days and decide the open change.
+  await page.goto("/leaves/leave-farhana?stage=during");
+  await page.getByRole("button", { name: "Reject" }).first().click();
+  await expect(page.getByRole("button", { name: "Reject" })).toHaveCount(0);
+  const soon = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Last day").fill(soon);
+  await page.getByRole("button", { name: "Change the last day" }).click();
+  await expect(page.getByRole("button", { name: "Change the last day" })).toBeDisabled();
+
+  await page.getByRole("tab", { name: /At return/ }).click();
+  await page.getByRole("button", { name: "Open the return check" }).click();
+  await expect(page.getByText(/Farhana is away until/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await expect(page.getByText(/the leave can close from/)).toBeVisible();
+
+  // Cover and the last day still work.
+  await page.getByRole("tab", { name: /During leave/ }).click();
+  await expect(page.getByLabel("What changed?")).toBeVisible();
+  await expect(page.getByLabel("Last day")).toBeVisible();
+
+  // The demo date is marked, and closing under it is allowed.
+  await page.getByRole("tab", { name: /At return/ }).click();
+  await page.getByRole("button", { name: "Jump to the return day (demo)" }).click();
+  await expect(page.getByText(/This leave is shown as if today were/)).toBeVisible();
+  await page.getByRole("button", { name: "Close the leave" }).click();
+  await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
+});

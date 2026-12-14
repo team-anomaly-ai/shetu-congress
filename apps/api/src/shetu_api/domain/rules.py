@@ -480,7 +480,18 @@ def check_return(items: Sequence[ReturnFact]) -> Finding:
     )
 
 
-# --- Plan evaluation -----------------------------------------------------------------------------
+def check_return_due(ends_on: date, today: date) -> Finding:
+    """R8: a leave closes when the employee is due back, not while they are still away, because
+    closing ends the temporary cover. For an earlier return the last day is moved first."""
+    back = ends_on + timedelta(days=1)
+    if today >= back:
+        return Finding(Rule.R8_RETURN_GUARD, True, "The employee is due back.")
+    return Finding(
+        Rule.R8_RETURN_GUARD,
+        False,
+        f"The employee is away until {ends_on:%d %b %Y}, so the leave can close from "
+        f"{back:%d %b %Y}. If they return earlier, change the last day first.",
+    )
 
 
 # --- R11 -----------------------------------------------------------------------------------------
@@ -639,7 +650,8 @@ def check_maker_checker(
 ) -> Finding:
     """R12: the person who prepared the cover plan cannot also approve it.
 
-    The maker is whoever last proposed or changed the plan. With no approver given (the plan
+    The maker is anyone who proposed the plan, changed an assignment or moved the last day since
+    the last approval. With no approver given (the plan
     is only being shown) the finding explains the rule; with an approver it blocks self-approval.
     """
     who = (names or {}).get(maker_id or "", "The person who prepared the plan")

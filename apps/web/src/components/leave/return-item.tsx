@@ -133,7 +133,7 @@ export function ReturnItemRow({
         <div className="flex flex-wrap gap-2">
           {isEmployee && differs && !item.employee_agreed && (
             <>
-              {item.outcome !== "changed" && (
+              {(item.outcome !== "changed" || item.phase_until) && (
                 <Button size="sm" onClick={() => decide.mutate("return")} busy={decide.isPending}>
                   Return it to me
                 </Button>

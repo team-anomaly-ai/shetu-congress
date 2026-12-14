@@ -55,11 +55,21 @@ Seven narrow tasks, called by code rather than an agent framework:
 | R5 | Nothing is assigned to the person on leave | `check_no_work_to_absent` |
 | R6 | Every assignment ends by return plus the handback window | `check_assignments_end` |
 | R7 | Availability older than 30 days is asked again | `check_stale` |
-| R8 | Nothing stays with cover for good, changes or comes back later without the employee's agreement | `check_return` |
+| R8 | Nothing stays with cover for good, changes or comes back later without the employee's agreement, and a leave closes only once they are due back | `check_return`, `check_return_due` |
 | R9 | Only the manager (or HR, for a plan) approves; every approval is logged | `routes.py`, `auth.py` |
 | R10 | A signing duty goes only to someone allowed to sign that amount | `check_signing` |
 | R11 | What returns on day one fits the employee's return needs | `check_return_fit`, `suggest_phasing` |
-| R12 | The person who prepared a plan cannot approve it | `services.py`, `routes.py` |
+| R12 | Nobody who prepared a part of the plan since its last approval can approve it: proposing cover, changing an assignment or moving the last day | `services.py`, `routes.py` |
+
+### The last days of a leave
+
+Preparing the return (stage `returning`) runs next to the leave; it does not end it.
+
+- **Until the leave closes** the cover plan can be changed and approved, changes can be reported and decided, and the last day can move. Each keeps the return check true (`return_items.py`): an approved change to a duty goes into its comparison and asks the employee again, a colleague who drops out no longer keeps the duty, and a moved last day withdraws later restarts, because their dates were agreed for the old day.
+- **It can close** from the day after the last day, when every duty is settled and no change is undecided. For an early return the manager moves the last day first, so the page, the API, the audit log and capacity use one date.
+- **Cover that was never approved** for some days is history once those days are over. It does not hold the return; the closing entry in the audit log names the duties.
+- **The demo date** (`leaves.demo_today`) puts one leave on its return day. It decides only when that leave's own return opens and closes, the page says so, and it has no effect outside demo mode. Capacity (R4) and absence (R5) always use the real date: a leave closed on a simulated day keeps its colleagues busy and its employee away until its real last day.
+- **A step that waited for a lock** reads the leave again and checks its stage after it has the lock (`services.lock_leave`). Calls to the model happen before the lock, with no transaction open.
 
 ## Authentication
 

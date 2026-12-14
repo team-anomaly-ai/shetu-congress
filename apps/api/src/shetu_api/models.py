@@ -127,6 +127,8 @@ class Leave(Base):
     return_phase_weeks: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     return_no_travel: Mapped[bool] = mapped_column(default=False, server_default=false())
     return_phase_approved: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Demo only: the day this one leave is treated as being on. Read it with services.today_for.
+    demo_today: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     employee: Mapped[Person] = relationship(foreign_keys=[employee_id])

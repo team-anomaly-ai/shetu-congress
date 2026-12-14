@@ -60,6 +60,8 @@ export function DuringStage({
   const [text, setText] = useState("");
   const isManager = me.id === leave.manager.id;
   const canReport = isManager || leave.assignments.some((a) => a.cover_person_id === me.id);
+  // Preparing the return does not end the leave: changes and the last day work until it closes.
+  const running = leave.status === "active" || leave.status === "returning";
   const first = leave.employee.name.split(" ")[0];
   const names = new Map([...leave.team, leave.manager].map((p) => [p.id, p.name]));
 
@@ -140,12 +142,12 @@ export function DuringStage({
                   {p.duty_title && <h3 className="font-bold">{p.duty_title}</h3>}
                   {p.summary && <p>{p.summary}</p>}
                   <p className="text-[13px] text-muted-foreground italic">&ldquo;{c.raw_text}&rdquo;</p>
-                  {isManager && open && leave.status === "active" && (
+                  {isManager && open && running && (
                     <p className="text-[13px] text-muted-foreground">{effect(c, names)}</p>
                   )}
                   {isManager && open && (
                     <div className="flex flex-wrap gap-2">
-                      {leave.status === "active" && (
+                      {running && (
                         <Button
                           size="sm"
                           busy={decide.isPending}
@@ -181,6 +183,8 @@ export function DuringStage({
               <p className="text-[13px] text-muted-foreground">
                 Changes open once the cover plan is approved.
               </p>
+            ) : !running ? (
+              <p className="text-[13px] text-muted-foreground">This leave is closed.</p>
             ) : canReport ? (
               <form
                 className="grid gap-2"
@@ -213,11 +217,11 @@ export function DuringStage({
           </div>
         </Panel>
         {leave.status !== "planning" && <AskHandover leave={leave} />}
-        {isManager && leave.status === "active" && (
+        {isManager && running && (
           <Panel>
             <PanelHeader
               title="Last day of the leave"
-              description="If the leave gets longer, the added days need an approved cover plan. Shetu never asks why."
+              description={`If the leave gets longer, the added days need an approved cover plan. If ${first} returns early, set the last day away. Shetu never asks why.`}
             />
             <form
               className="flex flex-wrap items-end gap-2 p-4"
