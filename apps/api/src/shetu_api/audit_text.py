@@ -78,6 +78,22 @@ def sentence(
         case "handover_question_escalated":
             why = f": {detail['reason']}" if detail.get("reason") else ""
             return f"{actor} asked {question}. It was not answered{why}."
+        case "demo.jumped":
+            return f"{actor} jumped to the return day (demo). The first answers were scripted."
+        case "return.opened":
+            n = detail.get("changed")
+            more = f"; {_count(n, 'duty')} changed during the leave." if n else "."
+            return f"{actor} opened the return check{more}"
+        case "return.proposed":
+            what = {
+                "returns": f"returned {duty} to the employee unchanged",
+                "changed": f"marked {duty} as changed",
+                "stays_with_cover": f"proposed that {duty} stays with {person}",
+                "extended": f"proposed that {person} keeps {duty} until {detail.get('until')}",
+            }.get(str(detail.get("outcome")), f"proposed a change to {duty}")
+            return f"{actor} {what}."
+        case "return.dispute":
+            return f"{actor} disputed the proposal for {duty}."
         case "return.needs_set":
             if "weeks" in detail:
                 return f"{actor} set a lighter start of {_count(detail['weeks'], 'week')}."
@@ -89,7 +105,7 @@ def sentence(
         case "return.phasing_approved":
             return f"{actor} approved the lighter start."
         case "return.agree":
-            return f"{actor} agreed that {duty} stays with cover."
+            return f"{actor} agreed to the proposal for {duty}."
         case "return.return":
             return f"{actor} took {duty} back."
         case "leave.closed":

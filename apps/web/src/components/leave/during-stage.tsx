@@ -34,6 +34,9 @@ function effect(change: ChangeRequest, names: Map<string, string>): string {
     person_id?: string | null;
     effective_from?: string | null;
   };
+  if (p.kind === "duty_changed" && p.duty_id) {
+    return "Approving records this. The employee sees it at their return and answers it then.";
+  }
   if (p.kind !== "cover_unavailable" || !p.duty_id) {
     return "Approving records this. It does not move any duty in the plan.";
   }

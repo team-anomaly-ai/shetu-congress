@@ -10,6 +10,7 @@ import {
   type ReturnView,
   unwrap,
 } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 import { RULE_NAME } from "@/lib/labels";
 import { type Stage, computeStages } from "@/lib/stages";
 
@@ -126,6 +127,15 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
           title: `Decide ${open} reported ${open === 1 ? "change" : "changes"}`,
           detail: `During ${first}'s leave`,
         });
+      if (ret && l.status === "active" && !ret.open_problem)
+        tasks.push({
+          id: `${l.id}-open-return`,
+          leaveId: l.id,
+          stage: "return",
+          tone: "gold",
+          title: `Open ${first}'s return check`,
+          detail: `${first} returns after ${formatDate(l.ends_on)}`,
+        });
       if (ret && !ret.finding.ok)
         tasks.push({
           id: `${l.id}-r8`,
@@ -133,7 +143,7 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
           stage: "return",
           tone: "crimson",
           title: `${first}'s return is blocked`,
-          detail: `R8: a duty moved for good without ${first}'s agreement`,
+          detail: `R8: ${ret.finding.message}`,
         });
     }
     if (me.id === l.employee.id) {
@@ -163,7 +173,7 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
           stage: "return",
           tone: "crimson",
           title: "Decide what happens to your duties",
-          detail: "One duty stays with a colleague unless you agree",
+          detail: "Nothing that differs from your job is settled without your answer",
         });
     }
   }

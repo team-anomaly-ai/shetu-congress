@@ -23,9 +23,19 @@ def _payload(leave_id: str, person_id: str, expires: int) -> str:
     return f"cover:{leave_id}.{person_id}.{expires}"
 
 
+def kept_until(leave: Leave) -> dict[tuple[str, str], date]:
+    """(duty, colleague) -> the last day, for duties that both people agreed come back later."""
+    return {
+        (i.duty_id, i.holder_id): i.phase_until - timedelta(days=1)
+        for i in leave.return_items
+        if leave.return_phase_approved and i.phase_until and i.holder_id
+    }
+
+
 def link_expiry(leave: Leave) -> int:
-    """The end of the hand-back day, as a Unix time."""
-    last = leave.ends_on + timedelta(days=leave.handback_days)
+    """The end of the hand-back day, or of the last extended duty, as a Unix time."""
+    hand_back = leave.ends_on + timedelta(days=leave.handback_days)
+    last = max([hand_back, *kept_until(leave).values()])
     return int(datetime.combine(last, time.max, tzinfo=UTC).timestamp())
 
 
@@ -51,6 +61,7 @@ def verify_cover_token(token: str, now: float) -> tuple[str, str] | None:
 def held_duties(leave: Leave, person_id: str) -> list[CoverDutyOut]:
     """Approved duties this person holds on this leave, with the employee's own words."""
     out = []
+    kept = kept_until(leave)
     for d in leave.duties:
         for a in d.assignments:
             if a.cover_person_id == person_id and a.status == AssignmentStatus.APPROVED:
@@ -63,7 +74,7 @@ def held_duties(leave: Leave, person_id: str) -> list[CoverDutyOut]:
                         signing_needed=d.signing_needed,
                         quote=d.quote,
                         starts_on=a.starts_on,
-                        ends_on=a.ends_on,
+                        ends_on=max(a.ends_on, kept.get((d.id, person_id), a.ends_on)),
                     )
                 )
     return out

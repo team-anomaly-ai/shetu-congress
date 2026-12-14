@@ -94,13 +94,19 @@ def test_a_change_is_decided_once(client: TestClient) -> None:
     assert kept["status"] == "approved"
 
 
-def test_an_open_change_can_only_be_rejected_once_the_leave_is_over(client: TestClient) -> None:
+def test_the_return_waits_until_every_reported_change_is_decided(client: TestClient) -> None:
     _approved(client)
     boss = as_("rafiq")
     text = {"text": "Ami ar donor reconciliation korte parbo na"}
     change = client.post(f"{NUSRAT}/changes", headers=as_("karim"), json=text).json()
-    client.post(f"{NUSRAT}/demo/fast-forward", headers=boss)
+    r = client.post(f"{NUSRAT}/demo/fast-forward", headers=boss)
+    assert r.status_code == 409 and "open changes" in r.json()["detail"]
     decide = f"/api/v1/changes/{change['id']}/decision"
+    assert client.post(decide, headers=boss, json={"approve": False}).status_code == 200
+    assert client.post(f"{NUSRAT}/demo/fast-forward", headers=boss).status_code == 200
+    # Once the return started, a late change can be reported but not applied to the plan.
+    late = client.post(f"{NUSRAT}/changes", headers=as_("karim"), json=text).json()
+    decide = f"/api/v1/changes/{late['id']}/decision"
     assert client.post(decide, headers=boss, json={"approve": True}).status_code == 409
     assert client.post(decide, headers=boss, json={"approve": False}).status_code == 200
 

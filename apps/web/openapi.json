@@ -1295,8 +1295,67 @@
      "Return"
     ],
     "summary": "Demo Fast Forward",
-    "description": "Demo only: jump to the return day with scripted outcomes.",
+    "description": "Demo only: open the return today and play scripted proposals through the real steps.",
     "operationId": "demo_fast_forward_api_v1_leaves__leave_id__demo_fast_forward_post",
+    "parameters": [
+     {
+      "name": "leave_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Leave Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReturnView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leaves/{leave_id}/return/open": {
+   "post": {
+    "tags": [
+     "Return"
+    ],
+    "summary": "Open Return",
+    "description": "The manager opens the return check during the last days of the leave. It compares the job\nwith what was recorded while the employee was away.",
+    "operationId": "open_return_api_v1_leaves__leave_id__return_open_post",
     "parameters": [
      {
       "name": "leave_id",
@@ -1504,6 +1563,75 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/ReturnDecision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReturnView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/return-items/{item_id}/proposal": {
+   "post": {
+    "tags": [
+     "Return"
+    ],
+    "summary": "Return Proposal",
+    "description": "The manager proposes what happens to one duty; the employee then answers.",
+    "operationId": "return_proposal_api_v1_return_items__item_id__proposal_post",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReturnProposalIn"
        }
       }
      }
@@ -3509,16 +3637,29 @@
       "type": "string",
       "enum": [
        "agree",
-       "return"
+       "return",
+       "dispute"
       ],
       "title": "Decision"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Note",
+      "default": ""
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
      }
     },
     "type": "object",
     "required": [
-     "decision"
+     "decision",
+     "revision"
     ],
-    "title": "ReturnDecision"
+    "title": "ReturnDecision",
+    "description": "agree: to the proposal. return: the duty comes back as it was. dispute: say what is wrong."
    },
    "ReturnExplanation": {
     "properties": {
@@ -3552,6 +3693,18 @@
       "type": "string",
       "title": "Duty Title"
      },
+     "hours_per_week": {
+      "type": "number",
+      "title": "Hours Per Week"
+     },
+     "covered_by": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Covered By",
+      "description": "Who held it during the leave, in order."
+     },
      "outcome": {
       "$ref": "#/components/schemas/ReturnOutcome"
      },
@@ -3579,7 +3732,12 @@
         "type": "null"
        }
       ],
-      "title": "Employee Agreed"
+      "title": "Employee Agreed",
+      "description": "Null: not answered. False: disputed."
+     },
+     "employee_note": {
+      "type": "string",
+      "title": "Employee Note"
      },
      "phase_until": {
       "anyOf": [
@@ -3592,6 +3750,11 @@
        }
       ],
       "title": "Phase Until"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision",
+      "description": "Send it back with a proposal or an answer."
      }
     },
     "type": "object",
@@ -3599,11 +3762,15 @@
      "id",
      "duty_id",
      "duty_title",
+     "hours_per_week",
+     "covered_by",
      "outcome",
      "holder_id",
      "note",
      "employee_agreed",
-     "phase_until"
+     "employee_note",
+     "phase_until",
+     "revision"
     ],
     "title": "ReturnItemOut"
    },
@@ -3648,6 +3815,62 @@
     ],
     "title": "ReturnOutcome"
    },
+   "ReturnProposalIn": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "returns",
+       "changed",
+       "stays_with_cover",
+       "extended"
+      ],
+      "title": "Outcome"
+     },
+     "holder_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Holder Id",
+      "description": "Who keeps it. Default: whoever covered it last."
+     },
+     "until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until",
+      "description": "For extended: the day it comes back."
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Note",
+      "default": ""
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "outcome",
+     "revision"
+    ],
+    "title": "ReturnProposalIn",
+    "description": "What the manager proposes for one duty. Anything but \"returns\" needs the employee's answer."
+   },
    "ReturnView": {
     "properties": {
      "items": {
@@ -3656,6 +3879,23 @@
       },
       "type": "array",
       "title": "Items"
+     },
+     "opens_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Opens On"
+     },
+     "open_problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Open Problem",
+      "description": "Why the return check cannot open today."
      },
      "finding": {
       "$ref": "#/components/schemas/FindingOut"
@@ -3696,6 +3936,8 @@
     "type": "object",
     "required": [
      "items",
+     "opens_on",
+     "open_problem",
      "finding",
      "can_close",
      "needs",

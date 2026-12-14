@@ -32,7 +32,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Role Map: every duty with its evidence; suggested duties wait for the employee.
 - Cover plan: the AI proposes; rules R1 to R12 decide whether it can be approved, including signing limits (R10) and maker-checker (R12); a "Why this person" with facts and no score on every cover choice.
 - During leave: "Ask the handover" (BM25 with Contextual Retrieval and a small knowledge graph; cited answers or a refusal logged for the manager); changes in plain words; cover colleagues get a signed link, need no account, and can ask and report from it.
-- Return: "While you were away" from the records, the return check and a lighter start (R11); the leave cannot close until it fits.
+- Return: "While you were away" from the records, the return check and a lighter start (R11). The manager opens it in the last days of the leave and proposes what happens to each duty; the employee agrees, takes it back or disputes it; the leave cannot close until it fits.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
 - Quality: 163 API tests and 30 browser tests passed locally on 14 Dec; one more API test needs PostgreSQL and runs in CI. CI runs on every push.

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shetu_api import handover_graph, quota, services
+from shetu_api import handover_graph, quota, returns, services
 from shetu_api.ai import tasks
 from shetu_api.ai.gateway import AIError, Gateway, get_embedder, get_gateway
 from shetu_api.ai.schemas import ReturnExplanation
@@ -56,12 +56,13 @@ from shetu_api.schemas import (
     PersonOut,
     ReturnDecision,
     ReturnNeedsIn,
+    ReturnProposalIn,
     ReturnView,
     SessionIn,
     SessionOut,
     SourceOut,
 )
-from shetu_api.seed import fast_forward_to_return, reset
+from shetu_api.seed import reset
 
 router = APIRouter(prefix="/api/v1")
 GatewayDep = Annotated[Gateway, Depends(get_gateway)]
@@ -80,6 +81,14 @@ def _ai[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
         return fn(*args, **kwargs)
     except AIError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The AI step failed: {exc}") from exc
+
+
+def _step[**P](fn: Callable[P, None], *args: P.args, **kwargs: P.kwargs) -> None:
+    """Run a step of the return; one that does not fit the state becomes a 409 with its reason."""
+    try:
+        fn(*args, **kwargs)
+    except returns.ReturnConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 def _manager(leave: Leave, me: Person) -> None:
@@ -497,24 +506,30 @@ def change_decision(
 
 @router.post("/leaves/{leave_id}/demo/fast-forward", response_model=ReturnView, tags=["Return"])
 def demo_fast_forward(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
-    """Demo only: jump to the return day with scripted outcomes."""
+    """Demo only: open the return today and play scripted proposals through the real steps."""
     _demo_only()
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    if leave.status != LeaveStatus.ACTIVE:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Only a leave with an approved plan can jump to its return."
-        )
-    fast_forward_to_return(session, leave)
+    _step(returns.demo_jump, session, leave, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
+
+
+@router.post("/leaves/{leave_id}/return/open", response_model=ReturnView, tags=["Return"])
+def open_return(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
+    """The manager opens the return check during the last days of the leave. It compares the job
+    with what was recorded while the employee was away."""
+    leave = _leave(session, leave_id)
+    _manager(leave, me)
+    _step(returns.open_return, session, leave, me, services.today())
+    return returns.return_view(leave)
 
 
 @router.get("/leaves/{leave_id}/return", response_model=ReturnView, tags=["Return"])
 def get_return(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     leave = _leave(session, leave_id)
     require(can_view(session, leave, me), "You are not part of this leave.")
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/explain", response_model=ReturnExplanation, tags=["Return"])
@@ -527,7 +542,7 @@ def explain_return(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) -
         tasks.explain_return,
         gw,
         employee_name=leave.employee.name,
-        comparison=services.comparison(leave, people),
+        comparison=returns.comparison(leave, people),
     )
     return result
 
@@ -538,10 +553,23 @@ def return_decision(item_id: str, body: ReturnDecision, session: SessionDep, me:
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Return item not found.")
     _employee(item.leave, me)
-    _returning(session, item.leave_id)
-    services.decide_return(session, item, body.decision, me)
+    _step(returns.decide_return, session, item, body.decision, body.note, body.revision, me)
     session.refresh(item.leave)
-    return services.return_view(item.leave)
+    return returns.return_view(item.leave)
+
+
+@router.post("/return-items/{item_id}/proposal", response_model=ReturnView, tags=["Return"])
+def return_proposal(
+    item_id: str, body: ReturnProposalIn, session: SessionDep, me: Me
+) -> ReturnView:
+    """The manager proposes what happens to one duty; the employee then answers."""
+    item = session.get(ReturnItem, item_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Return item not found.")
+    _manager(item.leave, me)
+    _step(returns.propose_return, session, item, body, me)
+    session.refresh(item.leave)
+    return returns.return_view(item.leave)
 
 
 def _returning(session: SessionDep, leave_id: str) -> Leave:
@@ -556,9 +584,9 @@ def put_return_needs(leave_id: str, body: ReturnNeedsIn, session: SessionDep, me
     """The employee says what they can take on at first (hours, how many weeks, travel)."""
     leave = _returning(session, leave_id)
     _employee(leave, me)
-    services.set_return_needs(session, leave, body, me)
+    returns.set_return_needs(session, leave, body, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/phase", response_model=ReturnView, tags=["Return"])
@@ -566,9 +594,9 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     """The employee accepts the suggested phased return; the manager approves it next."""
     leave = _returning(session, leave_id)
     _employee(leave, me)
-    services.apply_phasing(session, leave, me)
+    returns.apply_phasing(session, leave, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
@@ -577,12 +605,12 @@ def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     colleagues who keep a duty longer (R4)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
-    if problem := services.approve_phasing(session, leave, me):
+    if problem := returns.approve_phasing(session, leave, me):
         raise HTTPException(
             status.HTTP_409_CONFLICT, services.findings_out([problem])[0].model_dump()
         )
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post(
@@ -594,7 +622,7 @@ def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 def close(leave_id: str, session: SessionDep, me: Me) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    finding = services.close_leave(session, leave, me)
+    finding = returns.close_leave(session, leave, me)
     if not finding.ok:
         raise HTTPException(
             status.HTTP_409_CONFLICT, services.findings_out([finding])[0].model_dump()

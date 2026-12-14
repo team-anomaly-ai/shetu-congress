@@ -93,7 +93,8 @@ class ReturnFact:
     duty_id: str
     title: str
     stays_with_cover: bool
-    employee_agreed: bool | None
+    employee_agreed: bool | None  # None: not answered. False: the employee disputes it.
+    needs_answer: bool = False  # something else differs from the original job: how, or when
 
 
 # --- R1 ------------------------------------------------------------------------------------------
@@ -419,20 +420,31 @@ def check_return_complete(duties: Sequence[DutyFact], items: Sequence[ReturnFact
 
 
 def check_return(items: Sequence[ReturnFact]) -> Finding:
-    """R8: nothing moves to someone else for good without the employee's agreement."""
-    moved = [i for i in items if i.stays_with_cover and i.employee_agreed is not True]
-    if not moved:
+    """R8: nothing moves to someone else for good, and no duty comes back different or later,
+    without the employee's agreement."""
+    unsettled = [
+        i for i in items if (i.stays_with_cover or i.needs_answer) and i.employee_agreed is not True
+    ]
+    if not unsettled:
         return Finding(
             Rule.R8_RETURN_GUARD,
             True,
             "Nothing has moved for good without the employee's agreement.",
         )
-    titles = ", ".join(i.title for i in moved)
+    disputed = [i for i in unsettled if i.employee_agreed is False]
+    moved = [i for i in unsettled if i.stays_with_cover and i.employee_agreed is None]
+    waiting = [i for i in unsettled if not i.stays_with_cover and i.employee_agreed is None]
+    groups = (
+        ("Moved for good without the employee's agreement", moved),
+        ("Waiting for the employee's answer", waiting),
+        ("Disputed by the employee", disputed),
+    )
+    parts = [f"{label}: {', '.join(i.title for i in g)}." for label, g in groups if g]
     return Finding(
         Rule.R8_RETURN_GUARD,
         False,
-        f"Moved for good without the employee's agreement: {titles}. The leave cannot close.",
-        tuple(i.duty_id for i in moved),
+        " ".join(parts) + " The leave cannot close.",
+        tuple(i.duty_id for i in unsettled),
     )
 
 
@@ -440,6 +452,10 @@ def check_return(items: Sequence[ReturnFact]) -> Finding:
 
 
 # --- R11 -----------------------------------------------------------------------------------------
+
+# The longest a duty may stay with its cover person after the leave, with both people agreeing. An
+# approved later restart is the one exception to the hand-back limit of R6.
+MAX_PHASE_WEEKS = 12
 
 TRAVEL_WORDS = ("field", "visit", "travel", "site", "outstation", "tour")
 

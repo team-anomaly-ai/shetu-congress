@@ -13,10 +13,7 @@ from shetu_api.db import Base
 from shetu_api.models import (
     Availability,
     Leave,
-    LeaveStatus,
     Person,
-    ReturnItem,
-    ReturnOutcome,
     Role,
 )
 from shetu_api.seed_history import seed_history
@@ -232,55 +229,3 @@ def reset(session: Session) -> None:
     session.flush()
     session.expunge_all()
     seed(session)
-
-
-def fast_forward_to_return(session: Session, leave: Leave) -> None:
-    """Demo only: jump to the return day with a scripted set of outcomes.
-
-    The first planned duty changed during the leave, the second stays with its cover person
-    with the employee's agreement, the third stays with its cover person without anyone asking (R8),
-    and the rest return unchanged.
-    """
-    for item in list(leave.return_items):
-        session.delete(item)
-    session.flush()
-    planned = [d for d in leave.duties if d.assignments]
-    for i, duty in enumerate(planned):
-        holder = next((a.cover_person_id for a in duty.assignments if a.cover_person_id), None)
-        if i == 0:
-            item = ReturnItem(
-                leave_id=leave.id,
-                duty_id=duty.id,
-                outcome=ReturnOutcome.CHANGED,
-                note="How this is done changed during the leave: a new reporting template since month 3.",
-                employee_agreed=True,
-            )
-        elif i == 1 and holder:
-            item = ReturnItem(
-                leave_id=leave.id,
-                duty_id=duty.id,
-                outcome=ReturnOutcome.STAYS_WITH_COVER,
-                holder_id=holder,
-                note="The employee agreed in month 4 that this can stay.",
-                employee_agreed=True,
-            )
-        elif i == 2 and holder:
-            item = ReturnItem(
-                leave_id=leave.id,
-                duty_id=duty.id,
-                outcome=ReturnOutcome.STAYS_WITH_COVER,
-                holder_id=holder,
-                note="Kept by the cover person. Nobody asked the employee.",
-                employee_agreed=None,
-            )
-        else:
-            item = ReturnItem(
-                leave_id=leave.id,
-                duty_id=duty.id,
-                outcome=ReturnOutcome.RETURNS,
-                note="Returns to the employee unchanged.",
-                employee_agreed=True,
-            )
-        session.add(item)
-    leave.status = LeaveStatus.RETURNING
-    session.commit()

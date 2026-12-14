@@ -206,7 +206,7 @@ Every rule is a pure Python function in [`apps/api/src/shetu_api/domain/rules.py
 | **R5** | Nothing sent during leave | Nothing is assigned to someone while they are away: the person on leave, or a colleague whose own leave overlaps the cover |
 | **R6** | Every assignment ends | Temporary assignments end by the return date plus a handback window (14 days by default) |
 | **R7** | Fresh facts | Availability answers older than 30 days must be asked again before a plan that uses them is approved |
-| **R8** | Return guard | A duty that stays with a colleague without the employee's agreement blocks the leave from closing, and so does a duty with no return decision |
+| **R8** | Return guard | A duty that stays with a colleague, changed, or comes back later blocks the leave from closing until the employee agrees, and so does a disputed duty or one with no return decision |
 | **R9** | Approval | Only the leave's manager (or HR, for a plan) can approve; every approval is written to the audit log |
 | **R10** | Signing authority | A duty that needs a signature (for example approving payments up to Tk 2,00,000) goes only to someone allowed to sign that amount |
 | **R11** | Return fit | At return the employee may ask for a lighter start (hours, weeks, no travel). What comes back on day one must fit; Shetu suggests which duties stay with their cover colleague a few weeks longer, the employee accepts and the manager approves. Never asks why |
@@ -438,6 +438,7 @@ shetu-congress/
 │   │   │   ├── models.py            SQLAlchemy models
 │   │   │   ├── routes.py            HTTP API (v1) and permissions
 │   │   │   ├── services.py          Use cases
+│   │   │   ├── returns.py           The return: open, propose, answer, close
 │   │   │   ├── status_page.py       Status and health pages for browsers
 │   │   │   ├── seed.py              Synthetic people and leaves
 │   │   │   └── seed_history.py      Synthetic history for the manager view
@@ -491,7 +492,9 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `GET` | `/leaves/{id}/away` | employee, manager, HR | Changes and unanswered questions, once the leave is over |
 | `GET` | `/leaves/{id}/return` | participants, HR | Return check, R8 and R11 results |
 | `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |
-| `POST` | `/return-items/{id}/decision` | employee | Agree a duty stays, or take it back |
+| `POST` | `/leaves/{id}/return/open` | manager | Open the return check in the last days of the leave; `409` earlier or with undecided changes |
+| `POST` | `/return-items/{id}/proposal` | manager | Propose what happens to a duty: unchanged, changed, later, or with a colleague |
+| `POST` | `/return-items/{id}/decision` | employee | Agree, take the duty back, or dispute the proposal |
 | `PUT` | `/leaves/{id}/return/needs` | employee | Hours, weeks and travel for a lighter start |
 | `POST` | `/leaves/{id}/return/phase` | employee | Accept the suggested phased return |
 | `POST` | `/leaves/{id}/return/phase/approve` | manager | Approve the phased return |
@@ -499,7 +502,7 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `GET` | `/cover/{token}` | signed cover link | The colleague's own duties |
 | `POST` | `/cover/{token}/ask` | signed cover link | Ask the handover |
 | `POST` | `/cover/{token}/changes` | signed cover link | Report a change to their own duties |
-| `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Jump to the return day |
+| `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Open the return today and play scripted proposals through the same steps |
 | `POST` | `/demo/reset` | HR (demo mode) | Restore the synthetic demo data |
 | `GET` | `/healthz` | anyone, outside `/api/v1` | Database and AI checks, version, uptime. HTML for browsers, JSON otherwise (`503` when degraded) |
 

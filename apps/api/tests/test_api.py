@@ -98,7 +98,9 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
         if i["outcome"] == "stays_with_cover" and i["employee_agreed"] is None
     )
     view = client.post(
-        f"/api/v1/return-items/{blocked['id']}/decision", headers=me, json={"decision": "return"}
+        f"/api/v1/return-items/{blocked['id']}/decision",
+        headers=me,
+        json={"decision": "return", "revision": blocked["revision"]},
     ).json()
     assert view["can_close"] is True
     assert client.post(f"{NUSRAT}/close", headers=boss).json()["status"] == "closed"

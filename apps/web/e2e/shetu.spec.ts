@@ -562,3 +562,50 @@ test("the sign-in button works again after going back", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in/);
   await expect(button).toBeEnabled();
 });
+
+test("the return is settled by two people: a proposal, a dispute, a new proposal, an agreement", async ({
+  page,
+}) => {
+  const open = async (username: string) => {
+    await signIn(page, username);
+    await page.goto("/leaves/leave-imran?stage=return");
+    return page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: "Field visits to sub-grantee offices" }),
+    });
+  };
+  const signOut = () => page.evaluate(() => localStorage.clear());
+
+  let duty = await open("rafiq");
+  await duty.getByRole("button", { name: /Propose something else|Change the proposal/ }).click();
+  await duty.getByLabel("Stays with a colleague").check();
+  await duty.getByLabel("Why, so Imran can decide").fill("The visits work well with one person.");
+  await duty.getByRole("button", { name: "Send to Imran" }).click();
+  await expect(duty.getByText(/moved for good without Imran/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await signOut();
+
+  duty = await open("imran");
+  await duty.getByRole("button", { name: "Something is wrong" }).click();
+  await duty.getByLabel("What is wrong?").fill("I want the visits back.");
+  await duty.getByRole("button", { name: "Send to Rafiq Ahmed" }).click();
+  await expect(duty.getByText("Imran disputes this: I want the visits back.")).toBeVisible();
+  await signOut();
+
+  duty = await open("rafiq");
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await duty.getByRole("button", { name: "Change the proposal" }).click();
+  await duty.getByLabel("Returns, done differently").check();
+  await duty.getByLabel("Why, so Imran can decide").fill("Two offices a month instead of four.");
+  await duty.getByRole("button", { name: "Send to Imran" }).click();
+  await expect(duty.getByText(/Waiting for Imran/)).toBeVisible();
+  await signOut();
+
+  duty = await open("imran");
+  await duty.getByRole("button", { name: "I agree to the change" }).click();
+  await expect(duty.getByText("Imran agreed.")).toBeVisible();
+  await signOut();
+
+  await open("rafiq");
+  await page.getByRole("button", { name: "Close the leave" }).click();
+  await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
+});

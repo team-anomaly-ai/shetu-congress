@@ -55,7 +55,7 @@ Seven narrow tasks, called by code rather than an agent framework:
 | R5 | Nothing is assigned to the person on leave | `check_no_work_to_absent` |
 | R6 | Every assignment ends by return plus the handback window | `check_assignments_end` |
 | R7 | Availability older than 30 days is asked again | `check_stale` |
-| R8 | Nothing stays with cover for good without the employee's agreement | `check_return` |
+| R8 | Nothing stays with cover for good, changes or comes back later without the employee's agreement | `check_return` |
 | R9 | Only the manager (or HR, for a plan) approves; every approval is logged | `routes.py`, `auth.py` |
 | R10 | A signing duty goes only to someone allowed to sign that amount | `check_signing` |
 | R11 | What returns on day one fits the employee's return needs | `check_return_fit`, `suggest_phasing` |

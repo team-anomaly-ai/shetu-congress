@@ -362,9 +362,30 @@ export interface paths {
         put?: never;
         /**
          * Demo Fast Forward
-         * @description Demo only: jump to the return day with scripted outcomes.
+         * @description Demo only: open the return today and play scripted proposals through the real steps.
          */
         post: operations["demo_fast_forward_api_v1_leaves__leave_id__demo_fast_forward_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaves/{leave_id}/return/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Return
+         * @description The manager opens the return check during the last days of the leave. It compares the job
+         *     with what was recorded while the employee was away.
+         */
+        post: operations["open_return_api_v1_leaves__leave_id__return_open_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -416,6 +437,26 @@ export interface paths {
         put?: never;
         /** Return Decision */
         post: operations["return_decision_api_v1_return_items__item_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/return-items/{item_id}/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return Proposal
+         * @description The manager proposes what happens to one duty; the employee then answers.
+         */
+        post: operations["return_proposal_api_v1_return_items__item_id__proposal_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1183,13 +1224,23 @@ export interface components {
             /** Reason */
             reason: string;
         };
-        /** ReturnDecision */
+        /**
+         * ReturnDecision
+         * @description agree: to the proposal. return: the duty comes back as it was. dispute: say what is wrong.
+         */
         ReturnDecision: {
             /**
              * Decision
              * @enum {string}
              */
-            decision: "agree" | "return";
+            decision: "agree" | "return" | "dispute";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Revision */
+            revision: number;
         };
         /** ReturnExplanation */
         ReturnExplanation: {
@@ -1206,15 +1257,32 @@ export interface components {
             duty_id: string;
             /** Duty Title */
             duty_title: string;
+            /** Hours Per Week */
+            hours_per_week: number;
+            /**
+             * Covered By
+             * @description Who held it during the leave, in order.
+             */
+            covered_by: string[];
             outcome: components["schemas"]["ReturnOutcome"];
             /** Holder Id */
             holder_id: string | null;
             /** Note */
             note: string;
-            /** Employee Agreed */
+            /**
+             * Employee Agreed
+             * @description Null: not answered. False: disputed.
+             */
             employee_agreed: boolean | null;
+            /** Employee Note */
+            employee_note: string;
             /** Phase Until */
             phase_until: string | null;
+            /**
+             * Revision
+             * @description Send it back with a proposal or an answer.
+             */
+            revision: number;
         };
         /**
          * ReturnNeedsIn
@@ -1239,10 +1307,48 @@ export interface components {
          * @enum {string}
          */
         ReturnOutcome: "returns" | "changed" | "stays_with_cover";
+        /**
+         * ReturnProposalIn
+         * @description What the manager proposes for one duty. Anything but "returns" needs the employee's answer.
+         */
+        ReturnProposalIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "returns" | "changed" | "stays_with_cover" | "extended";
+            /**
+             * Holder Id
+             * @description Who keeps it. Default: whoever covered it last.
+             */
+            holder_id?: string | null;
+            /**
+             * Until
+             * @description For extended: the day it comes back.
+             */
+            until?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Revision */
+            revision: number;
+        };
         /** ReturnView */
         ReturnView: {
             /** Items */
             items: components["schemas"]["ReturnItemOut"][];
+            /**
+             * Opens On
+             * Format: date
+             */
+            opens_on: string;
+            /**
+             * Open Problem
+             * @description Why the return check cannot open today.
+             */
+            open_problem: string | null;
             finding: components["schemas"]["FindingOut"];
             /** Can Close */
             can_close: boolean;
@@ -2084,6 +2190,39 @@ export interface operations {
             };
         };
     };
+    open_return_api_v1_leaves__leave_id__return_open_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_return_api_v1_leaves__leave_id__return_get: {
         parameters: {
             query?: never;
@@ -2164,6 +2303,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReturnDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    return_proposal_api_v1_return_items__item_id__proposal_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnProposalIn"];
             };
         };
         responses: {
