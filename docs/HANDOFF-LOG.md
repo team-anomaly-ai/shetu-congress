@@ -288,3 +288,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The redesign must keep these two new pieces: `components/cover-report.tsx` (used by `app/cover/[token]/page.tsx`) and `components/leave/while-away.tsx` (used by `components/leave/return-stage.tsx`). The browser tests look for "What changed?", "Report change", "Recorded for Rafiq Ahmed to decide", "While you were away" and "asked, not answered". The docs page text changed too.
 - **Next person, start here:** Before you edit `apps/web`, run `git fetch`, then `git merge origin/main` into `wip/redesign`. On 14 Dec your pushed branch had no commits that `main` lacked, so it should fast-forward; commits still only on your laptop may need conflicts fixed. Then tell Tonni what changed.
 - **Setup to refresh:** `apps/web/openapi.json` and `schema.d.ts` changed; do not merge them by hand. Delete `apps/api/shetu.db` to see the new sample entries locally.
+
+### 2026-12-14: Ahmad Maruf Hossain : model fallback fix and three demo fixes
+
+- **Did:** On `wip/fixes`: one failed reply no longer switches Groq's JSON schema off until restart (plain JSON mode failed 8 of 8 live tries, schema mode passed 8 of 8), and an unusable reply now tries the next model (D17). A reported change says what approving it will do (D18). The audit page shows the API's sentences (D14). Each suggested account on the sign-in page says what to look at and opens it (D19). Portal: test counts updated and one sentence about permission tests made accurate. 127 API tests and 21 browser tests passed locally.
+- **Left unfinished:** The pull request waits for the team leader. D13 (cover link search) is still open.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** On 14 Dec the local Groq and Gemini keys reached their daily free limits after test runs. The live app has Claude Haiku as a third backup. Do not run live evaluations on Congress Day or the day before.
+- **Next person, start here:** For Tonni's AI: this also changes `apps/web` (sign-in page, audit page, `during-stage.tsx`). Merge `origin/main` into `wip/redesign` and keep all three behaviours; the browser tests cover the first two.
+- **Setup to refresh:** none.
