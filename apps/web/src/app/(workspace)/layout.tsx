@@ -30,10 +30,10 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
       <SidebarInset className="bg-background">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-[#fffdfa] px-4 max-md:bg-rail max-md:text-white sm:px-6">
           <SidebarTrigger className="-ml-1" />
-          <Link href="/" className="flex items-center gap-1 text-lg font-extrabold md:hidden">
+          <Link href="/" className="flex items-center gap-2 text-lg font-semibold md:hidden">
             <ArchLogo className="w-9" onDark />
             Shetu{" "}
-            <span lang="bn" className="font-bangla text-rail-text">
+            <span lang="bn" className="font-bangla text-rose">
               সেতু
             </span>
           </Link>

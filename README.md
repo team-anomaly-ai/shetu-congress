@@ -134,25 +134,25 @@ Three roles are always named in the same order: **the employee is the person She
 > Captured on 14 December 2026 from the app running locally. All people, organizations and figures are synthetic. The interview and Role Map show a real AI run.
 
 **Sign in.** Demo accounts, each seeing only what its role allows.
-![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=9)
+![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=10)
 
 **Manager overview.** What needs a decision, the team's leave calendar and every leave's stage.
-![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=9)
+![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=10)
 
 **Interview and Role Map.** A Banglish interview; each duty shows its evidence, and a suggestion waits for the employee's answer.
-![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png?v=9)
+![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png?v=10)
 
 | Cover plan with rule checks | During leave: a change waiting for a decision |
 |---|---|
-| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=9) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=9) |
+| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=10) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=10) |
 
 | At return: while you were away, and the return check | Audit log: who did what, day by day |
 |---|---|
-| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=9) | ![Audit activity grid by employee and date](docs/images/audit.png?v=9) |
+| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=10) | ![Audit activity grid by employee and date](docs/images/audit.png?v=10) |
 
 **Cover link.** A colleague's phone page, with no account: their own duties, the handover and a change report.
 
-<img src="docs/images/cover-link.png?v=9" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
+<img src="docs/images/cover-link.png?v=10" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
 
 ---
 

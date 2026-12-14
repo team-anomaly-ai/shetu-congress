@@ -29,12 +29,12 @@ ICON_SVG = (
 FAVICON = "data:image/svg+xml," + urllib.parse.quote(ICON_SVG)
 # The app's wordmark arch (apps/web/src/components/arch-logo.tsx).
 LOGO_SVG = (
-    '<svg viewBox="0 0 132 52" aria-hidden="true">'
-    '<path d="M44 34V22M58 34V14M72 34V14M86 34V22" stroke="#F2B8C3" stroke-width="3"/>'
-    '<path d="M18 36 Q66 -10 116 36" fill="none" stroke="#BF092F" stroke-width="5.5" '
+    '<svg viewBox="6 17 52 27" aria-hidden="true">'
+    '<path d="M24 27.5V36M32 25V36M40 27.5V36" stroke="#F2B8C3" stroke-width="2.8"/>'
+    '<path d="M13 36 Q32 6 51 36" fill="none" stroke="#BF092F" stroke-width="5.5" '
     'stroke-linecap="round"/>'
-    '<path d="M6 38H118" stroke="#222023" stroke-width="5" stroke-linecap="round"/>'
-    '<circle cx="121" cy="38" r="6" fill="#BF092F"/></svg>'
+    '<path d="M9 38.5H49" stroke="#222023" stroke-width="5" stroke-linecap="round"/>'
+    '<circle cx="52" cy="38.5" r="4.6" fill="#BF092F"/></svg>'
 )
 
 CSS = """
@@ -46,7 +46,7 @@ font:14px/1.6 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;-webkit-font-s
 a{color:inherit}
 header{border-bottom:1px solid var(--line)}
 .bar{max-width:880px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px}
-.bar svg{width:56px;height:22px}
+.bar svg{width:46px;height:24px}
 .bar b{font-size:15px;white-space:nowrap}
 .bar .bn{font-family:"Hind Siliguri",sans-serif;color:var(--crimson);font-weight:600}
 .bar nav{margin-left:auto;display:flex;gap:4px}
@@ -57,9 +57,13 @@ main{max-width:880px;margin:0 auto;padding:32px 24px 40px}
 h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}
 .sub{margin:4px 0 0;color:var(--muted)}
 .banner{margin:24px 0;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;
-background:var(--leaf-soft);color:var(--leaf);font-weight:600;border:1px solid rgba(31,122,72,.18)}
-.banner.bad{background:var(--blush);color:var(--crimson-ink);border-color:rgba(191,9,47,.2)}
-.pulse{width:10px;height:10px;border-radius:50%;background:currentColor}
+background:var(--leaf-soft);color:var(--leaf);font-weight:600;border:1px solid rgba(31,122,72,.18);
+--ring:rgba(31,122,72,.45)}
+.banner.bad{background:var(--blush);color:var(--crimson-ink);border-color:rgba(191,9,47,.2);--ring:rgba(191,9,47,.45)}
+.pulse{width:10px;height:10px;border-radius:50%;background:currentColor;animation:p 2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 var(--ring)}
+70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 .banner small{margin-left:auto;font-weight:500;opacity:.8}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .card{--cap:#E1EFFC;--edge:#ABC8E5;--title:#294E78;background:var(--card);border:1px solid var(--edge);

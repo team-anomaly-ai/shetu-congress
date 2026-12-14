@@ -414,3 +414,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Not yet checked on a phone, Safari or a projector.
 - **Next person, start here:** Look at the sign-in page and the collapsed sidebar on the demo laptop and projector.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : one logo and wordmark, status dot
+
+- **Did:** Replaced the thin arch with the heavy one in the app, cover page, docs page, status page and README; the sidebar and phone header use the sign-in wordmark (decision 27). Put back the pulsing dot on the API status page. Retook the screenshots. 29 browser tests and the API checks passed locally.
+- **Left unfinished:** The video and the deck show the old design.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** `next build` was not run locally, only in CI.
+- **Next person, start here:** Look at the sign-in page, the sidebar and the status page on the demo laptop.
+- **Setup to refresh:** none.

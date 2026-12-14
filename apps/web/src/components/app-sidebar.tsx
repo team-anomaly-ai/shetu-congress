@@ -22,7 +22,7 @@ import {
 import { usePersona } from "@/lib/persona";
 
 import { AccountSwitcher } from "./account-switcher";
-import { ArchMark } from "./arch-logo";
+import { ArchLogo } from "./arch-logo";
 
 import { Illustration } from "./illustration";
 const NAV: { href: string; label: string; icon: typeof Users; roles?: string[] }[] = [
@@ -82,12 +82,12 @@ export function AppSidebar() {
               href="/"
               onNavigate={() => setOpenMobile(false)}
               aria-label="Shetu overview"
-              className="wordmark flex h-12 items-center gap-2.5 rounded-md px-2 text-2xl font-extrabold tracking-tight text-white group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+              className="wordmark flex h-12 items-center gap-3 rounded-md px-2 text-lg font-semibold text-white group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
             >
-              <ArchMark className="h-auto w-12 shrink-0 group-data-[collapsible=icon]:w-7" />
+              <ArchLogo onDark className="h-auto w-12 shrink-0 group-data-[collapsible=icon]:w-7" />
               <span className="whitespace-nowrap group-data-[collapsible=icon]:hidden">
                 Shetu{" "}
-                <span lang="bn" className="font-bangla opacity-90">
+                <span lang="bn" className="font-bangla text-rose">
                   সেতু
                 </span>
               </span>

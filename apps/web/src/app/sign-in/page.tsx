@@ -76,7 +76,7 @@ function SignIn() {
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden">
       <aside className="relative hidden flex-col justify-between gap-6 overflow-hidden bg-[linear-gradient(180deg,var(--color-crimson-deep)_45%,var(--color-crimson)_82%,var(--color-crimson-ink)_100%)] p-10 text-white lg:flex lg:h-dvh">
         <div className="flex items-center gap-3">
-          <ArchLogo onDark className="h-7 w-auto" />
+          <ArchLogo onDark className="h-auto w-12" />
           <span className="text-lg font-semibold">
             Shetu <span className="font-bangla text-rose">সেতু</span>
           </span>
