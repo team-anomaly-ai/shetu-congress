@@ -131,7 +131,12 @@ def check_confirmation(duties: Sequence[DutyFact]) -> Finding:
     return Finding(
         Rule.R2_CONFIRMATION,
         False,
-        f"{len(pending)} suggested duties still need the employee's answer: {titles}.",
+        (
+            f"{len(pending)} suggested duties still need"
+            if len(pending) > 1
+            else "1 suggested duty still needs"
+        )
+        + f" the employee's answer: {titles}.",
         tuple(d.id for d in pending),
     )
 

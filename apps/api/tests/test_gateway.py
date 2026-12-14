@@ -74,3 +74,12 @@ def test_when_no_model_gives_a_usable_reply_the_gateway_gives_up() -> None:
     second, _ = _provider(["{}", "{}"])
     with pytest.raises(AIError, match="no valid reply"):
         _run(FallbackProvider([first, second]))
+
+
+def test_an_unfamiliar_400_does_not_switch_the_schema_off_when_plain_mode_also_fails() -> None:
+    odd = "Failed to generate the object."
+    provider, asked = _provider([_refusal(odd), _refusal(odd), GOOD])
+    with pytest.raises(AIError):
+        _run(provider)
+    assert _run(provider).summary == "ok"
+    assert asked == ["json_schema", "json_object", "json_schema"]

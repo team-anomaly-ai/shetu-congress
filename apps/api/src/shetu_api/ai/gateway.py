@@ -154,13 +154,16 @@ class OpenAICompatibleProvider:
                     return self._ask(messages, shaped)  # one bad reply: ask again
             except BadRequestError as exc:
                 # AI NOTE: Groq answers 400 both when a model cannot take a schema and when one
-                # reply failed its check. Only the first is a reason to stop sending the schema.
-                # Plain JSON mode fails every time on our Qwen model, so switching after one bad
-                # reply took the main model out until the server restarted.
+                # reply failed its check, and words the second in more than one way. So the
+                # schema is switched off only after plain JSON mode has worked. Plain mode fails
+                # every time on our Qwen model, so switching on the error alone took the main
+                # model out until the server restarted.
                 if _bad_reply(exc):
                     raise
-                log.info("ai.schema_unsupported", provider=self.name, task=task)
+                log.info("ai.schema_refused", provider=self.name, task=task, error=str(exc)[:300])
+                content = self._ask(messages, {"type": "json_object"})
                 self._schema_mode = False
+                return content
         return self._ask(messages, {"type": "json_object"})
 
     def _ask(self, messages: list[dict[str, str]], response_format: dict[str, Any]) -> str:

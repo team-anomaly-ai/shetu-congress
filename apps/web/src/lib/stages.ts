@@ -40,7 +40,7 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
           label: "Before leave",
           verb: "Map the job",
           state: "blocked",
-          note: `${pendingSuggestions} duties need the employee's answer`,
+          note: `${pendingSuggestions} ${pendingSuggestions === 1 ? "duty needs" : "duties need"} the employee's answer`,
         }
       : {
           id: "map",
