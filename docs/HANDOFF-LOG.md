@@ -208,3 +208,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Prettier, lint, TypeScript, build and all 15 Playwright tests passed on the final web code. Ran axe-core 4.14.1 in Chrome against the production build, with no exclusions. Repeated the 11 baseline states from `docs/frontend-a11y-results.json` plus the network error at 1440×900, 1280×720 and 390×844. Zero violations in 36 scans. Manual contrast review pending in 12 scans: sign-in at 1440/1280, interview at all three widths, overview and approved cover plan at 1280/390, docs, mandatory leave and signed cover refusal at 390. The original JSON remains the historical baseline. A naturally expired signed link is pending separate testing. Invalid and expired links use the same API response.
 - **Next person, start here:** Add the anonymous participant and real-phone observations to the research when available. Check the pending contrast cases and native IME behavior before marking device QA complete. Keep the scope limited to approved corrections.
 - **Setup to refresh:** The earlier teammate dependency updates require `pnpm install --frozen-lockfile` in `apps/web` and `uv sync --locked` in `apps/api` for a stale checkout. Both were synced here. The initial claim passed on previous local versions. Product changes were checked with Next 16.5.1 and Playwright 1.65.2, using the built preview on 3011 and replay API on 8011. No migration or API regeneration needed.
+
+### 2026-12-14: Ahmad Maruf Hossain : branch rule for the redesign, planned features written down
+
+- **Did:** Added the temporary branch rule to `AGENTS.md` (decision 17). Listed the planned features in `docs/PATH-TO-PRODUCTION.md`.
+- **Left unfinished:** The refusal message in the app says the question "has been passed to the manager"; it is only written to the audit log. Fix the message or build the alert.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Nothing new.
+- **Next person, start here:** Pull, then work on your `wip/` branch.
+- **Setup to refresh:** none.

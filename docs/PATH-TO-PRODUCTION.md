@@ -24,6 +24,14 @@ Shetu today is a prototype that runs on invented data. This note says what is mi
 3. **What we would measure.** Duties the interview found that the job description did not list, how many the employee corrected or removed, rules that blocked an unsafe plan, and whether cover colleagues needed to contact anyone.
 4. **Stop conditions.** The employee can withdraw at any time. Shetu never asks why someone is away, and the pilot must not change that.
 
+## Planned features (not built)
+
+- **Positions.** A job description, signing limit and needed skills are entered once per position and filled in for each new leave, with a CSV import for HR.
+- **Did the job come back whole?** An HR view, per return, of which duties came back to the employee, which stayed with cover and whether the employee agreed. About duties, never a score for a person.
+- **HR can start a leave** and choose the manager.
+- **Unanswered handover questions** appear in the manager's "Needs your attention" list. Today they are only written to the audit log.
+- **Meaning search switched on.** Embeddings for "Ask the handover" are built and switched off in the live app.
+
 ## Not planned
 
 Scoring or ranking people, a general task board, and anything that asks for the reason for leave.

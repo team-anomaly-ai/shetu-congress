@@ -90,6 +90,14 @@ pnpm exec playwright test       # browser tests: start their own API and web on 
 
 ## How we work
 
+**Temporary rule for the redesign (from 14 Dec 2026 until it is merged). It overrides "Push straight to `main`" below.**
+
+- Do not push code to `main`. Work on your own branch (`wip/redesign` for the front-end redesign, `wip/fixes` for API and other fixes), push there, and open a draft pull request so CI runs.
+- Merge `origin/main` into your branch at least once a day. No rebase of a pushed branch and no force-push.
+- Merge into `main` when CI is green and someone has clicked through the demo. Merge finished parts early.
+- Documentation-only commits (task claims, handoff log, decisions) may still go straight to `main`.
+- While the redesign is open, do not edit `apps/web` outside `wip/redesign` without telling whoever holds it.
+
 - **Everyone can do everything.** Pick any task that is not claimed. If it needs a skill you lack, say so to the member and keep going as far as you honestly can.
 - **Push straight to `main`.** No branch, pull request or review is needed. The live app deploys from `main`, so `main` must always work.
 - **Before every push:** `git pull --rebase origin main`, run the checks for what you changed, then `git push`. Never force-push. Never rewrite history.
