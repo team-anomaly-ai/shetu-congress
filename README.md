@@ -209,7 +209,7 @@ Every rule is a pure Python function in [`apps/api/src/shetu_api/domain/rules.py
 | **R8** | Return guard | A duty that stays with a colleague, changed, or comes back later blocks the leave from closing until the employee agrees, and so does a disputed duty or one with no return decision |
 | **R9** | Approval | Only the leave's manager (or HR, for a plan) can approve; every approval is written to the audit log |
 | **R10** | Signing authority | A duty that needs a signature (for example approving payments up to Tk 2,00,000) goes only to someone allowed to sign that amount |
-| **R11** | Return fit | At return the employee may ask for a lighter start (hours, weeks, no travel). What comes back on day one must fit; Shetu suggests which duties stay with their cover colleague a few weeks longer, the employee accepts and the manager approves. Never asks why |
+| **R11** | Return fit | At return the employee may ask for a lighter start (hours, weeks, no travel). What comes back on day one must fit; Shetu suggests which duties stay with their cover colleague a few weeks longer, the employee accepts and the manager approves. The colleagues must be at work on those days, have the hours by a recent answer and be allowed to sign (R4, R5, R7, R10). Never asks why |
 | **R12** | Maker and checker | The person who prepared a cover plan (proposed it or changed an assignment) cannot approve it. A different person, the manager or HR, must |
 
 ---
@@ -542,7 +542,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 14 December 2026 there are 164 API tests and 30 browser tests. One API test needs PostgreSQL (two approvals at the same moment); it runs in CI and is skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
+On 14 December 2026 there are 218 API tests and 32 browser tests. Eight API tests need PostgreSQL (people who act on one leave at the same moment); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 

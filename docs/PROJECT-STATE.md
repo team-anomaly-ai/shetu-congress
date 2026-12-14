@@ -35,7 +35,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return: "While you were away" from the records, the return check and a lighter start (R11). The manager opens it in the last days of the leave and proposes what happens to each duty; the employee agrees, takes it back or disputes it; the leave cannot close until it fits.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 163 API tests and 30 browser tests passed locally on 14 Dec; one more API test needs PostgreSQL and runs in CI. CI runs on every push.
+- Quality: 210 API tests and 32 browser tests passed locally on 14 Dec; eight more API tests need PostgreSQL and run in CI. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks

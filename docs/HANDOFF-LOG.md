@@ -444,9 +444,18 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 
 ### 2026-12-14: Ahmad Maruf Hossain : leave stages are enforced, spare hours are a total
 
-- **Did:** A leave closes only from its return check, with a decision for every duty. Cover can be proposed again only before approval, a change is decided once, and the demo jump needs a running leave. R5 also covers colleagues who are away themselves. R4 counts cover on other leaves (decision 28) and the cover plan shows it. Plans that share a colleague are approved one after the other. 163 API tests and 30 browser tests passed locally.
+- **Did:** A leave closes only from its return check, with a decision for every duty. Cover can be proposed again only before approval, a change is decided once, and the demo jump needs a running leave. R5 also covers colleagues who are away themselves. R4 counts cover on other leaves (decision 28) and the cover plan shows it. Plans that share a colleague are approved one after the other. A proposal that the AI wrote while someone approved or edited the plan is dropped with a message, and nothing is locked during the call. A phased return is approved only when the colleagues are at work, free by a recent answer and allowed to sign (R5, R4, R7, R10). 173 API tests passed locally and six more need PostgreSQL (CI).
 - **Left unfinished:** In a pull request, waiting for the leader's approval.
 - **Stubbed or fake:** The return stage is still reached only by the demo jump.
 - **Broken or risky:** There is a database migration. The live demo data keeps its old answers until HR resets the demo.
 - **Next person, start here:** `check_capacity` and `busiest` in `apps/api/src/shetu_api/domain/rules.py`.
 - **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`; they are created again on the next start.
+
+### 2026-12-14: Ahmad Maruf Hossain : the return works without the demo jump, written duties quote their line
+
+- **Did:** Pull request 27 is merged and live (checked on the live app with synthetic data, then the demo was reset). On `feat/return-lifecycle`: the manager opens the return check in the last 14 days of a leave and proposes per duty (unchanged, changed, later, with a colleague); the employee agrees, takes it back or disputes it; the demo jump uses the same steps. A "documented" duty must quote a real line of the job description (R1). An approval counts only for the plan version that was read. An answer is kept when the AI step fails. The last day of a leave can move, and added days need approval. Equal-question evaluation run and published, with the results that do not favour us. 210 API tests and 32 browser tests passed locally; eight API tests need PostgreSQL (CI).
+- **Left unfinished:** The branch is a pull request for review. Do not merge it before the leader says so.
+- **Stubbed or fake:** The demo jump still plays scripted answers; the audit log says so.
+- **Broken or risky:** One more migration (two columns with defaults and one unique constraint on `return_items`). R1 proves that a quote exists, not that it fits the duty. A leave that starts after a colleague's cover was approved shows on that plan as R5, but nobody is told. After a duty moves to a colleague for good, their old answer about spare hours is out of date.
+- **Next person, start here:** `apps/api/src/shetu_api/returns.py` and `apps/api/tests/test_returns.py`. For a rollback, read the end of `docs/deployment.md`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`.

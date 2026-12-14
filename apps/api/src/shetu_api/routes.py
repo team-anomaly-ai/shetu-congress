@@ -78,11 +78,14 @@ def _leave(session: SessionDep, leave_id: str) -> Leave:
 
 
 def _ai[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
-    """Run a step that calls the model; a model failure becomes a 502 with a clear message."""
+    """Run a step that calls the model; a model failure becomes a 502 with a clear message, and a
+    plan that someone else changed meanwhile a 409."""
     try:
         return fn(*args, **kwargs)
     except AIError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The AI step failed: {exc}") from exc
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 def _step[**P](fn: Callable[P, None], *args: P.args, **kwargs: P.kwargs) -> None:
@@ -334,6 +337,7 @@ def patch_duty(duty_id: str, body: DutyPatch, session: SessionDep, me: Me) -> Le
     manager_only_signing = me.id == duty.leave.manager_id and set(changes) == {"signing_needed"}
     if not manager_only_signing:
         _employee(duty.leave, me)
+    session.refresh(duty.leave, with_for_update=True)  # not while someone is approving this plan
     _planning(duty.leave)
     changed = [
         f
@@ -389,6 +393,7 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Duty not found.")
     leave = duty.leave
     _employee(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
     _planning(leave)
     services.audit(session, me, "duty.removed", leave, duty_id=duty.id, duty_title=duty.title)
     session.delete(duty)
@@ -629,7 +634,7 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
 def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     """The manager approves the phased return (R9). It must fit the employee (R11) and the
-    colleagues who keep a duty longer (R4)."""
+    colleagues who keep a duty longer (R4, R5, R7, R10)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
     if problem := returns.approve_phasing(session, leave, me):

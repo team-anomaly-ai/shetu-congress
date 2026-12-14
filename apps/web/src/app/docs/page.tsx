@@ -84,6 +84,13 @@ const EVALUATION = [
   ["Shetu interview, 12 questions", "23 of 23", "10%"],
 ] as const;
 
+// Measured on 14 Dec 2026 (results in eval/results_equal and results_equal_hard): both methods get
+// 8 questions. One run per method per employee, Claude Haiku in every role, not checked by a person.
+const EQUAL = [
+  ["Cooperative employee", "23 of 23", "22 of 23"],
+  ["Vague first answers", "9 of 23 (39%)", "15 of 23 (65%)"],
+] as const;
+
 // Same five employees, but the simulated employee answers vaguely first and gives specifics only when
 // asked (eval --hard, results in eval/results_hard). This favours follow-up questions by construction.
 const EVALUATION_VAGUE = [
@@ -323,6 +330,36 @@ export default function DocsPage() {
                     <td className="px-4 py-2.5 text-foreground">{method}</td>
                     <td className="px-4 py-2.5">{found}</td>
                     <td className="px-4 py-2.5">{extra}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            In the tables above Shetu asks 12 questions and the form only 8. On 14 Dec 2026 we ran both again
+            with 8 questions each. With a cooperative employee the form did slightly better. With a vague one
+            Shetu kept a lead, smaller than with 12 questions.
+          </p>
+          <div
+            role="region"
+            aria-label="Interview results with eight questions for both methods"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-crimson"
+          >
+            <table className="w-full min-w-[34rem] text-[13px]">
+              <thead>
+                <tr className="border-b border-line text-left text-muted-foreground">
+                  <th className="px-4 py-2.5 font-semibold">Hidden duties found, 8 questions each</th>
+                  <th className="px-4 py-2.5 font-semibold">Fixed form</th>
+                  <th className="px-4 py-2.5 font-semibold">Shetu interview</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {EQUAL.map(([employee, form, shetu]) => (
+                  <tr key={employee}>
+                    <td className="px-4 py-2.5 text-foreground">{employee}</td>
+                    <td className="px-4 py-2.5">{form}</td>
+                    <td className="px-4 py-2.5">{shetu}</td>
                   </tr>
                 ))}
               </tbody>

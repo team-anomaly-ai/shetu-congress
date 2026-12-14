@@ -536,7 +536,7 @@ export interface paths {
         /**
          * Approve Phasing
          * @description The manager approves the phased return (R9). It must fit the employee (R11) and the
-         *     colleagues who keep a duty longer (R4).
+         *     colleagues who keep a duty longer (R4, R5, R7, R10).
          */
         post: operations["approve_phasing_api_v1_leaves__leave_id__return_phase_approve_post"];
         delete?: never;

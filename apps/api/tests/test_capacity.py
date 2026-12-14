@@ -116,6 +116,75 @@ def test_a_phased_return_needs_a_colleague_with_time(client: TestClient) -> None
     assert r.status_code == 409 and "Arman" in r.json()["detail"]["message"]
 
 
+def _ask_for_a_lighter_start(client: TestClient, weeks: int = 8) -> str:
+    """Imran returns in phases: the field visits stay with Jannat, the budget review with Arman."""
+    path = f"{IMRAN}/return"
+    needs = {"hours_per_week": 3, "phase_weeks": weeks, "no_travel": True}
+    client.put(f"{path}/needs", json=needs, headers=as_("imran"))
+    view = client.post(f"{path}/phase", headers=as_("imran")).json()
+    assert {i["holder_id"] for i in view["items"] if i["phase_until"]} == {"jannat", "arman"}
+    return f"{path}/phase/approve"
+
+
+# Imran's 8 weeks run from the day after the leave to day 56. The hand-back window ends on day 14.
+@pytest.mark.parametrize(
+    ("first", "last", "blocked"),
+    [
+        (30, 50, True),  # only the extension reaches this far
+        (56, 80, True),  # away from the last kept day
+        (57, 80, False),  # the duty is back by then
+        (-20, 0, False),  # back before the extension starts
+        (-20, 1, True),  # away on its first day
+    ],
+)
+def test_a_phased_return_never_rests_on_someone_who_is_away(
+    client: TestClient, first: int, last: int, blocked: bool
+) -> None:
+    with get_sessionmaker()() as s:
+        imran = s.get(Leave, "leave-imran")
+        assert imran is not None
+        s.add(
+            Leave(
+                id="leave-jannat",
+                employee_id="jannat",
+                manager_id=BOSS,
+                starts_on=imran.ends_on + timedelta(days=first),
+                ends_on=imran.ends_on + timedelta(days=last),
+            )
+        )
+        s.commit()
+    r = client.post(_ask_for_a_lighter_start(client), headers=as_(BOSS))
+    if blocked:
+        problem = r.json()["detail"]
+        assert r.status_code == 409 and problem["rule"] == "R5" and "Jannat" in problem["message"]
+        assert client.post(f"{IMRAN}/close", headers=as_(BOSS)).status_code == 409
+    else:
+        assert r.status_code == 200, r.text
+
+
+def test_a_phased_return_needs_a_fresh_answer(client: TestClient) -> None:
+    with get_sessionmaker()() as s:
+        for row in s.scalars(select(Availability).where(Availability.person_id == "jannat")):
+            row.answered_on = date.today() - timedelta(days=31)
+        s.commit()
+    approve = _ask_for_a_lighter_start(client)
+    r = client.post(approve, headers=as_(BOSS))
+    assert r.status_code == 409 and r.json()["detail"]["rule"] == "R7"
+    body = {"hours_per_week": 6}
+    client.put(f"{IMRAN}/availability/jannat", headers=as_(BOSS), json=body)
+    assert client.post(approve, headers=as_(BOSS)).status_code == 200
+
+
+def test_a_phased_return_respects_signing_authority(client: TestClient) -> None:
+    approve = _ask_for_a_lighter_start(client)
+    with get_sessionmaker()() as s:
+        for duty in s.scalars(select(Duty).where(Duty.leave_id == "leave-imran")):
+            duty.signing_needed = 10**9
+        s.commit()
+    r = client.post(approve, headers=as_(BOSS))
+    assert r.status_code == 409 and r.json()["detail"]["rule"] == "R10"
+
+
 def test_a_running_plan_keeps_its_approval_when_answers_age(client: TestClient) -> None:
     _approved(client)
     with get_sessionmaker()() as s:
@@ -150,6 +219,13 @@ def test_migration_keeps_every_answer(tmp_path: Path, monkeypatch: pytest.Monkey
         assert [(k.id, k.hours_per_week, k.answered_at.date()) for k in kept] == [
             (i, h, date.fromisoformat(d)) for i, d, h in rows
         ]
+    with engine.begin() as c:  # the previous version of the app, after a rollback
+        c.execute(
+            text(
+                "insert into availability (id, leave_id, person_id, hours_per_week,"
+                " answered_by_id, answered_on) values ('c', 'l', 'p', 5, 'm', '2026-12-14')"
+            )
+        )
     engine.dispose()
     config.get_settings.cache_clear()
 

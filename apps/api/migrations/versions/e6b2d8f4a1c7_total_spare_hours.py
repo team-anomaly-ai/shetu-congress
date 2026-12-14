@@ -33,8 +33,15 @@ def upgrade() -> None:
     for row in bind.execute(sa.select(table.c.id, table.c.answered_on)).all():
         day = datetime.combine(row.answered_on, datetime.min.time(), tzinfo=UTC)
         bind.execute(table.update().where(table.c.id == row.id).values(answered_at=day))
+    # The default is for rolling back: the previous version of the app does not know the column, and
+    # its inserts still work on this schema.
     with op.batch_alter_table("availability") as batch:
-        batch.alter_column("answered_at", existing_type=sa.DateTime(timezone=True), nullable=False)
+        batch.alter_column(
+            "answered_at",
+            existing_type=sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        )
 
 
 def downgrade() -> None:

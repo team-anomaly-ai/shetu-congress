@@ -542,7 +542,7 @@ test("the docs page is public and lists every rule", async ({ page }) => {
   await expect(page.getByText("The AI never approves anything")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   const tables = page.getByRole("region").filter({ has: page.getByRole("table") });
-  await expect(tables).toHaveCount(4);
+  await expect(tables).toHaveCount(5);
   for (const region of await tables.all()) {
     await region.focus();
     await expect(region).toBeFocused();

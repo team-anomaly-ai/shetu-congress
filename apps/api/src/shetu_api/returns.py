@@ -42,8 +42,10 @@ from shetu_api.services import (
     held_elsewhere,
     lock_people,
     names,
+    others_away,
     team,
     today,
+    window,
 )
 
 DAY = timedelta(days=1)
@@ -331,6 +333,7 @@ def decide_return(
 
 def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor: Person) -> None:
     """The employee says what they can take on at first. Any earlier phasing starts over."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     leave.return_hours = needs.hours_per_week if needs.phase_weeks else None
     leave.return_phase_weeks = needs.phase_weeks
     leave.return_no_travel = needs.no_travel and needs.phase_weeks > 0
@@ -348,6 +351,7 @@ def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor
 def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
     """The employee accepts Shetu's suggestion: those duties stay with cover a little longer. A
     change to a duty that they have not answered still waits for its own answer."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     needs = return_needs(leave)
     if needs is None:
         return 0
@@ -366,8 +370,9 @@ def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
 
 def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Finding | None:
     """The manager accepts the duties that come back later. It needs to fit the employee (R11) and
-    the colleagues who keep a duty longer (R4), next to everything else they cover. Returns what is
-    in the way."""
+    the colleagues who keep a duty longer: they are there on all those days (R5), they have the
+    hours next to everything else they cover (R4) by a recent answer (R7), and they may sign for it
+    (R10). Returns what is in the way."""
     session.refresh(leave, with_for_update=True)
     fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
     if not fit.ok:
@@ -380,16 +385,28 @@ def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Find
     ]
     if kept:
         lock_people(session, (a.person_id for a in kept))
-        capacity = rules.check_capacity(
-            rules.LeaveWindow(leave.employee_id, first, max(a.ends_on for a in kept)),
-            duty_facts(leave),
-            kept,
-            availability_facts(session, (a.person_id for a in kept if a.person_id)),
-            names(session, leave),
-            [h.fact for h in held_elsewhere(session, leave)],
-        )
-        if not capacity.ok:
-            return capacity
+        duties, who = duty_facts(leave), names(session, leave)
+        last = max(a.ends_on for a in kept)
+        answers = availability_facts(session, (a.person_id for a in kept if a.person_id))
+        for finding in (
+            rules.check_no_work_to_absent(
+                window(leave), kept, others_away(session, leave, until=last), who
+            ),
+            rules.check_capacity(
+                rules.LeaveWindow(leave.employee_id, first, last),
+                duties,
+                kept,
+                answers,
+                who,
+                [h.fact for h in held_elsewhere(session, leave)],
+            ),
+            rules.check_stale(answers, today(), names=who),
+            rules.check_signing(
+                duties, kept, {p.id: p.signing_limit for p in team(session, leave)}, who
+            ),
+        ):
+            if not finding.ok:
+                return finding
     leave.return_phase_approved = True
     audit(session, actor, "return.phasing_approved", leave)
     session.commit()

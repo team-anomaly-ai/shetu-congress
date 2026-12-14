@@ -229,8 +229,11 @@ def names(session: Session, leave: Leave) -> dict[str, str]:
     return {p.id: p.name for p in team(session, leave)} | {leave.employee_id: leave.employee.name}
 
 
-def others_away(session: Session, leave: Leave) -> list[rules.LeaveWindow]:
-    """Other open leaves in the organization that overlap this one. Dates only (rule R5)."""
+def others_away(
+    session: Session, leave: Leave, until: date | None = None
+) -> list[rules.LeaveWindow]:
+    """Other open leaves in the organization that overlap this one, with its hand-back window or
+    up to a later day. Dates only (rule R5)."""
     rows = session.scalars(
         select(Leave)
         .join(Person, Leave.employee_id == Person.id)
@@ -238,7 +241,7 @@ def others_away(session: Session, leave: Leave) -> list[rules.LeaveWindow]:
             Leave.id != leave.id,
             Person.organization == leave.employee.organization,
             Leave.status != LeaveStatus.CLOSED,
-            Leave.starts_on <= window(leave).latest_assignment_end,
+            Leave.starts_on <= (until or window(leave).latest_assignment_end),
             Leave.ends_on >= leave.starts_on,
         )
         .order_by(Leave.starts_on)
@@ -265,8 +268,12 @@ def plan_maker_id(session: Session, leave: Leave) -> str | None:
     )
 
 
+class PlanChangedError(Exception):
+    """Someone else changed the plan in the meantime. The message says what to do."""
+
+
 def plan_version(leave: Leave) -> str:
-    """A short fingerprint of what an approver reads: dates, duties and who covers them when."""
+    """A short fingerprint of the plan: dates, duties and who covers them when."""
     plan = [
         [leave.starts_on, leave.ends_on, leave.handback_days],
         sorted(
@@ -480,15 +487,35 @@ def _add_turn(session: Session, leave: Leave, speaker: Speaker, text: str) -> No
     session.refresh(leave)
 
 
-def ask_next(session: Session, gw: Gateway, leave: Leave) -> None:
-    q = tasks.next_question(
+def _next_question(
+    session: Session, gw: Gateway, leave: Leave, turns: list[tuple[str, str]]
+) -> str:
+    titles = [d.title for d in leave.duties]
+    session.commit()  # the call can take many seconds: no transaction and no lock while it runs
+    return tasks.next_question(
         gw,
         job_description=leave.job_description,
-        turns=_turn_pairs(leave),
-        duty_titles=[d.title for d in leave.duties],
+        turns=turns,
+        duty_titles=titles,
         language=leave.interview_language.value,
-    )
-    _add_turn(session, leave, Speaker.SHETU, q.question)
+    ).question
+
+
+def ask_next(session: Session, gw: Gateway, leave: Leave) -> None:
+    question = _next_question(session, gw, leave, _turn_pairs(leave))
+    _lock_while_planning(session, leave)
+    _add_turn(session, leave, Speaker.SHETU, question)
+
+
+def _lock_while_planning(session: Session, leave: Leave) -> None:
+    """After a model call: read the leave again, under a lock, before anything is written. The
+    interview belongs to the planning stage, and the plan may have been approved meanwhile."""
+    session.expire_all()
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.PLANNING:
+        raise PlanChangedError(
+            "The cover plan was approved in the meantime, so the Role Map stays as it was approved."
+        )
 
 
 def set_interview_language(
@@ -497,13 +524,16 @@ def set_interview_language(
     """Switch the interview language. An unanswered question is asked again in the new language."""
     changed = leave.interview_language != language
     leave.interview_language = language
-    session.flush()
     last = leave.turns[-1] if leave.turns else None
     if changed and last is not None and last.speaker == Speaker.SHETU:
-        session.delete(last)
-        session.flush()
-        session.refresh(leave)
-        ask_next(session, gw, leave)
+        open_id = last.id
+        question = _next_question(session, gw, leave, _turn_pairs(leave)[:-1])
+        _lock_while_planning(session, leave)
+        if leave.turns[-1].id == open_id:  # not answered while Shetu was asking again
+            session.delete(leave.turns[-1])
+            session.flush()
+            session.refresh(leave)
+            _add_turn(session, leave, Speaker.SHETU, question)
     session.commit()
 
 
@@ -536,9 +566,10 @@ def _continue(session: Session, gw: Gateway, leave: Leave) -> None:
 def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
     """Re-extract duties from the whole transcript. Duties that are confirmed or already have
     cover are kept as they are."""
-    extracted = tasks.extract_duties(
-        gw, job_description=leave.job_description, turns=_turn_pairs(leave)
-    )
+    turns = _turn_pairs(leave)
+    session.commit()  # no transaction and no lock while the model reads
+    extracted = tasks.extract_duties(gw, job_description=leave.job_description, turns=turns)
+    _lock_while_planning(session, leave)
     employee_words = "\n".join(t.text for t in leave.turns if t.speaker == Speaker.EMPLOYEE)
     kept = {rules.normalize(d.title) for d in leave.duties if d.confirmed or d.assignments}
     for d in list(leave.duties):
@@ -584,6 +615,9 @@ def _refs(leave: Leave) -> dict[str, Duty]:
 
 
 def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) -> None:
+    """Ask the model for a plan, then replace the old one if it is still the plan it was asked
+    about. The call can take many seconds, so nothing is locked and no transaction is open while it
+    runs: the plan is read again under a lock before anything is written."""
     refs = _refs(leave)
     away = {w.employee_id for w in others_away(session, leave)}
     people = [p for p in team(session, leave) if p.id not in away]
@@ -591,9 +625,12 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         c.person_id: None if c.total is None else max(0.0, c.total - c.elsewhere)
         for c in capacity_view(session, leave)
     }
+    asked_about = plan_version(leave)
+    employee = {"id": leave.employee_id, "name": leave.employee.name}
+    session.commit()  # end the read; what was loaded stays usable
     proposal = tasks.propose_cover(
         gw,
-        employee={"id": leave.employee_id, "name": leave.employee.name},
+        employee=employee,
         duties=[
             {
                 "ref": r,
@@ -624,6 +661,18 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         )
         for pa in proposal.assignments
     }
+    session.expire_all()
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.PLANNING:
+        raise PlanChangedError(
+            "The cover plan was approved while Shetu was writing a new proposal. The approved plan "
+            "stays as it is."
+        )
+    if plan_version(leave) != asked_about:
+        raise PlanChangedError(
+            "The plan changed while Shetu was writing a proposal, so the proposal was dropped. "
+            "Read the plan again, then propose if you still want to."
+        )
     for d in refs.values():
         for a in list(d.assignments):
             session.delete(a)
@@ -659,10 +708,6 @@ def set_availability(
     )
     audit(session, actor, "availability.answered", leave, person_id=person_id, hours=hours)
     session.commit()
-
-
-class PlanChangedError(Exception):
-    """The plan is not the one that the approver was looking at."""
 
 
 def approve_plan(
