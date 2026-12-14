@@ -1,6 +1,9 @@
 .viewport {
   --grid: #e2d3d3;
   --employee: clamp(8rem, 18vw, 13rem);
+  /* AI NOTE: without this, the absolutely positioned screen-reader text in each cell escapes the
+     scroll box and the whole page scrolls sideways. */
+  position: relative;
   max-height: clamp(18rem, 100dvh - 20rem, 40rem);
   overflow-x: scroll;
   overflow-y: auto;

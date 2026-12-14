@@ -324,3 +324,21 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The Windows test API logged a connection reset during the passing run. Ahmad's separate `wip/fixes` also changes the audit page, During leave and tests. D14 remains under his name. U19 shows each summary when the viewer opens an event.
 - **Next person, start here:** Check the audit grid and the approval explanation together before merging. Keep the D18 explanation and open the relevant audit day before checking its summary in the D14 test.
 - **Setup to refresh:** No new dependencies or database reset required.
+
+### 2026-12-14: Ahmad Maruf Hossain : model fallback fix and three demo fixes
+
+- **Did:** On `wip/fixes`: one failed reply no longer switches Groq's JSON schema off until restart (plain JSON mode failed 8 of 8 live tries, schema mode passed 8 of 8), and an unusable reply now tries the next model (D17). A reported change says what approving it will do (D18). The audit page shows the API's sentences (D14). Each suggested account on the sign-in page says what to look at and opens it (D19). Portal: test counts updated and one sentence about permission tests made accurate. 127 API tests and 21 browser tests passed locally.
+- **Left unfinished:** The pull request waits for the team leader. D13 (cover link search) is still open.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** On 14 Dec the local Groq and Gemini keys reached their daily free limits after test runs. The live app has Claude Haiku as a third backup. Do not run live evaluations on Congress Day or the day before.
+- **Next person, start here:** For Tonni's AI: this also changes `apps/web` (sign-in page, audit page, `during-stage.tsx`). Merge `origin/main` into `wip/redesign` and keep all three behaviours; the browser tests cover the first two.
+- **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : the redesign checked against pull requests 24 and 25
+
+- **Did:** Merged `main` into the redesign. Two files clashed: the audit page keeps the new grid (its event details already show the API's sentence), and the During leave card keeps the new layout plus the line that says what approving does. Fixed one bug: the audit page scrolled sideways as a whole page, because screen-reader text escaped the scroll box (`audit.module.css`). The audit browser test now opens the day first. 28 browser tests passed, and the main screens were checked at 1280 and 390 wide.
+- **Left unfinished:** On a phone the leave calendar opens at April, so today is off screen. Physical phone, Safari and projector checks are still pending.
+- **Stubbed or fake:** Nothing new.
+- **Broken or risky:** Nothing else found.
+- **Next person, start here:** Tonni's AI: run `git pull` on `wip/redesign` before you change anything.
+- **Setup to refresh:** none.

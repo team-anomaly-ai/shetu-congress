@@ -144,32 +144,39 @@ class OpenAICompatibleProvider:
         from openai import BadRequestError
 
         if self._schema_mode:
+            shaped = {"type": "json_schema", "json_schema": {"name": task, "schema": json_schema}}
             try:
-                response = self._client.chat.completions.create(
-                    model=self._model,
-                    messages=cast(Any, messages),
-                    temperature=0.3,
-                    response_format=cast(
-                        Any,
-                        {
-                            "type": "json_schema",
-                            "json_schema": {"name": task, "schema": json_schema},
-                        },
-                    ),
-                    extra_body=self._extra,
-                )
-                return response.choices[0].message.content or ""
-            except BadRequestError:
+                try:
+                    return self._ask(messages, shaped)
+                except BadRequestError as exc:
+                    if not _bad_reply(exc):
+                        raise
+                    return self._ask(messages, shaped)  # one bad reply: ask again
+            except BadRequestError as exc:
+                # AI NOTE: Groq answers 400 both when a model cannot take a schema and when one
+                # reply failed its check. Only the first is a reason to stop sending the schema.
+                # Plain JSON mode fails every time on our Qwen model, so switching after one bad
+                # reply took the main model out until the server restarted.
+                if _bad_reply(exc):
+                    raise
                 log.info("ai.schema_unsupported", provider=self.name, task=task)
                 self._schema_mode = False
+        return self._ask(messages, {"type": "json_object"})
+
+    def _ask(self, messages: list[dict[str, str]], response_format: dict[str, Any]) -> str:
         response = self._client.chat.completions.create(
             model=self._model,
             messages=cast(Any, messages),
             temperature=0.3,
-            response_format={"type": "json_object"},
+            response_format=cast(Any, response_format),
             extra_body=self._extra,
         )
         return response.choices[0].message.content or ""
+
+
+def _bad_reply(error: Exception) -> bool:
+    """A 400 about this one reply, not about what the server supports."""
+    return "failed to validate" in str(error).lower()
 
 
 class ReplayProvider:
@@ -267,14 +274,18 @@ class FallbackProvider:
 
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         last: Exception | None = None
+        invalid: Exception | None = None
         for provider in self._providers:
             try:
                 return provider.generate(task=task, system=system, prompt=prompt, schema=schema)
-            except (ValidationError, json.JSONDecodeError):
-                raise
+            except (ValidationError, json.JSONDecodeError) as exc:
+                invalid = exc  # an unusable reply: another model may read it properly
+                log.warning("ai.fallback", task=task, failed=provider.name, error=str(exc)[:200])
             except Exception as exc:  # provider errors: overload, quota, network, timeout
                 last = exc
                 log.warning("ai.fallback", task=task, failed=provider.name, error=str(exc)[:200])
+        if invalid is not None:
+            raise invalid  # the gateway tries the chain once more
         raise AIError(f"{task}: every provider failed; last error: {last}") from last
 
 
