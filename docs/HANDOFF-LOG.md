@@ -252,3 +252,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Local Next dev was already running and the CI browser binary was unavailable. Used installed Chrome against a production build on port 3011 and the replay API on 8011. Prettier, lint, TypeScript, build and all 15 Playwright tests passed. Physical device checks pending.
 - **Next person, start here:** Open the saved HTML file in Chrome. Try Farhana's leave and the grouped audit events for Imran on 11 Dec and Farhana on 12 Dec. Leave feedback on the draft pull request.
 - **Setup to refresh:** None for the mockup.
+
+### 2026-12-14: Ahmad Maruf Hossain : merged the two branches; what is next
+
+- **Did:** Pull requests 20 (contextual search, who covers what, audit sentences) and 21 (redesign mockup) are merged into `main`. Fixes for signing in after signing out, switching accounts and the interview jumping away are in pull request 22 (`wip/fixes`).
+- **Left unfinished:** Pull request 22 waits for the team leader to merge it. Check `gh pr view 22` before building on those screens. Open tasks: D13, D14, U19, P5, then the pitch rows.
+- **Stubbed or fake:** The redesign mockup is a standalone file with invented data. Nothing from it is in the app.
+- **Broken or risky:** A cover link can still find other colleagues' duties through search (D13). Until pull request 22 is merged, signing in again after signing out needs a page reload.
+- **Next person, start here:** `git pull --rebase origin main`, pick an open row in `docs/PROJECT-STATE.md` and claim it. Test on a laptop and a phone anything you change.
+- **Setup to refresh:** Whether the live demo data has been reset since pull request 20 is unconfirmed. The sample-data fixes show only after a reset by HR.
