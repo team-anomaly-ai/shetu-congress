@@ -512,3 +512,15 @@ test("the docs page is public and lists every rule", async ({ page }) => {
     await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   }
 });
+
+// Going back to sign-in with the browser's Back button must give a usable button again.
+test("the sign-in button works again after going back", async ({ page }) => {
+  await page.goto("/sign-in?user=nusrat");
+  await page.getByLabel("Password").fill(PASSWORD);
+  const button = page.getByRole("button", { name: /sign in/i });
+  await button.click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await expect(button).toBeEnabled();
+});

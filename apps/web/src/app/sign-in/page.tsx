@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useLayoutEffect, useState } from "react";
 
 import { orgsOf, sortPeople } from "@/components/account-switcher";
 import { ArchLogo } from "@/components/arch-logo";
@@ -47,6 +47,9 @@ function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [landing, setLanding] = useState("/");
   const [busy, setBusy] = useState(false);
+  // The button stays busy while the next page opens. The router keeps this page alive, so without
+  // this cleanup the Back button would return to a button that spins for ever.
+  useLayoutEffect(() => () => setBusy(false), []);
   const signIn = (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);

@@ -538,7 +538,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 14 December 2026 there are 129 API tests and 28 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
+On 14 December 2026 there are 129 API tests and 29 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 
