@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shetu HR return view prototype</title>
+<meta name="claude:search" content="A clickable prototype of a planned HR screen in Shetu, asking whether a job came back whole after a leave. Pick a return, open a duty to see its evidence, and preview the employee's answer. Crimson sidebar, warm paper background, plain table. All names and data are invented.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+  /* Colours and type from the project's DESIGN.md. Light only, like the app. */
+  :root {
+    color-scheme: light;
+    --crimson: #bf092f; --crimson-ink: #a10727; --blush: #fbe6ea;
+    --rail: #7a051d; --rail-hover: #8f0a26; --rail-text: #f9dfe4;
+    --leaf: #1f7a48; --leaf-soft: #e1f3e7;
+    --gold: #d99a1e; --gold-soft: #fbf0d8; --gold-ink: #7a520a;
+    --paper: #f8f4ec; --panel: #ffffff; --sunk: #f3ede2;
+    --line: #e7dfd2; --line-strong: #d6cbb9;
+    --ink: #222023; --ink-2: #4a4448; --muted: #6f676a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+  .notice { background: var(--gold-soft); color: var(--gold-ink); padding: 8px 20px; font-size: 13px; font-weight: 600; }
+  .app { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100vh; }
+  .rail { background: var(--rail); color: var(--rail-text); padding: 20px 12px; }
+  .brand { font-size: 20px; font-weight: 800; color: #fff; padding: 0 8px 20px; }
+  .rail div.item { padding: 8px; border-radius: 8px; font-weight: 600; }
+  .rail div.on { background: var(--rail-hover); color: #fff; }
+  .who { margin-top: 24px; padding: 0 8px; font-size: 12px; }
+  main { padding: 24px; min-width: 0; }
+  h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 20px; color: var(--ink-2); max-width: 62ch; }
+  .cols { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .return { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; }
+  .return:last-child { border-bottom: 0; }
+  .return:hover { background: var(--sunk); }
+  .return[aria-current="true"] { background: var(--blush); }
+  .return b { display: block; }
+  .return span { display: block; font-size: 12px; color: var(--muted); }
+  .head { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .verdict { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-weight: 600; }
+  .verdict.ok { background: var(--leaf-soft); color: var(--leaf); }
+  .verdict.hold { background: var(--gold-soft); color: var(--gold-ink); }
+  .verdict.none { background: var(--sunk); color: var(--ink-2); }
+  .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .row.th { font-size: 12px; font-weight: 600; color: var(--muted); padding-block: 8px; }
+  button.row { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); }
+  button.row:hover { background: var(--sunk); }
+  .row .duty { font-weight: 700; }
+  .state { border-left: 3px solid var(--leaf); padding-left: 8px; }
+  .state.wait { border-color: var(--gold); }
+  .state.back { border-color: var(--crimson); }
+  .more { padding: 12px 18px 16px; border-bottom: 1px solid var(--line); background: var(--sunk); font-size: 13px; }
+  .more p { margin: 0 0 8px; max-width: 68ch; }
+  .more blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+  .try { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+  .try span { display: block; color: var(--muted); margin-bottom: 6px; }
+  .try button { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 12px; margin: 0 6px 6px 0; }
+  .try button[aria-pressed="true"] { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .foot { padding: 12px 18px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .rail { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; }
+    .brand { padding: 0 8px 0 0; }
+    .who { display: none; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    main { padding: 16px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .row.th { display: none; }
+    .row > div:nth-child(2)::before { content: "Covered during leave by "; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+<div class="notice">Prototype of a planned screen. It is not built in the app. All names, dates and duties are invented.</div>
+<div class="app">
+  <nav class="rail" aria-label="Sections (not active in this prototype)">
+    <div class="brand">Shetu</div>
+    <div class="item">Leaves</div>
+    <div class="item on">Returns</div>
+    <div class="item">Positions</div>
+    <div class="who">Farzana Haque<br>HR Manager</div>
+  </nav>
+  <main>
+    <h1>Did the job come back whole?</h1>
+    <p class="lead">For each return: which duties are with the employee again, which stayed with cover, and whether the employee agreed.</p>
+    <div class="cols">
+      <div class="panel" id="list" aria-label="Returns"></div>
+      <section class="panel" id="detail" aria-live="polite"></section>
+    </div>
+  </main>
+</div>
+<script>
+  // Invented data. "answer" is the employee's, never HR's or the manager's.
+  var returns = [
+    { id: "nusrat", name: "Nusrat Jahan", role: "Senior Executive, Finance and Grants", back: "Back since 6 Jul 2027", checked: true, duties: [
+      { t: "Monthly donor reconciliation (Donor A)", cover: "Karim Hossain", kind: "said", ev: "I close the Donor A reconciliation by the fifth of every month." },
+      { t: "Quarterly VAT and TDS certificates", cover: "Sumaiya Akter", kind: "documented", ev: "Job description: issues VAT and TDS certificates each quarter." },
+      { t: "Annual audit preparation folder", cover: "Tanvir", kind: "said", ev: "The audit folder lives with me until the auditors have signed." },
+      { t: "Petty cash approvals above Tk 20,000", cover: "Rafiq Ahmed", kind: "documented", ev: "Job description: approves petty cash above Tk 20,000." },
+      { t: "Bank relationship contact", cover: "Karim Hossain", kind: "said", ev: "The bank calls me first when a transfer is stuck.", open: true }
+    ] },
+    { id: "arif", name: "Arif", role: "Lecturer", back: "Back since 1 Jun 2027", checked: true, duties: [
+      { t: "Teach undergraduate CSE courses", cover: "A colleague in the department", kind: "documented", ev: "Job description: teaches undergraduate courses." },
+      { t: "Set and grade assessments", cover: "A colleague in the department", kind: "documented", ev: "Job description: sets and grades assessments." },
+      { t: "Supervise thesis groups", cover: "Ritu", kind: "said", ev: "My thesis groups meet me every week." },
+      { t: "Hold weekly office hours", cover: "Ritu", kind: "said", ev: "Students come on office hours when they are stuck." }
+    ] },
+    { id: "sadia", name: "Sadia", role: "Key Account Manager", back: "Due back 20 Jul 2027", checked: false, duties: [] }
+  ];
+  var current = "nusrat", openDuty = 4, answer = "waiting";
+
+  function stateOf(d) {
+    if (!d.open) return { cls: "", text: "Back with them" };
+    if (answer === "waiting") return { cls: "wait", text: "Still with " + d.cover + ". No answer from them yet" };
+    if (answer === "agreed") return { cls: "wait", text: "With " + d.cover + " until 3 Aug. They agreed" };
+    return { cls: "back", text: "They did not agree. Must be handed back" };
+  }
+
+  function verdictFor(r) {
+    if (!r.checked) return { cls: "none", text: "The return check has not started." };
+    var open = r.duties.filter(function (d) { return d.open; });
+    var whole = r.duties.length - open.length;
+    if (!open.length) return { cls: "ok", text: "All " + whole + " duties are back with them. The leave can close." };
+    var first = whole + " of " + r.duties.length + " duties are back with them. ";
+    if (answer === "agreed") return { cls: "ok", text: first + "1 stays with cover until 3 Aug by their agreement. The leave can close." };
+    if (answer === "refused") return { cls: "hold", text: first + "1 must be handed back before the leave can close." };
+    return { cls: "hold", text: first + "1 is waiting for their answer, so the leave cannot close." };
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function button(cls, onClick) {
+    var b = el("button", cls);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function draw(focusKey) {
+    var list = document.getElementById("list"), detail = document.getElementById("detail");
+    list.textContent = ""; detail.textContent = "";
+    returns.forEach(function (r) {
+      var b = button("return", function () { current = r.id; openDuty = null; draw("r-" + r.id); });
+      b.dataset.key = "r-" + r.id;
+      b.setAttribute("aria-current", r.id === current);
+      b.append(el("b", "", r.name), el("span", "", r.role), el("span", "", r.back));
+      list.append(b);
+    });
+
+    var r = returns.filter(function (x) { return x.id === current; })[0];
+    var head = el("div", "head"), v = verdictFor(r);
+    head.append(el("h2", "", r.name), el("p", "", r.role + ". " + r.back + "."), el("div", "verdict " + v.cls, v.text));
+    detail.append(head);
+
+    if (r.duties.length) {
+      var th = el("div", "row th");
+      th.append(el("div", "", "Duty"), el("div", "", "Covered during leave"), el("div", "", "Where it is now"));
+      detail.append(th);
+    }
+    r.duties.forEach(function (d, i) {
+      var s = stateOf(d);
+      var row = button("row", function () { openDuty = openDuty === i ? null : i; draw("d-" + i); });
+      row.dataset.key = "d-" + i;
+      row.setAttribute("aria-expanded", openDuty === i);
+      var cell = el("div");
+      cell.append(el("div", "state " + s.cls, s.text));
+      row.append(el("div", "duty", d.t), el("div", "", d.cover), cell);
+      detail.append(row);
+      if (openDuty !== i) return;
+
+      var more = el("div", "more");
+      more.append(el("p", "", d.kind === "said" ? "Evidence: the employee's own words" : "Evidence: a document"));
+      more.append(el("blockquote", "", d.ev));
+      if (d.open) {
+        var tryBox = el("div", "try");
+        tryBox.append(el("span", "", "Prototype only: preview the employee's answer. HR cannot give it."));
+        [["waiting", "No answer yet"], ["agreed", "Agreed until 3 Aug"], ["refused", "Did not agree"]].forEach(function (o) {
+          var c = button("", function () { answer = o[0]; draw("a-" + o[0]); });
+          c.dataset.key = "a-" + o[0];
+          c.textContent = o[1];
+          c.setAttribute("aria-pressed", answer === o[0]);
+          tryBox.append(c);
+        });
+        more.append(tryBox);
+      }
+      detail.append(more);
+    });
+    detail.append(el("div", "foot", "HR reads this screen and approves nothing on it. No person is scored or ranked, and the reason for leave is never shown."));
+
+    // Redrawing replaces the buttons, so put keyboard focus back on the one that was used.
+    if (focusKey) {
+      var f = document.querySelector('[data-key="' + focusKey + '"]');
+      if (f) f.focus();
+    }
+  }
+  draw();
+</script>
+</body>
+</html>

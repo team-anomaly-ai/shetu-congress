@@ -27,7 +27,7 @@ Shetu today is a prototype that runs on invented data. This note says what is mi
 ## Planned features (not built)
 
 - **Positions.** A job description, signing limit and needed skills are entered once per position and filled in for each new leave, with a CSV import for HR.
-- **Did the job come back whole?** An HR view, per return, of which duties came back to the employee, which stayed with cover and whether the employee agreed. About duties, never a score for a person.
+- **Did the job come back whole?** An HR view, per return, of which duties came back to the employee, which stayed with cover and whether the employee agreed. About duties, never a score for a person. A clickable prototype with invented data is in [prototypes/hr-job-came-back.html](prototypes/hr-job-came-back.html) (made with Claude Artifacts; not part of the app).
 - **HR can start a leave** and choose the manager.
 - **Unanswered handover questions** appear in the manager's "Needs your attention" list. Today they are only written to the audit log.
 - **Meaning search switched on.** Embeddings for "Ask the handover" are built and switched off in the live app.
