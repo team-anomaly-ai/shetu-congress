@@ -15,7 +15,7 @@ import { useState } from "react";
 
 import { Avatar, Button, Empty, ErrorNote, Panel } from "@/components/shared";
 import { api, type LeaveDetail, type Person, type ChangeRequest, unwrap } from "@/lib/api/client";
-import { formatTaka, weeksBetween } from "@/lib/format";
+import { formatDate, formatTaka, weeksBetween } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
 import { jobCategory, JobTitle } from "@/components/job-title";
@@ -24,7 +24,7 @@ import { PersonSelect } from "@/components/person-select";
 import { Outbox } from "./outbox";
 import { RulesInspector } from "./rules-inspector";
 
-const HOURS = [0, 2, 4, 6, 8];
+const HOURS = [0, 2, 4, 6, 8, 12];
 const COVER_RULES = ["R2", "R3", "R4", "R5", "R6", "R7", "R10", "R12"];
 
 export function CoverStage({
@@ -80,23 +80,22 @@ export function CoverStage({
   const fit = new Map(leave.fit.map((f) => [f.duty_id, f]));
 
   const people = new Map(leave.team.map((p) => [p.id, p]));
-  const avail = new Map(leave.availability.map((a) => [a.person_id, a.hours_per_week]));
+  const capacity = new Map(leave.capacity.map((c) => [c.person_id, c]));
+  const [updating, setUpdating] = useState<string | null>(null);
   const duties = new Map(leave.duties.map((d) => [d.id, d]));
-  const load = new Map<string, number>();
-  for (const a of leave.assignments) {
-    if (a.cover_person_id)
-      load.set(
-        a.cover_person_id,
-        (load.get(a.cover_person_id) ?? 0) + (duties.get(a.duty_id)?.hours_per_week ?? 0),
-      );
-  }
   const hoursMap = new Map(
-    leave.team.map((p) => [p.id, { used: load.get(p.id) ?? 0, cap: avail.get(p.id) }]),
+    leave.capacity.map((c) => [c.person_id, { used: c.here + c.elsewhere, cap: c.total ?? undefined }]),
   );
   const coverPeople = [
     ...new Set(leave.assignments.map((a) => a.cover_person_id).filter(Boolean)),
   ] as string[];
-  const toAsk = coverPeople.filter((p) => !avail.has(p));
+  // An old answer is asked again only while that person's cover still waits for approval (R7).
+  const waitingFor = new Set(
+    leave.assignments.filter((a) => a.status === "proposed").map((a) => a.cover_person_id),
+  );
+  const toAsk = coverPeople.filter(
+    (p) => p === updating || (waitingFor.has(p) && capacity.get(p)?.ask_again),
+  );
   const weeks = weeksBetween(leave.starts_on, leave.ends_on);
   const pending = leave.assignments.some((a) => a.status === "proposed");
   const findings = leave.findings.filter((f) => COVER_RULES.includes(f.rule));
@@ -154,13 +153,13 @@ export function CoverStage({
                 {coverPeople.length} {coverPeople.length === 1 ? "colleague" : "colleagues"}
               </span>
               <span className="border-l border-current/30 pl-3">
-                {[...load.values()].reduce((a, b) => a + b, 0)} h/wk
+                {leave.capacity.reduce((sum, c) => sum + c.here, 0)} h/wk
               </span>
               <span className="border-l border-current/30 pl-3">{weeks} weeks</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            {isManager && (
+            {isManager && leave.status === "planning" && (
               <Button
                 variant={hasPlan ? "secondary" : "primary"}
                 onClick={() => propose.mutate(undefined)}
@@ -238,25 +237,38 @@ export function CoverStage({
         <Panel className="border-gold/60">
           <header className="border-b border-line bg-gold-soft/60 px-4 py-3">
             <h2 className="text-[13px] font-bold text-gold-ink">
-              {toAsk.length === 1 ? "One question" : `${toAsk.length} questions`} before approval
+              {toAsk.length === 1 ? "One question" : `${toAsk.length} questions`}
+              {pending && " before approval"}
             </h2>
           </header>
           <div className="grid gap-4 p-4 md:grid-cols-2">
             {toAsk.map((pid) => (
               <fieldset key={pid}>
                 <legend className="text-[13px] font-semibold">
-                  How many hours a week can {people.get(pid)?.name} spare for {weeks} weeks?
+                  How many extra hours a week can {people.get(pid)?.name} take on in total?
                 </legend>
-                <div className="mt-2 grid grid-cols-5 gap-1.5">
+                <p className="mt-1 text-[13px] text-ink-2">
+                  Count all cover together, for every leave.{" "}
+                  {capacity
+                    .get(pid)
+                    ?.commitments.map(
+                      (c) =>
+                        `${c.hours_per_week} h already go to ${c.employee_name}'s leave until ${formatDate(c.ends_on)}.`,
+                    )
+                    .join(" ")}
+                </p>
+                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                   {HOURS.map((h) => (
                     <Button
                       key={h}
                       size="sm"
                       variant="secondary"
                       disabled={answer.isPending}
-                      onClick={() => answer.mutate({ person: pid, hours: h })}
+                      onClick={() =>
+                        answer.mutate({ person: pid, hours: h }, { onSuccess: () => setUpdating(null) })
+                      }
                     >
-                      {h === 8 ? "8+" : h} h
+                      {h} h
                     </Button>
                   ))}
                 </div>
@@ -281,8 +293,9 @@ export function CoverStage({
           {groups.map((pid) => {
             const person = pid ? people.get(pid) : undefined;
             const name = person?.name ?? pid ?? "No owner";
-            const used = pid ? (load.get(pid) ?? 0) : 0;
-            const cap = pid ? avail.get(pid) : undefined;
+            const c = pid ? capacity.get(pid) : undefined;
+            const used = c ? c.here + c.elsewhere : 0;
+            const cap = c?.total ?? undefined;
             const over = cap !== undefined && used > cap;
             const units = Math.max(cap ?? 0, used, 1);
             return (
@@ -313,7 +326,7 @@ export function CoverStage({
                               ? `${used - cap} h over`
                               : cap === used
                                 ? "Fully allocated"
-                                : `${cap - used} h spare`}
+                                : `${cap - used} h left`}
                         </span>
                       </p>
                       <div aria-hidden className="mt-2 flex gap-1">
@@ -327,6 +340,7 @@ export function CoverStage({
                                   : cap === undefined || cap === used
                                     ? "bg-ink-2"
                                     : "bg-leaf",
+                                c && i < c.elsewhere && "opacity-50",
                               )}
                               style={{
                                 width: `${100 * Math.min(1, Math.max(0, (used / units) * Math.min(units, 20) - i))}%`,
@@ -335,6 +349,37 @@ export function CoverStage({
                           </span>
                         ))}
                       </div>
+                      {c && (
+                        <dl className="mt-2.5 grid gap-1 text-[13px]">
+                          <div className="flex justify-between gap-2">
+                            <dt>This plan</dt>
+                            <dd className="font-semibold tabular-nums">{c.here} h</dd>
+                          </div>
+                          {c.commitments.map((x) => (
+                            <div
+                              key={`${x.employee_name}-${x.starts_on}-${x.ends_on}`}
+                              className="flex justify-between gap-2"
+                            >
+                              <dt>
+                                Already covering {x.employee_name}, until {formatDate(x.ends_on)}
+                              </dt>
+                              <dd className="shrink-0 font-semibold tabular-nums">{x.hours_per_week} h</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {isManager &&
+                        cap !== undefined &&
+                        leave.status !== "closed" &&
+                        !toAsk.includes(pid) && (
+                          <button
+                            type="button"
+                            onClick={() => setUpdating(pid)}
+                            className="mt-2 text-[13px] font-semibold text-crimson-ink underline underline-offset-4"
+                          >
+                            Update their hours
+                          </button>
+                        )}
                     </>
                   )}
                 </header>
@@ -428,7 +473,9 @@ type Fit = LeaveDetail["fit"][number];
 /** The facts behind one cover choice. Facts only: Shetu never scores or ranks people. */
 function FitEvidence({ fit, name }: { fit: Fit; name: string }) {
   const first = name.replace(/^Dr\.\s*/, "").split(" ")[0];
-  const over = fit.spare_hours != null && fit.hours_this_leave > fit.spare_hours;
+  const total = fit.hours_this_leave + fit.hours_elsewhere;
+  const over = fit.spare_hours != null && total > fit.spare_hours;
+  const elsewhere = fit.hours_elsewhere ? `, with ${fit.hours_elsewhere} h for other leave` : "";
   const cannotSign = fit.signing_needed != null && fit.signing_limit < fit.signing_needed;
   const rows: { label: string; value: string; bad?: boolean }[] = [
     {
@@ -439,8 +486,8 @@ function FitEvidence({ fit, name }: { fit: Fit; name: string }) {
       label: "Load",
       value:
         fit.spare_hours == null
-          ? `${fit.hours_this_leave} h/wk in this plan; spare hours not asked yet`
-          : `${fit.hours_this_leave} of ${fit.spare_hours} spare h/wk`,
+          ? `${total} h/wk${elsewhere}; spare hours not asked yet`
+          : `${total} of ${fit.spare_hours} spare h/wk${elsewhere}`,
       bad: over,
     },
     {

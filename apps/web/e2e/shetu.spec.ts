@@ -234,7 +234,7 @@ test("signing authority (R10) blocks approval and 'Why this person' shows the ev
     .getByRole("region", { name: "Sumaiya Akter" })
     .getByRole("button", { name: "Why this person" })
     .click();
-  await expect(page.getByText("2 of 4 spare h/wk")).toBeVisible();
+  await expect(page.getByText("2 of 5 spare h/wk")).toBeVisible();
 
   await page.getByRole("button", { name: "Change" }).first().click();
   await page.getByLabel("Signing amount in taka").fill("80000");
@@ -445,6 +445,44 @@ test("an uncovered duty remains visible and can be reassigned from its own card"
     page.getByRole("region", { name: "Arman Chowdhury" }).getByText("Vendor quotation comparisons"),
   ).toBeVisible();
   await expect(orphan).toHaveCount(0);
+});
+
+test("hours are one total: cover on another leave fills a colleague, moving a duty fixes it", async ({
+  page,
+}) => {
+  const api = "http://localhost:8011/api/v1";
+  const token = async (username: string) => {
+    const r = await page.request.post(`${api}/session`, {
+      data: { username, password: "shetu-demo-2026" },
+    });
+    return { Authorization: `Bearer ${(await r.json()).token}` };
+  };
+  const me = await token("nusrat");
+  const nusrat = `${api}/leaves/leave-nusrat`;
+  await page.request.post(`${nusrat}/interview/start`, { headers: me });
+  const reply = await page.request.post(`${nusrat}/interview/reply`, {
+    headers: me,
+    data: { text: "protimash er 10 tarikh er age Donor A er expense reconcile kori" },
+  });
+  for (const d of (await reply.json()).duties)
+    await page.request.patch(`${api}/duties/${d.id}`, { headers: me, data: { confirmed: true } });
+
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-nusrat?stage=cover");
+  await page.getByRole("button", { name: "Propose cover" }).click();
+  // Karim's last answer is old, so Shetu asks again and says what he already holds.
+  const question = page.getByRole("group", { name: /Karim Hossain take on in total/ });
+  await expect(question).toContainText("3 h already go to Farhana Islam's leave");
+  await question.getByRole("button", { name: "8 h", exact: true }).click();
+  const karim = page.getByRole("region", { name: "Karim Hossain" });
+  await expect(karim).toContainText("4 h over");
+  await expect(karim).toContainText("Already covering Farhana Islam");
+  await expect(page.getByText(/12 h a week needed \(9 h here, 3 h already covering/).first()).toBeVisible();
+
+  await karim.getByRole("combobox", { name: /Monthly donor reconciliation/ }).click();
+  await page.getByRole("option", { name: /Tanvir Rahman/ }).click();
+  await expect(karim).toContainText("Fully allocated");
+  await expect(page.getByText("No one is asked for more hours than they can spare.")).toBeVisible();
 });
 
 test("the audit log scrolls across dates and down employees with both headers pinned", async ({ page }) => {

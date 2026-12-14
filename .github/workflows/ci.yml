@@ -16,6 +16,17 @@ jobs:
   api:
     name: API (lint, types, tests)
     runs-on: ubuntu-latest
+    # The live API runs on PostgreSQL. Row locks exist only there, so they are tested there.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SHETU_TEST_POSTGRES_URL: postgresql://postgres:ci@localhost:5432/postgres
     defaults:
       run:
         working-directory: apps/api
@@ -33,6 +44,13 @@ jobs:
         env:
           SHETU_DATABASE_URL: sqlite:///./ci.db
         run: uv run alembic upgrade head
+      - name: Migrations apply cleanly on PostgreSQL, down and up again
+        run: |
+          psql "$SHETU_TEST_POSTGRES_URL" -c "create database migrations"
+          export SHETU_DATABASE_URL=postgresql://postgres:ci@localhost:5432/migrations
+          uv run alembic upgrade head
+          uv run alembic downgrade d5a1c9e7b3f2
+          uv run alembic upgrade head
       - name: API contract matches the committed OpenAPI spec
         run: |
           uv run python -c "import json; from shetu_api.main import app; print(json.dumps(app.openapi(), indent=1))" > /tmp/openapi.json

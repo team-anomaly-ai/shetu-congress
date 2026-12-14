@@ -81,9 +81,12 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
         detail: "Every rule passes",
       });
     if (manager) {
-      const asked = new Set(l.availability.map((a) => a.person_id));
+      const ask = new Set(l.capacity.filter((c) => c.ask_again).map((c) => c.person_id));
       const unanswered = new Set(
-        l.assignments.map((a) => a.cover_person_id).filter((p): p is string => Boolean(p) && !asked.has(p!)),
+        l.assignments
+          .filter((a) => a.status === "proposed")
+          .map((a) => a.cover_person_id)
+          .filter((p): p is string => Boolean(p) && ask.has(p!)),
       );
       const failing = l.findings.filter((f) => !f.ok && f.rule !== "R2");
       if (l.duties.length && !l.assignments.length)
@@ -102,7 +105,7 @@ export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
           stage: "cover",
           tone: "gold",
           title: `Answer ${unanswered.size} availability ${unanswered.size === 1 ? "question" : "questions"}`,
-          detail: `Needed before ${first}'s plan can pass R4`,
+          detail: `Needed before ${first}'s plan can be approved`,
         });
       else if (pending && failing.length)
         tasks.push({

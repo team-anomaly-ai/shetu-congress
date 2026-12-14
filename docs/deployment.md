@@ -99,3 +99,9 @@ If the app cannot be used:
 2. In Render: **Manual Deploy → Restart service**. The API finds an empty database and reseeds it.
 
 Do this right before recording a demo so every walkthrough starts clean.
+
+## Roll back a release
+
+1. `git revert` the release on `main`, but keep any new file in `apps/api/migrations/versions/`, then push. Render and Vercel deploy the older code on the newer schema, so migrations have to stay readable for the version before them (new required columns need a database default).
+2. Do not use the "Rollback" button in Render after a release with a migration: the older image does not contain the migration that the database is on, so `alembic upgrade head` stops and the API does not start.
+3. Only if the schema itself is the problem: `uv run alembic downgrade -1` from `apps/api` of the newer version, with `SHETU_DATABASE_URL` set to the live database, then step 1 without the migration file.

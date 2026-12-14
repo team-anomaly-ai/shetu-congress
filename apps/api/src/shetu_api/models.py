@@ -126,9 +126,6 @@ class Leave(Base):
     turns: Mapped[list["TranscriptTurn"]] = relationship(
         back_populates="leave", cascade="all, delete-orphan", order_by="TranscriptTurn.seq"
     )
-    availability: Mapped[list["Availability"]] = relationship(
-        back_populates="leave", cascade="all, delete-orphan"
-    )
     changes: Mapped[list["ChangeRequest"]] = relationship(
         back_populates="leave", cascade="all, delete-orphan"
     )
@@ -175,6 +172,9 @@ class TranscriptTurn(Base):
 
 
 class Availability(Base):
+    """One answer to "how many hours a week can you spare in total?". Answers are only ever added;
+    a person's newest one counts for every leave. leave_id is the plan it was asked for."""
+
     __tablename__ = "availability"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
@@ -183,8 +183,7 @@ class Availability(Base):
     hours_per_week: Mapped[float] = mapped_column(Float)
     answered_by_id: Mapped[str] = mapped_column(ForeignKey("people.id"))
     answered_on: Mapped[date] = mapped_column(Date)
-
-    leave: Mapped[Leave] = relationship(back_populates="availability")
+    answered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
 class Assignment(Base):

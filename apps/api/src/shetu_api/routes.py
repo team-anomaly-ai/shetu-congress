@@ -301,6 +301,7 @@ def patch_duty(duty_id: str, body: DutyPatch, session: SessionDep, me: Me) -> Le
     manager_only_signing = me.id == duty.leave.manager_id and set(changes) == {"signing_needed"}
     if not manager_only_signing:
         _employee(duty.leave, me)
+    session.refresh(duty.leave, with_for_update=True)  # not while someone is approving this plan
     _planning(duty.leave)
     changed = [
         f
@@ -356,6 +357,7 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Duty not found.")
     leave = duty.leave
     _employee(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
     _planning(leave)
     services.audit(session, me, "duty.removed", leave, duty_id=duty.id, duty_title=duty.title)
     session.delete(duty)
@@ -370,8 +372,12 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
 def cover_propose(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
+    _planning(leave)  # proposing replaces every assignment, so never on an approved plan
     check_ai_quota(me.id)
-    _ai(services.propose_cover, session, gw, leave, me)
+    try:
+        _ai(services.propose_cover, session, gw, leave, me)
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return services.leave_detail(session, leave)
 
 
@@ -383,7 +389,8 @@ def put_availability(
 ) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    _plan_open(leave)
+    if leave.status == LeaveStatus.CLOSED:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This leave is closed.")
     require(person_id != leave.employee_id, "The person on leave has no spare hours to give.")
     if person_id not in {p.id for p in services.team(session, leave)}:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose someone from this team.")
@@ -402,6 +409,8 @@ def patch_assignment(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assignment not found.")
     leave = a.duty.leave
     _manager(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
+    session.refresh(a)
     _plan_open(leave)
     if body.cover_person_id is not None and body.cover_person_id not in {
         p.id for p in services.team(session, leave)
@@ -482,6 +491,8 @@ def change_decision(
     if change is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Change not found.")
     _manager(change.leave, me)
+    if problem := services.change_problem(session, change, body.approve):
+        raise HTTPException(status.HTTP_409_CONFLICT, problem)
     services.decide_change(session, change, body.approve, me)
     return services.leave_detail(session, change.leave)
 
@@ -495,7 +506,10 @@ def demo_fast_forward(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     _demo_only()
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    require(any(d.assignments for d in leave.duties), "Approve a cover plan first.")
+    if leave.status != LeaveStatus.ACTIVE:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Only a leave with an approved plan can jump to its return."
+        )
     fast_forward_to_return(session, leave)
     session.refresh(leave)
     return services.return_view(leave)
@@ -564,15 +578,14 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
 def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
-    """The manager approves the phased return (rule R9). R11 must already pass."""
+    """The manager approves the phased return (R9). It must fit the employee (R11) and the
+    colleagues who keep a duty longer (R4, R5, R7, R10)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
-    view = services.return_view(leave)
-    if not view.fit.ok:
-        raise HTTPException(status.HTTP_409_CONFLICT, view.fit.model_dump())
-    leave.return_phase_approved = True
-    services.audit(session, me, "return.phasing_approved", leave)
-    session.commit()
+    if problem := services.approve_phasing(session, leave, me):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, services.findings_out([problem])[0].model_dump()
+        )
     session.refresh(leave)
     return services.return_view(leave)
 

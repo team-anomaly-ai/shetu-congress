@@ -195,7 +195,8 @@ def seed(session: Session) -> bool:
         )
     )
     session.flush()
-    # Rafiq has already said how much Sumaiya and Tanvir can spare. Shetu will ask about Karim.
+    # Sumaiya and Tanvir have answered lately. Karim's answer is old and he already covers for
+    # Farhana (seed_history), so Shetu asks how much he can spare in total.
     for pid, hours in (("sumaiya", 5.0), ("tanvir", 6.0)):
         session.add(
             Availability(

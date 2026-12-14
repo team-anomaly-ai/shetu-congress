@@ -1666,7 +1666,7 @@
      "Return"
     ],
     "summary": "Approve Phasing",
-    "description": "The manager approves the phased return (rule R9). R11 must already pass.",
+    "description": "The manager approves the phased return (R9). It must fit the employee (R11) and the\ncolleagues who keep a duty longer (R4, R5, R7, R10).",
     "operationId": "approve_phasing_api_v1_leaves__leave_id__return_phase_approve_post",
     "parameters": [
      {
@@ -2277,6 +2277,85 @@
     "title": "AwayItemOut",
     "description": "One thing that happened during the leave."
    },
+   "CapacityOut": {
+    "properties": {
+     "person_id": {
+      "type": "string",
+      "title": "Person Id"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total",
+      "description": "All the weekly hours they can spare, for every leave together. Null: not asked."
+     },
+     "answered_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered On"
+     },
+     "ask_again": {
+      "type": "boolean",
+      "title": "Ask Again",
+      "description": "No answer yet, or it is too old to approve a plan on."
+     },
+     "here": {
+      "type": "number",
+      "title": "Here",
+      "description": "Hours in this plan, on their busiest day."
+     },
+     "elsewhere": {
+      "type": "number",
+      "title": "Elsewhere",
+      "description": "Hours already held on other leaves, on that same day."
+     },
+     "remaining": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining",
+      "description": "total - here - elsewhere; below zero is too much."
+     },
+     "commitments": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Commitments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "person_id",
+     "total",
+     "answered_on",
+     "ask_again",
+     "here",
+     "elsewhere",
+     "remaining",
+     "commitments"
+    ],
+    "title": "CapacityOut",
+    "description": "One colleague's hours during this leave. Facts about time, never a rating."
+   },
    "ChangeDecision": {
     "properties": {
      "approve": {
@@ -2352,6 +2431,37 @@
      "rejected"
     ],
     "title": "ChangeStatus"
+   },
+   "CommitmentOut": {
+    "properties": {
+     "employee_name": {
+      "type": "string",
+      "title": "Employee Name"
+     },
+     "hours_per_week": {
+      "type": "number",
+      "title": "Hours Per Week"
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Ends On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "employee_name",
+     "hours_per_week",
+     "starts_on",
+     "ends_on"
+    ],
+    "title": "CommitmentOut",
+    "description": "Cover a colleague already holds on another leave."
    },
    "CoverBrief": {
     "properties": {
@@ -2723,6 +2833,10 @@
       "type": "number",
       "title": "Hours This Leave"
      },
+     "hours_elsewhere": {
+      "type": "number",
+      "title": "Hours Elsewhere"
+     },
      "spare_hours": {
       "anyOf": [
        {
@@ -2763,6 +2877,7 @@
      "person_id",
      "skills_matched",
      "hours_this_leave",
+     "hours_elsewhere",
      "spare_hours",
      "signing_needed",
      "signing_limit",
@@ -3026,6 +3141,13 @@
       "type": "array",
       "title": "Fit"
      },
+     "capacity": {
+      "items": {
+       "$ref": "#/components/schemas/CapacityOut"
+      },
+      "type": "array",
+      "title": "Capacity"
+     },
      "plan_maker": {
       "anyOf": [
        {
@@ -3056,7 +3178,8 @@
      "findings",
      "can_approve",
      "interview_done",
-     "fit"
+     "fit",
+     "capacity"
     ],
     "title": "LeaveDetail"
    },

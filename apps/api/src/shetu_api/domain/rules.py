@@ -7,7 +7,8 @@ API layer. R12 (the person who prepared a plan cannot approve it) is a pure chec
 
 import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections import Counter
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from enum import StrEnum
@@ -67,7 +68,21 @@ class AssignmentFact:
 
 
 @dataclass(frozen=True)
+class Commitment:
+    """Approved cover a person already holds on another leave."""
+
+    person_id: str
+    duty_id: str
+    hours_per_week: float
+    starts_on: date
+    ends_on: date
+
+
+@dataclass(frozen=True)
 class AvailabilityFact:
+    """Spare capacity: all the extra weekly hours a person can take on, before any temporary cover
+    they already hold. One figure per person, not one per leave."""
+
     person_id: str
     hours_per_week: float
     answered_on: date
@@ -189,12 +204,11 @@ def check_coverage(
 # --- R4 ------------------------------------------------------------------------------------------
 
 
-def _weeks(leave: LeaveWindow) -> list[tuple[int, date, date]]:
+def _weeks(first: date, last: date) -> list[tuple[int, date, date]]:
     weeks = []
-    start, n = leave.starts_on, 1
-    while start <= leave.ends_on:
-        end = min(start + timedelta(days=6), leave.ends_on)
-        weeks.append((n, start, end))
+    start, n = first, 1
+    while start <= last:
+        weeks.append((n, start, min(start + timedelta(days=6), last)))
         start, n = start + timedelta(days=7), n + 1
     return weeks
 
@@ -213,18 +227,61 @@ def _ranges(nums: list[int]) -> str:
     return ", ".join(parts)
 
 
+@dataclass(frozen=True)
+class Load:
+    """Weekly hours one person holds on the busiest day of a period: in this plan and elsewhere."""
+
+    here: float
+    elsewhere: float
+
+    @property
+    def total(self) -> float:
+        return self.here + self.elsewhere
+
+
+def busiest(
+    person_id: str,
+    hours: dict[str, float],
+    assignments: Sequence[AssignmentFact],
+    commitments: Sequence[Commitment],
+    first: date,
+    last: date,
+) -> Load:
+    """Days, not whole weeks, so a duty handed over mid-week is not counted for both halves. A duty
+    counts once a day however many records name it. Load only rises on a day when something starts,
+    so those days and the first one are enough."""
+    mine = [a for a in assignments if a.person_id == person_id and a.duty_id in hours]
+    other = [c for c in commitments if c.person_id == person_id and c.duty_id not in hours]
+    starts = [a.starts_on for a in mine] + [c.starts_on for c in other]
+    days = {first} | {day for day in starts if first < day <= last}
+    loads = []
+    for day in sorted(days):
+        here = {a.duty_id for a in mine if a.starts_on <= day <= a.ends_on}
+        away = {c.duty_id: c.hours_per_week for c in other if c.starts_on <= day <= c.ends_on}
+        loads.append(Load(sum(hours[d] for d in here), sum(away.values())))
+    return max(loads, key=lambda load: load.total)
+
+
+def plan_span(leave: LeaveWindow, assignments: Sequence[AssignmentFact]) -> tuple[date, date]:
+    """The leave, and any hand-over time after it that the plan also uses."""
+    return leave.starts_on, max([leave.ends_on, *(a.ends_on for a in assignments)])
+
+
 def check_capacity(
     leave: LeaveWindow,
     duties: Sequence[DutyFact],
     assignments: Sequence[AssignmentFact],
     availability: Sequence[AvailabilityFact],
     names: dict[str, str] | None = None,
+    commitments: Sequence[Commitment] = (),
 ) -> Finding:
-    """R4: no cover person carries more weekly hours than they said they can spare."""
+    """R4: no cover person carries more weekly hours than they said they can spare in total, with
+    the cover they already hold on other leaves counted first."""
     names = names or {}
     hours = {d.id: d.hours_per_week for d in duties_in_plan(duties)}
     avail = {a.person_id: a.hours_per_week for a in availability}
     people = sorted({a.person_id for a in assignments if a.person_id and a.duty_id in hours})
+    first, last = plan_span(leave, assignments)
     problems: list[str] = []
     refs: list[str] = []
     for pid in people:
@@ -234,23 +291,23 @@ def check_capacity(
             refs.append(pid)
             continue
         over: list[int] = []
-        peak = 0.0
-        for n, ws, we in _weeks(leave):
-            load = sum(
-                hours[a.duty_id]
-                for a in assignments
-                if a.person_id == pid
-                and a.duty_id in hours
-                and a.starts_on <= we
-                and a.ends_on >= ws
-            )
-            if load > avail[pid]:
+        peak = Load(0, 0)
+        for n, ws, we in _weeks(first, last):
+            load = busiest(pid, hours, assignments, commitments, ws, we)
+            # Only a week that uses this plan can be fixed by changing this plan.
+            if load.here and load.total > avail[pid]:
                 over.append(n)
-                peak = max(peak, load)
+                peak = max(peak, load, key=lambda x: x.total)
         if over:
             refs.append(pid)
+            split = (
+                f" ({peak.here:g} h here, {peak.elsewhere:g} h already covering other leave)"
+                if peak.elsewhere
+                else ""
+            )
             problems.append(
-                f"{name}: {peak:g} h a week needed, {avail[pid]:g} h available, weeks {_ranges(over)}"
+                f"{name}: up to {peak.total:g} h a week needed{split}, {avail[pid]:g} h available, "
+                f"weeks {_ranges(over)}"
             )
     if not problems:
         return Finding(
@@ -262,8 +319,14 @@ def check_capacity(
 # --- R5 ------------------------------------------------------------------------------------------
 
 
-def check_no_work_to_absent(leave: LeaveWindow, assignments: Sequence[AssignmentFact]) -> Finding:
-    """R5: nothing is assigned to the person on leave while they are away."""
+def check_no_work_to_absent(
+    leave: LeaveWindow,
+    assignments: Sequence[AssignmentFact],
+    others_away: Sequence[LeaveWindow] = (),
+    names: dict[str, str] | None = None,
+) -> Finding:
+    """R5: nothing is assigned to someone while they are away: the person on this leave, or a
+    colleague whose own leave overlaps the cover."""
     bad = [
         a
         for a in assignments
@@ -271,13 +334,27 @@ def check_no_work_to_absent(leave: LeaveWindow, assignments: Sequence[Assignment
         and a.starts_on <= leave.ends_on
         and a.ends_on >= leave.starts_on
     ]
-    if not bad:
-        return Finding(Rule.R5_NO_WORK_TO_ABSENT, True, "Nothing is sent to the person on leave.")
+    problems = [f"{len(bad)} duties are assigned to the person on leave"] if bad else []
+    refs = [a.duty_id for a in bad]
+    for other in others_away:
+        clash = [
+            a.duty_id
+            for a in assignments
+            if a.person_id == other.employee_id
+            and a.starts_on <= other.ends_on
+            and a.ends_on >= other.starts_on
+        ]
+        if clash:
+            who = (names or {}).get(other.employee_id, other.employee_id)
+            problems.append(
+                f"{who} is away from {other.starts_on:%d %b} to {other.ends_on:%d %b %Y} "
+                "and cannot cover then"
+            )
+            refs += clash
+    if not problems:
+        return Finding(Rule.R5_NO_WORK_TO_ABSENT, True, "Nothing is sent to anyone who is away.")
     return Finding(
-        Rule.R5_NO_WORK_TO_ABSENT,
-        False,
-        f"{len(bad)} duties are assigned to the person on leave.",
-        tuple(a.duty_id for a in bad),
+        Rule.R5_NO_WORK_TO_ABSENT, False, "; ".join(problems) + ".", tuple(dict.fromkeys(refs))
     )
 
 
@@ -322,6 +399,23 @@ def check_stale(
 
 
 # --- R8 ------------------------------------------------------------------------------------------
+
+
+def check_return_complete(duties: Sequence[DutyFact], items: Sequence[ReturnFact]) -> Finding:
+    """R8, first half: every duty of the approved plan has exactly one return decision. A duty
+    nobody decided about is how a job comes back smaller without anyone noticing."""
+    count = Counter(i.duty_id for i in items)
+    planned = duties_in_plan(duties)
+    wrong = [d for d in planned if count[d.id] != 1]
+    if planned and not wrong:
+        return Finding(Rule.R8_RETURN_GUARD, True, "Every duty has a return decision.")
+    titles = ", ".join(d.title for d in wrong) or "the Role Map is empty"
+    return Finding(
+        Rule.R8_RETURN_GUARD,
+        False,
+        f"Without one clear return decision: {titles}. The leave cannot close.",
+        tuple(d.id for d in wrong),
+    )
 
 
 def check_return(items: Sequence[ReturnFact]) -> Finding:
@@ -524,15 +618,24 @@ def evaluate_plan(
     signing_limits: dict[str, int] | None = None,
     maker_id: str | None = None,
     approver_id: str | None = None,
+    others_away: Sequence[LeaveWindow] = (),
+    commitments: Sequence[Commitment] = (),
+    pending: Collection[str] | None = None,
 ) -> list[Finding]:
-    """All checks a cover plan must pass before a manager can approve it."""
+    """All checks a cover plan must pass before a manager can approve it.
+
+    pending: the people whose cover still waits for approval (everyone, when not given). Only their
+    answers must be fresh (R7): a six-month plan that was approved on fresh answers stays valid.
+    """
+    waiting = {a.person_id for a in assignments} if pending is None else pending
+    used = [a for a in availability if a.person_id in waiting]
     found = [
         check_confirmation(duties),
         check_coverage(leave, duties, assignments),
-        check_capacity(leave, duties, assignments, availability, names),
-        check_no_work_to_absent(leave, assignments),
+        check_capacity(leave, duties, assignments, availability, names, commitments),
+        check_no_work_to_absent(leave, assignments, others_away, names),
         check_assignments_end(leave, assignments),
-        check_stale(availability, today, names=names),
+        check_stale(used, today, names=names),
         check_signing(duties, assignments, signing_limits or {}, names),
     ]
     if maker_id is not None:

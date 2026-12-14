@@ -441,3 +441,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** A detail said in an answer that quotes no duty, or quotes another colleague's duty as well, is no longer reachable from a link: the question goes to the manager. In the sample data one answer names every duty, so links there answer from the Role Map entries only.
 - **Next person, start here:** `visible_to` in `apps/api/src/shetu_api/retrieval.py`.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : leave stages are enforced, spare hours are a total
+
+- **Did:** A leave closes only from its return check, with a decision for every duty. Cover can be proposed again only before approval, a change is decided once, and the demo jump needs a running leave. R5 also covers colleagues who are away themselves. R4 counts cover on other leaves (decision 28) and the cover plan shows it. Plans that share a colleague are approved one after the other. A proposal that the AI wrote while someone approved or edited the plan is dropped with a message, and nothing is locked during the call. A phased return is approved only when the colleagues are at work, free by a recent answer and allowed to sign (R5, R4, R7, R10). 173 API tests passed locally and six more need PostgreSQL (CI).
+- **Left unfinished:** In a pull request, waiting for the leader's approval.
+- **Stubbed or fake:** The return stage is still reached only by the demo jump.
+- **Broken or risky:** There is a database migration. The live demo data keeps its old answers until HR resets the demo.
+- **Next person, start here:** `check_capacity` and `busiest` in `apps/api/src/shetu_api/domain/rules.py`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`; they are created again on the next start.

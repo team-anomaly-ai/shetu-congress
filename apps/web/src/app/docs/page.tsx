@@ -34,14 +34,22 @@ const RULES = [
   ],
   ["R2", "Employee confirmation", "Suggested duties count only after the employee confirms them."],
   ["R3", "Full coverage", "Every confirmed duty has an approved owner for every day of the leave."],
-  ["R4", "Capacity", "No one carries more weekly hours than they said they can spare, checked week by week."],
-  ["R5", "Nothing sent during leave", "Nothing is assigned to the person on leave while they are away."],
+  [
+    "R4",
+    "Capacity",
+    "No one carries more weekly hours than they said they can spare in total, with cover for other leaves counted first.",
+  ],
+  [
+    "R5",
+    "Nothing sent during leave",
+    "Nothing is assigned to someone who is away, on this leave or on their own.",
+  ],
   ["R6", "Every assignment ends", "Temporary assignments end by the return date plus a handback window."],
   ["R7", "Fresh facts", "Availability answers older than 30 days are asked again before they are used."],
   [
     "R8",
     "Return guard",
-    "A duty that stays with a colleague without the employee's agreement blocks the leave from closing.",
+    "A duty that stays with a colleague without the employee's agreement, or with no return decision, blocks the leave from closing.",
   ],
   [
     "R9",

@@ -1,6 +1,10 @@
 """Use cases. Each function loads data, calls the AI where needed, runs the rules and saves."""
 
+import hashlib
+import json
 import re
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Literal
 
@@ -33,6 +37,8 @@ from shetu_api.models import (
 )
 from shetu_api.schemas import (
     AwayItemOut,
+    CapacityOut,
+    CommitmentOut,
     FindingOut,
     FitOut,
     LeaveDetail,
@@ -92,11 +98,122 @@ def assignment_facts(leave: Leave) -> list[rules.AssignmentFact]:
     ]
 
 
-def availability_facts(leave: Leave) -> list[rules.AvailabilityFact]:
-    return [
-        rules.AvailabilityFact(a.person_id, a.hours_per_week, a.answered_on)
-        for a in leave.availability
+def availability_facts(session: Session, people: Iterable[str]) -> list[rules.AvailabilityFact]:
+    """Each person's newest answer, whichever leave it was asked for. Same moment: the lower one."""
+    newest: dict[str, rules.AvailabilityFact] = {}
+    rows = session.execute(
+        select(Availability.person_id, Availability.hours_per_week, Availability.answered_on)
+        .where(Availability.person_id.in_(list(people)))
+        .order_by(Availability.answered_at.desc(), Availability.hours_per_week)
+    )
+    for person_id, hours, answered_on in rows:
+        newest.setdefault(person_id, rules.AvailabilityFact(person_id, hours, answered_on))
+    return list(newest.values())
+
+
+@dataclass(frozen=True)
+class Held:
+    """A commitment, with whose leave it is for."""
+
+    fact: rules.Commitment
+    employee_name: str
+
+
+def held_elsewhere(session: Session, leave: Leave) -> list[Held]:
+    """Approved cover on other leaves, read fresh from the database: the assignments, and after the
+    leave any approved phased return. A plan that still waits for approval is nobody's commitment."""
+    out = [
+        Held(rules.Commitment(pid, duty_id, hours, starts, ends), name)
+        for pid, duty_id, hours, starts, ends, name in session.execute(
+            select(
+                Assignment.cover_person_id,
+                Duty.id,
+                Duty.hours_per_week,
+                Assignment.starts_on,
+                Assignment.ends_on,
+                Person.name,
+            )
+            .join(Duty, Assignment.duty_id == Duty.id)
+            .join(Leave, Duty.leave_id == Leave.id)
+            .join(Person, Leave.employee_id == Person.id)
+            .where(
+                Leave.id != leave.id,
+                Leave.status.in_((LeaveStatus.ACTIVE, LeaveStatus.RETURNING)),
+                Assignment.status == AssignmentStatus.APPROVED,
+                Assignment.cover_person_id.is_not(None),
+                Assignment.ends_on >= leave.starts_on,
+            )
+        )
+        if pid
     ]
+    for pid, duty_id, hours, ended, until, name in session.execute(
+        select(
+            ReturnItem.holder_id,
+            Duty.id,
+            Duty.hours_per_week,
+            Leave.ends_on,
+            ReturnItem.phase_until,
+            Person.name,
+        )
+        .join(Duty, ReturnItem.duty_id == Duty.id)
+        .join(Leave, ReturnItem.leave_id == Leave.id)
+        .join(Person, Leave.employee_id == Person.id)
+        .where(
+            Leave.id != leave.id,
+            Leave.return_phase_approved,
+            ReturnItem.holder_id.is_not(None),
+            ReturnItem.phase_until > leave.starts_on,
+        )
+    ):
+        if pid is None or until is None:  # the query has left these out already
+            continue
+        day = timedelta(days=1)
+        out.append(Held(rules.Commitment(pid, duty_id, hours, ended + day, until - day), name))
+    return out
+
+
+def lock_people(session: Session, people: Iterable[str | None]) -> None:
+    """Two plans that use the same colleague are approved one after the other, so the second sees
+    the first. Always in id order, so two approvals cannot wait for each other."""
+    ids = sorted({p for p in people if p})
+    session.execute(
+        select(Person.id).where(Person.id.in_(ids)).order_by(Person.id).with_for_update()
+    ).all()
+
+
+def capacity_view(session: Session, leave: Leave) -> list[CapacityOut]:
+    """Every colleague's hours during this leave, so the manager can see why one is full."""
+    duties, plan = duty_facts(leave), assignment_facts(leave)
+    hours = {d.id: d.hours_per_week for d in rules.duties_in_plan(duties)}
+    first, last = rules.plan_span(window(leave), plan)
+    people = team(session, leave)
+    answers = {a.person_id: a for a in availability_facts(session, (p.id for p in people))}
+    held = [h for h in held_elsewhere(session, leave) if h.fact.starts_on <= last]
+    out = []
+    for p in people:
+        answer = answers.get(p.id)
+        load = rules.busiest(p.id, hours, plan, [h.fact for h in held], first, last)
+        spans: dict[tuple[str, date, date], float] = {}
+        for h in held:
+            if h.fact.person_id == p.id:
+                key = (h.employee_name, h.fact.starts_on, h.fact.ends_on)
+                spans[key] = spans.get(key, 0) + h.fact.hours_per_week
+        out.append(
+            CapacityOut(
+                person_id=p.id,
+                total=answer.hours_per_week if answer else None,
+                answered_on=answer.answered_on if answer else None,
+                ask_again=answer is None or not rules.check_stale([answer], today()).ok,
+                here=load.here,
+                elsewhere=load.elsewhere,
+                remaining=answer.hours_per_week - load.total if answer else None,
+                commitments=[
+                    CommitmentOut(employee_name=n, hours_per_week=x, starts_on=s, ends_on=e)
+                    for (n, s, e), x in sorted(spans.items(), key=lambda i: i[0][1])
+                ],
+            )
+        )
+    return out
 
 
 def team(session: Session, leave: Leave) -> list[Person]:
@@ -115,6 +232,26 @@ def team(session: Session, leave: Leave) -> list[Person]:
 
 def names(session: Session, leave: Leave) -> dict[str, str]:
     return {p.id: p.name for p in team(session, leave)} | {leave.employee_id: leave.employee.name}
+
+
+def others_away(
+    session: Session, leave: Leave, until: date | None = None
+) -> list[rules.LeaveWindow]:
+    """Other open leaves in the organization that overlap this one, with its hand-back window or
+    up to a later day. Dates only (rule R5)."""
+    rows = session.scalars(
+        select(Leave)
+        .join(Person, Leave.employee_id == Person.id)
+        .where(
+            Leave.id != leave.id,
+            Person.organization == leave.employee.organization,
+            Leave.status != LeaveStatus.CLOSED,
+            Leave.starts_on <= (until or window(leave).latest_assignment_end),
+            Leave.ends_on >= leave.starts_on,
+        )
+        .order_by(Leave.starts_on)
+    )
+    return [window(lv) for lv in rows]
 
 
 def findings_out(found: list[rules.Finding]) -> list[FindingOut]:
@@ -136,6 +273,27 @@ def plan_maker_id(session: Session, leave: Leave) -> str | None:
     )
 
 
+class PlanChangedError(Exception):
+    """Someone else changed the plan in the meantime. The message says what to do."""
+
+
+def plan_version(leave: Leave) -> str:
+    """A short fingerprint of the plan: dates, duties and who covers them when."""
+    plan = [
+        [leave.starts_on, leave.ends_on, leave.handback_days],
+        sorted(
+            [d.id, d.title, d.detail, d.frequency, d.hours_per_week, d.signing_needed, d.confirmed]
+            for d in leave.duties
+        ),
+        sorted(
+            [a.id, a.cover_person_id, a.starts_on, a.ends_on, a.status]
+            for d in leave.duties
+            for a in d.assignments
+        ),
+    ]
+    return hashlib.sha256(json.dumps(plan, default=str).encode()).hexdigest()[:16]
+
+
 def plan_findings(
     session: Session, leave: Leave, approver_id: str | None = None
 ) -> list[rules.Finding]:
@@ -150,12 +308,20 @@ def plan_findings(
         window(leave),
         duty_facts(leave),
         assignment_facts(leave),
-        availability_facts(leave),
+        availability_facts(session, (p.id for p in team(session, leave))),
         today(),
         known,
         {p.id: p.signing_limit for p in team(session, leave)},
         maker_id=maker_id,
         approver_id=approver_id,
+        others_away=others_away(session, leave),
+        commitments=[h.fact for h in held_elsewhere(session, leave)],
+        pending={
+            a.cover_person_id
+            for d in leave.duties
+            for a in d.assignments
+            if a.cover_person_id and a.status == AssignmentStatus.PROPOSED
+        },
     )
 
 
@@ -170,13 +336,7 @@ def _words(text: str) -> set[str]:
 def fit_evidence(session: Session, leave: Leave) -> list[FitOut]:
     """For every assigned duty: matching skills, load, signing limit and similar past cover."""
     people = {p.id: p for p in team(session, leave)}
-    spare = {a.person_id: a.hours_per_week for a in leave.availability}
-    planned = {d.id for d in rules.duties_in_plan(duty_facts(leave))}
-    load: dict[str, float] = {}
-    for d in leave.duties:
-        for a in d.assignments:
-            if a.cover_person_id and d.id in planned:
-                load[a.cover_person_id] = load.get(a.cover_person_id, 0) + d.hours_per_week
+    capacity = {c.person_id: c for c in capacity_view(session, leave)}
     past = session.execute(
         select(Assignment.cover_person_id, Duty.title, Person.name)
         .join(Duty, Assignment.duty_id == Duty.id)
@@ -196,8 +356,9 @@ def fit_evidence(session: Session, leave: Leave) -> list[FitOut]:
                     duty_id=d.id,
                     person_id=person.id,
                     skills_matched=[s for s in person.skills if _words(s) & duty_words],
-                    hours_this_leave=load.get(person.id, 0),
-                    spare_hours=spare.get(person.id),
+                    hours_this_leave=capacity[person.id].here,
+                    hours_elsewhere=capacity[person.id].elsewhere,
+                    spare_hours=capacity[person.id].total,
                     signing_needed=d.signing_needed,
                     signing_limit=person.signing_limit,
                     covered_before=sorted(
@@ -215,6 +376,7 @@ def fit_evidence(session: Session, leave: Leave) -> list[FitOut]:
 def leave_detail(session: Session, leave: Leave) -> LeaveDetail:
     session.refresh(leave)
     found = plan_findings(session, leave)
+    capacity = capacity_view(session, leave)
     maker = session.get(Person, plan_maker_id(session, leave) or "")
     turns = leave.turns
     asked = sum(1 for t in turns if t.speaker == Speaker.SHETU)
@@ -236,7 +398,12 @@ def leave_detail(session: Session, leave: Leave) -> LeaveDetail:
             "manager": PersonOut.model_validate(leave.manager),
             "duties": leave.duties,
             "assignments": [a for d in leave.duties for a in d.assignments],
-            "availability": leave.availability,
+            "availability": [
+                {"person_id": c.person_id, "hours_per_week": c.total, "answered_on": c.answered_on}
+                for c in capacity
+                if c.total is not None
+            ],
+            "capacity": capacity,
             "turns": turns,
             "team": [PersonOut.model_validate(p) for p in team(session, leave)],
             "findings": findings_out(found),
@@ -366,12 +533,13 @@ def reply_interview(session: Session, gw: Gateway, leave: Leave, text: str) -> N
 
 
 def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
-    """Re-extract duties from the whole transcript. Confirmed duties are kept as they are."""
+    """Re-extract duties from the whole transcript. Duties that are confirmed or already have
+    cover are kept as they are."""
     extracted = tasks.extract_duties(
         gw, job_description=leave.job_description, turns=_turn_pairs(leave)
     )
     employee_words = "\n".join(t.text for t in leave.turns if t.speaker == Speaker.EMPLOYEE)
-    kept = {rules.normalize(d.title) for d in leave.duties if d.confirmed}
+    kept = {rules.normalize(d.title) for d in leave.duties if d.confirmed or d.assignments}
     for d in list(leave.duties):
         if not d.confirmed and not d.assignments:
             session.delete(d)
@@ -417,12 +585,22 @@ def _refs(leave: Leave) -> dict[str, Duty]:
 
 
 def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) -> None:
+    """Ask the model for a plan, then replace the old one if it is still the plan it was asked
+    about. The call can take many seconds, so nothing is locked and no transaction is open while it
+    runs: the plan is read again under a lock before anything is written."""
     refs = _refs(leave)
-    people = team(session, leave)
-    avail = {a.person_id: a.hours_per_week for a in leave.availability}
+    away = {w.employee_id for w in others_away(session, leave)}
+    people = [p for p in team(session, leave) if p.id not in away]
+    free = {
+        c.person_id: None if c.total is None else max(0.0, c.total - c.elsewhere)
+        for c in capacity_view(session, leave)
+    }
+    asked_about = plan_version(leave)
+    employee = {"id": leave.employee_id, "name": leave.employee.name}
+    session.commit()  # end the read; what was loaded stays usable
     proposal = tasks.propose_cover(
         gw,
-        employee={"id": leave.employee_id, "name": leave.employee.name},
+        employee=employee,
         duties=[
             {
                 "ref": r,
@@ -439,7 +617,7 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
                 "name": p.name,
                 "job_title": p.job_title,
                 "skills": p.skills,
-                "spare_hours_per_week": avail.get(p.id),
+                "spare_hours_per_week": free.get(p.id),
                 "signing_limit_bdt": p.signing_limit,
             }
             for p in people
@@ -453,6 +631,18 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         )
         for pa in proposal.assignments
     }
+    session.expire_all()
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.PLANNING:
+        raise PlanChangedError(
+            "The cover plan was approved while Shetu was writing a new proposal. The approved plan "
+            "stays as it is."
+        )
+    if plan_version(leave) != asked_about:
+        raise PlanChangedError(
+            "The plan changed while Shetu was writing a proposal, so the proposal was dropped. "
+            "Read the plan again, then propose if you still want to."
+        )
     for d in refs.values():
         for a in list(d.assignments):
             session.delete(a)
@@ -475,27 +665,33 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
 def set_availability(
     session: Session, leave: Leave, person_id: str, hours: float, actor: Person
 ) -> None:
-    row = next((a for a in leave.availability if a.person_id == person_id), None)
-    if row is None:
-        session.add(
-            Availability(
-                leave_id=leave.id,
-                person_id=person_id,
-                hours_per_week=hours,
-                answered_by_id=actor.id,
-                answered_on=today(),
-            )
+    """Record what a colleague can spare in total. It replaces their earlier answer everywhere."""
+    lock_people(session, [person_id])
+    session.add(
+        Availability(
+            leave_id=leave.id,
+            person_id=person_id,
+            hours_per_week=hours,
+            answered_by_id=actor.id,
+            answered_on=today(),
         )
-    else:
-        row.hours_per_week, row.answered_by_id, row.answered_on = hours, actor.id, today()
+    )
     audit(session, actor, "availability.answered", leave, person_id=person_id, hours=hours)
     session.commit()
 
 
 def approve_plan(session: Session, leave: Leave, actor: Person) -> list[rules.Finding]:
+    session.refresh(leave, with_for_update=True)  # one approval or edit of a plan at a time
+    lock_people(session, (a.cover_person_id for d in leave.duties for a in d.assignments))
+    if not rules.duties_in_plan(duty_facts(leave)):
+        return [
+            rules.Finding(
+                rules.Rule.R3_COVERAGE, False, "The Role Map is empty, so there is no plan yet."
+            )
+        ]
     found = plan_findings(session, leave, actor.id)
     failing = [f for f in found if not f.ok]
-    if failing or not leave.duties:
+    if failing:
         return failing
     for d in leave.duties:
         for a in d.assignments:
@@ -583,6 +779,18 @@ def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
     return sorted(items, key=lambda i: i.at.replace(tzinfo=None))
 
 
+def change_problem(session: Session, change: ChangeRequest, approve: bool) -> str | None:
+    """Why this decision cannot be taken, or None. Each change is decided once, because approving
+    one can take a duty off a colleague and a later "reject" would not give it back."""
+    session.refresh(change.leave, with_for_update=True)
+    session.refresh(change, with_for_update=True)
+    if change.status != ChangeStatus.PROPOSED:
+        return f"This change was already {change.status.value}. Report a new change instead."
+    if approve and change.leave.status != LeaveStatus.ACTIVE:
+        return "The leave is not running, so this change can only be rejected."
+    return None
+
+
 def decide_change(session: Session, change: ChangeRequest, approve: bool, actor: Person) -> None:
     change.status = ChangeStatus.APPROVED if approve else ChangeStatus.REJECTED
     p = change.parsed
@@ -639,6 +847,21 @@ def returning_duties(leave: Leave) -> list[rules.ReturningDuty]:
     return out
 
 
+def return_guard(leave: Leave) -> rules.Finding:
+    """R8 for this leave: at the return stage every planned duty needs a decision, and nothing
+    stays with a colleague for good without the employee's agreement."""
+    facts = [
+        rules.ReturnFact(
+            i.duty_id, i.duty.title, i.outcome == ReturnOutcome.STAYS_WITH_COVER, i.employee_agreed
+        )
+        for i in leave.return_items
+    ]
+    guard = rules.check_return(facts)
+    if guard.ok and leave.status == LeaveStatus.RETURNING:
+        return rules.check_return_complete(duty_facts(leave), facts)
+    return guard
+
+
 def return_view(leave: Leave) -> ReturnView:
     items = [
         ReturnItemOut(
@@ -653,17 +876,7 @@ def return_view(leave: Leave) -> ReturnView:
         )
         for i in leave.return_items
     ]
-    guard = rules.check_return(
-        [
-            rules.ReturnFact(
-                i.duty_id,
-                i.duty_title,
-                i.outcome == ReturnOutcome.STAYS_WITH_COVER,
-                i.employee_agreed,
-            )
-            for i in items
-        ]
-    )
+    guard = return_guard(leave)
     needs = return_needs(leave)
     duties = returning_duties(leave)
     fit = rules.check_return_fit(needs, duties)
@@ -672,7 +885,10 @@ def return_view(leave: Leave) -> ReturnView:
     return ReturnView(
         items=items,
         finding=findings_out([guard])[0],
-        can_close=guard.ok and fit.ok and (not phased or leave.return_phase_approved),
+        can_close=leave.status == LeaveStatus.RETURNING
+        and guard.ok
+        and fit.ok
+        and (not phased or leave.return_phase_approved),
         needs=ReturnNeedsIn(
             hours_per_week=needs.hours_per_week,
             phase_weeks=needs.phase_weeks,
@@ -694,6 +910,7 @@ def return_view(leave: Leave) -> ReturnView:
 
 def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor: Person) -> None:
     """The employee says what they can take on at first. Any earlier phasing starts over."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     leave.return_hours = needs.hours_per_week if needs.phase_weeks else None
     leave.return_phase_weeks = needs.phase_weeks
     leave.return_no_travel = needs.no_travel and needs.phase_weeks > 0
@@ -707,6 +924,7 @@ def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor
 
 def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
     """The employee accepts Shetu's suggestion: those duties stay with cover a little longer."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     needs = return_needs(leave)
     if needs is None:
         return 0
@@ -719,6 +937,52 @@ def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
     audit(session, actor, "return.phasing_accepted", leave, duties=len(chosen))
     session.commit()
     return len(chosen)
+
+
+def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Finding | None:
+    """The manager accepts the lighter start. It needs to fit the employee (R11) and the colleagues
+    who keep a duty longer: they are there on all those days (R5), they have the hours next to
+    everything else they cover (R4) by a recent answer (R7), and they may sign for it (R10).
+    Returns what is in the way."""
+    session.refresh(leave, with_for_update=True)
+    fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
+    if not fit.ok:
+        return fit
+    day = timedelta(days=1)
+    first = leave.ends_on + day
+    kept = [
+        rules.AssignmentFact(i.duty_id, i.holder_id, first, i.phase_until - day)
+        for i in leave.return_items
+        if i.phase_until
+    ]
+    if kept:
+        lock_people(session, (a.person_id for a in kept))
+        duties, who = duty_facts(leave), names(session, leave)
+        last = max(a.ends_on for a in kept)
+        answers = availability_facts(session, (a.person_id for a in kept if a.person_id))
+        for finding in (
+            rules.check_no_work_to_absent(
+                window(leave), kept, others_away(session, leave, until=last), who
+            ),
+            rules.check_capacity(
+                rules.LeaveWindow(leave.employee_id, first, last),
+                duties,
+                kept,
+                answers,
+                who,
+                [h.fact for h in held_elsewhere(session, leave)],
+            ),
+            rules.check_stale(answers, today(), names=who),
+            rules.check_signing(
+                duties, kept, {p.id: p.signing_limit for p in team(session, leave)}, who
+            ),
+        ):
+            if not finding.ok:
+                return finding
+    leave.return_phase_approved = True
+    audit(session, actor, "return.phasing_approved", leave)
+    session.commit()
+    return None
 
 
 def comparison(leave: Leave, people: dict[str, str]) -> list[dict[str, Any]]:
@@ -745,17 +1009,12 @@ def decide_return(session: Session, item: ReturnItem, decision: str, actor: Pers
 
 
 def close_leave(session: Session, leave: Leave, actor: Person) -> rules.Finding:
-    finding = rules.check_return(
-        [
-            rules.ReturnFact(
-                i.duty_id,
-                i.duty.title,
-                i.outcome == ReturnOutcome.STAYS_WITH_COVER,
-                i.employee_agreed,
-            )
-            for i in leave.return_items
-        ]
-    )
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.RETURNING:
+        return rules.Finding(
+            rules.Rule.R8_RETURN_GUARD, False, "A leave closes only from its return check."
+        )
+    finding = return_guard(leave)
     if finding.ok:
         fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
         if not fit.ok:
