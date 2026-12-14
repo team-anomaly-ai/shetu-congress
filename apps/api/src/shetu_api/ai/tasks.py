@@ -1,7 +1,8 @@
-"""The six AI tasks. Each builds a prompt from plain data and returns a validated object.
+"""The seven AI tasks. Each builds a prompt from plain data and returns a validated object.
 
 Two roles: the interviewer (next_question, extract_duties) and the planner (propose_cover,
-parse_change, explain_return).
+parse_change, explain_return). The planner also answers from the handover (answer_handover) and
+writes the search context for its passages (contextualize).
 """
 
 import json
@@ -18,6 +19,7 @@ from shetu_api.ai.schemas import (
     HandoverAnswer,
     NextQuestion,
     ParsedChange,
+    PassageContexts,
     ReturnExplanation,
 )
 
@@ -224,3 +226,20 @@ def answer_handover(
     return gw.run(
         task="answer_handover", system=prompt("handover"), prompt=body, schema=HandoverAnswer
     )
+
+
+def contextualize(gw: Gateway, *, passages: list[tuple[str, str]]) -> list[str]:
+    """One line of search context for each (label, text) passage, in the same order.
+
+    Used only to find passages (Contextual Retrieval). It is never shown to anyone and never given
+    to the model that answers, so it cannot be cited as if a person had said it."""
+    listed = "\n".join(f"[{n}] {label}: {text}" for n, (label, text) in enumerate(passages, 1))
+    reply = gw.run(
+        task="contextualize",
+        system=prompt("contextualizer"),
+        prompt=f"PASSAGES:\n{listed}",
+        schema=PassageContexts,
+    )
+    # Models write the number as "3", "[3]" or "P3".
+    by_number = {re.sub(r"\D", "", c.ref): c.context.strip() for c in reply.contexts}
+    return [by_number.get(str(n), "")[:400] for n in range(1, len(passages) + 1)]

@@ -2053,6 +2053,11 @@
       "type": "string",
       "format": "date-time",
       "title": "At"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary",
+      "description": "What happened, as one sentence written by code."
      }
     },
     "type": "object",
@@ -2060,7 +2065,8 @@
      "actor_id",
      "action",
      "detail",
-     "at"
+     "at",
+     "summary"
     ],
     "title": "AuditOut"
    },

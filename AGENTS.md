@@ -62,7 +62,7 @@ Honesty and style:
 | API | Python, FastAPI, SQLAlchemy, Alembic, Pydantic. SQLite locally, PostgreSQL (Neon) live |
 | Web | Next.js, React, TypeScript, Tailwind, shadcn/ui, TanStack Query, generated typed client (`openapi-typescript`, `openapi-fetch`) |
 | AI | Groq (Qwen) first, Gemini as fallback, through the gateway. OpenRouter is also supported (`SHETU_AI_PROVIDER=openrouter`). A replay provider serves recorded replies so tests need no keys |
-| Retrieval | BM25 keyword search over the Role Map, interview and job description, plus an optional meaning search (embeddings held in memory, off unless `SHETU_EMBEDDING_PROVIDER` is set). No vector database |
+| Retrieval | BM25 keyword search over the Role Map, interview and job description, plus an optional meaning search (embeddings held in memory, off unless `SHETU_EMBEDDING_PROVIDER` is set). Signed-in questions also get facts from a small in-memory knowledge graph of who covers each duty. No vector or graph database |
 | Tests | pytest, Ruff, strict mypy; Prettier, ESLint, TypeScript; Playwright browser tests |
 | Hosting | Vercel (web), Render (API), Neon (database). An uptime monitor keeps the API awake |
 

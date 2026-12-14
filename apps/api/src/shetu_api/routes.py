@@ -4,16 +4,18 @@ import hmac
 import re
 import time
 from collections.abc import Callable
+from functools import partial
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shetu_api import quota, services
+from shetu_api import handover_graph, quota, services
 from shetu_api.ai import tasks
 from shetu_api.ai.gateway import AIError, Gateway, get_embedder, get_gateway
 from shetu_api.ai.schemas import ReturnExplanation
+from shetu_api.audit_text import sentence
 from shetu_api.auth import Me, SessionDep, can_view, is_cover_on, is_hr_of, issue_token, require
 from shetu_api.config import get_settings
 from shetu_api.cover_links import approver_name, brief, held_duties, outbox, verify_cover_token
@@ -215,17 +217,27 @@ def get_leave(leave_id: str, session: SessionDep, me: Me) -> LeaveDetail:
 
 
 @router.get("/leaves/{leave_id}/audit", response_model=list[AuditOut], tags=["Leaves"])
-def audit_log(leave_id: str, session: SessionDep, me: Me) -> list[AuditEvent]:
+def audit_log(leave_id: str, session: SessionDep, me: Me) -> list[AuditOut]:
     leave = _leave(session, leave_id)
     require(
         me.id == leave.manager_id or is_hr_of(me, leave),
         "Only the manager or HR can read the log.",
     )
-    return list(
-        session.scalars(
-            select(AuditEvent).where(AuditEvent.leave_id == leave.id).order_by(AuditEvent.at)
-        )
+    events = session.scalars(
+        select(AuditEvent).where(AuditEvent.leave_id == leave.id).order_by(AuditEvent.at)
     )
+    names = {p.id: p.name for p in session.scalars(select(Person))}
+    titles = {d.id: d.title for d in leave.duties}
+    return [
+        AuditOut(
+            actor_id=e.actor_id,
+            action=e.action,
+            detail=e.detail,
+            at=e.at,
+            summary=sentence(e.action, e.detail, names.get(e.actor_id, e.actor_id), names, titles),
+        )
+        for e in events
+    ]
 
 
 # --- mandatory annual leave (manager, HR) --------------------------------------------------------
@@ -288,14 +300,51 @@ def patch_duty(duty_id: str, body: DutyPatch, session: SessionDep, me: Me) -> Le
     if not manager_only_signing:
         _employee(duty.leave, me)
     _planning(duty.leave)
+    changed = [
+        f
+        for f, v in changes.items()
+        if getattr(duty, f) != (None if f == "signing_needed" and v == 0 else v)
+    ]
     for field, value in changes.items():
         setattr(duty, field, value)
     if body.signing_needed == 0:
         duty.signing_needed = None
     if body.title is not None:
         duty.quote, duty.flag = duty.quote, None
+    if changed:
+        _audit_duty(session, me, duty, changed, manager_only_signing)
     session.commit()
     return services.leave_detail(session, duty.leave)
+
+
+# What the audit log calls each editable field of a duty.
+_DUTY_FIELDS = {
+    "title": "title",
+    "hours_per_week": "hours a week",
+    "confirmed": "confirmation",
+    "signing_needed": "signing amount",
+}
+
+
+def _audit_duty(
+    session: Session, me: Person, duty: Duty, changed: list[str], signing_only: bool
+) -> None:
+    """A change to a duty changes what can be approved, so every one leaves a trace."""
+    action = "duty.edited"
+    if signing_only:
+        action = "duty.signing_set"
+    elif changed == ["confirmed"] and duty.confirmed:
+        action = "duty.confirmed"
+    services.audit(
+        session,
+        me,
+        action,
+        duty.leave,
+        duty_id=duty.id,
+        duty_title=duty.title,
+        fields=[_DUTY_FIELDS[f] for f in changed],
+        signing_needed=duty.signing_needed,
+    )
 
 
 @router.delete("/duties/{duty_id}", response_model=LeaveDetail, tags=["Interview"])
@@ -306,6 +355,7 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
     leave = duty.leave
     _employee(leave, me)
     _planning(leave)
+    services.audit(session, me, "duty.removed", leave, duty_id=duty.id, duty_title=duty.title)
     session.delete(duty)
     session.commit()
     return services.leave_detail(session, leave)
@@ -548,13 +598,28 @@ def ask_handover(
     """
     leave = _leave(session, leave_id)
     require(can_view(session, leave, me), "You are not part of this leave.")
-    return _answer(session, gw, leave, me, body.question)
+    return _answer(session, gw, leave, me, body.question, linked=True)
+
+
+def _describe_passages(gw: Gateway, passages: list[tuple[str, str]]) -> list[str]:
+    return tasks.contextualize(gw, passages=passages)
 
 
 def _answer(
-    session: Session, gw: Gateway, leave: Leave, me: Person, question: str
+    session: Session,
+    gw: Gateway,
+    leave: Leave,
+    me: Person,
+    question: str,
+    linked: bool = False,
 ) -> HandoverReply:
-    found = search(leave, question, embedder=get_embedder())
+    describe = None
+    if get_settings().contextual_retrieval:
+        describe = partial(_describe_passages, gw)
+    found = search(leave, question, embedder=get_embedder(), contextualize=describe)
+    if linked:  # who holds which duty, from the leave's own records (signed-in viewers only)
+        names = {p.id: p.name for p in session.scalars(select(Person))}
+        found = handover_graph.expand(handover_graph.build(leave, names), question, found)
     answer = None
     if found:
         check_ai_quota(me.id)

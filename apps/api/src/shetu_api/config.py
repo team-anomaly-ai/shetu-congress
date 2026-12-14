@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     local_model: str = "qwen3:4b"
     local_api_key: str = "local"
 
+    # Contextual Retrieval for "Ask the handover": the model writes one line of context for each
+    # passage, once per leave, and search reads it together with the passage. If that call fails,
+    # search uses the passages alone.
+    contextual_retrieval: bool = True
     # Embeddings for "Ask the handover": a meaning search that runs next to the keyword search, so a
     # reworded question still finds the right duty. "none" keeps keyword search only. "local" uses
     # the same Ollama server as the local chat model (no data leaves the machine); "openrouter"
