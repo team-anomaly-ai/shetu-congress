@@ -1,4 +1,4 @@
-import { BridgeArt } from "./leave/bridge";
+import { MiniBridge } from "./leave/bridge";
 
 import type { Stage } from "@/lib/stages";
 
@@ -10,7 +10,7 @@ export function StageDots({ stages }: { stages: Stage[] }) {
       className="h-8 w-[35%] max-w-44 shrink-0 sm:h-11"
       aria-label={stages.map((s) => `${s.label}: ${s.state}`).join(", ")}
     >
-      <BridgeArt compact stages={stages} />
+      <MiniBridge stages={stages} />
     </span>
   );
 }

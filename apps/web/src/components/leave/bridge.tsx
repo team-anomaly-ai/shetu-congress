@@ -2,24 +2,74 @@
 
 import clsx from "clsx";
 import { AlertTriangle, Check } from "lucide-react";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { type Stage, type StageId, currentStageIndex } from "@/lib/stages";
 
-// Geometry in a 1000-wide viewBox. Piers sit at the centres of four equal columns, so the
-// HTML stage tabs underneath line up with them at every width.
-const W = 1000;
-const DECK_Y = 118;
-const ARCH = { x0: 46, x1: 954, peak: -44 };
-const PIERS = [125, 375, 625, 875];
-const HANGERS = Array.from({ length: 23 }, (_, i) => 96 + i * 36.5);
+// The bridge is drawn in real pixels, never stretched: circles stay round and every line keeps one
+// weight. The arch springs from the first stage and lands on the last, so it never stops in mid-air,
+// and each pier stands on the centre of the tab under it.
+const HEIGHT = 108;
+const DECK = 82;
+const CROWN = 12;
+const GAP = 4; // the tab grid's gap-1
+const BLEED = 16; // the card's sm:px-4, so the deck runs from edge to edge
 
-function archY(x: number) {
-  const t = (x - ARCH.x0) / (ARCH.x1 - ARCH.x0);
-  return (1 - t) ** 2 * DECK_Y + 2 * (1 - t) * t * ARCH.peak + t ** 2 * DECK_Y;
+/** A quadratic arch over [x0, x1]. With the control point midway, x grows evenly with t. */
+function arch(x0: number, x1: number, deck: number, crown: number) {
+  const control = 2 * crown - deck;
+  const point = (t: number) => ({
+    x: x0 + (x1 - x0) * t,
+    y: (1 - t) ** 2 * deck + 2 * (1 - t) * t * control + t ** 2 * deck,
+  });
+  /** The part of the arch from its foot up to t. */
+  const upTo = (t: number) => {
+    const end = point(t);
+    const cx = x0 + ((x1 - x0) / 2) * t;
+    return `M${x0} ${deck} Q${cx} ${deck + (control - deck) * t} ${end.x} ${end.y}`;
+  };
+  return { point, upTo };
 }
 
-const ARCH_PATH = `M${ARCH.x0} ${DECK_Y} Q${W / 2} ${ARCH.peak} ${ARCH.x1} ${DECK_Y}`;
+/** How far along the arch the leave has come: 0 at the first stage, 1 at the last. */
+function progressOf(stages: Stage[]) {
+  if (stages.every((s) => s.state === "done")) return 1;
+  return currentStageIndex(stages) / (stages.length - 1);
+}
+
+function useWidth() {
+  const [width, setWidth] = useState(0);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    if (!el) return;
+    observer.current = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.current.observe(el);
+  }, []);
+  return [ref, width] as const;
+}
+
+/** Eases towards the target, starting from nothing, so the arch is built when the page opens. */
+function useEased(target: number, ms = 1100) {
+  const [value, setValue] = useState(0);
+  const last = useRef(0);
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const from = last.current;
+    let frame = 0;
+    let start: number | null = null;
+    const step = (now: number) => {
+      start ??= now;
+      const k = still ? 1 : Math.min(1, (now - start) / ms);
+      last.current = from + (target - from) * (1 - (1 - k) ** 3);
+      setValue(last.current);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, ms]);
+  return value;
+}
 
 export function Bridge({
   stages,
@@ -31,6 +81,7 @@ export function Bridge({
   onSelect: (id: StageId) => void;
 }) {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [hover, setHover] = useState<StageId | null>(null);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
@@ -42,9 +93,9 @@ export function Bridge({
 
   return (
     <div className="rounded-xl border border-line bg-panel p-2 sm:px-4 sm:pt-3">
-      <BridgeArt stages={stages} />
+      <Span stages={stages} selected={selected} hover={hover} onHover={setHover} onSelect={onSelect} />
 
-      <div role="tablist" aria-label="Leave stages" className="grid grid-cols-2 gap-1 sm:mt-2 sm:grid-cols-4">
+      <div role="tablist" aria-label="Leave stages" className="grid grid-cols-2 gap-1 sm:grid-cols-4">
         {stages.map((s, i) => {
           const isSel = s.id === selected;
           return (
@@ -61,6 +112,8 @@ export function Bridge({
               tabIndex={isSel ? 0 : -1}
               onClick={() => onSelect(s.id)}
               onKeyDown={(e) => onKey(e, i)}
+              onPointerEnter={() => setHover(s.id)}
+              onPointerLeave={() => setHover(null)}
               className={clsx(
                 "group min-w-0 rounded-md px-1 pt-2 text-center transition-colors",
                 isSel ? "bg-blush/80" : "hover:bg-sunk/60",
@@ -102,6 +155,150 @@ export function Bridge({
   );
 }
 
+/** The drawing over the tabs. Decorative for screen readers: the tabs carry the same facts. */
+function Span({
+  stages,
+  selected,
+  hover,
+  onHover,
+  onSelect,
+}: {
+  stages: Stage[];
+  selected: StageId;
+  hover: StageId | null;
+  onHover: (id: StageId | null) => void;
+  onSelect: (id: StageId) => void;
+}) {
+  const [ref, width] = useWidth();
+  const progress = useEased(progressOf(stages));
+  const column = (width - 2 * BLEED - GAP * (stages.length - 1)) / stages.length;
+  const piers = stages.map((_, i) => BLEED + i * (column + GAP) + column / 2);
+  const x0 = piers[0];
+  const x1 = piers[piers.length - 1];
+  const curve = arch(x0, x1, DECK, CROWN);
+  // A whole number of hangers for each span, so one always stands on every pier.
+  const perSpan = Math.max(3, Math.round((x1 - x0) / (stages.length - 1) / 24));
+  const hangers = perSpan * (stages.length - 1);
+  const head = curve.point(progress);
+  const current = currentStageIndex(stages);
+  const finished = stages.every((s) => s.state === "done");
+
+  return (
+    <div ref={ref} aria-hidden className="-mx-4 hidden sm:block" style={{ height: HEIGHT }}>
+      {width > 0 && (
+        <svg width={width} height={HEIGHT} className="block">
+          {Array.from({ length: hangers - 1 }, (_, k) => {
+            const t = (k + 1) / hangers;
+            const { x, y } = curve.point(t);
+            return (
+              <line
+                key={k}
+                x1={x}
+                x2={x}
+                y1={y}
+                y2={DECK}
+                strokeWidth={2}
+                className={clsx(
+                  "bridge-hanger transition-[stroke] duration-500",
+                  t <= progress + 0.001 ? "stroke-rose" : "stroke-line",
+                )}
+                style={{ animationDelay: `${k * 18}ms` }}
+              />
+            );
+          })}
+          <path d={curve.upTo(1)} fill="none" className="stroke-line" strokeWidth={5} />
+          {progress > 0.001 && (
+            <path
+              d={curve.upTo(progress)}
+              fill="none"
+              className="stroke-crimson"
+              strokeWidth={5}
+              strokeLinecap="round"
+            />
+          )}
+
+          {/* Each pier carries on below the deck into its tab. */}
+          {stages.map((s, i) => (
+            <line
+              key={s.id}
+              x1={piers[i]}
+              x2={piers[i]}
+              y1={DECK}
+              y2={HEIGHT}
+              strokeWidth={s.id === selected ? 3 : 2}
+              className={clsx("transition-[stroke]", s.id === selected ? "stroke-crimson" : "stroke-line")}
+            />
+          ))}
+          <line x1={0} x2={width} y1={DECK} y2={DECK} className="stroke-ink" strokeWidth={3} />
+
+          {/* You are here: a post from the end of the built arch down to the current pier. */}
+          {!finished && progress > 0.001 && (
+            <>
+              <line
+                x1={head.x}
+                x2={head.x}
+                y1={head.y}
+                y2={DECK}
+                className="stroke-crimson"
+                strokeWidth={2}
+              />
+              <circle cx={head.x} cy={head.y} r={5.5} className="fill-crimson stroke-panel" strokeWidth={2} />
+            </>
+          )}
+
+          {stages.map((s, i) => {
+            const raised = s.id === hover || s.id === selected;
+            const filled = s.state === "done" || s.state === "blocked";
+            const live = !finished && i === current;
+            return (
+              <g
+                key={s.id}
+                className="cursor-pointer"
+                onClick={() => onSelect(s.id)}
+                onPointerEnter={() => onHover(s.id)}
+                onPointerLeave={() => onHover(null)}
+              >
+                <circle cx={piers[i]} cy={DECK} r={18} fill="transparent" />
+                {live && (
+                  <>
+                    <circle
+                      cx={piers[i]}
+                      cy={DECK}
+                      r={14}
+                      className="fill-none stroke-rose"
+                      strokeWidth={2}
+                    />
+                    <circle
+                      cx={piers[i]}
+                      cy={DECK}
+                      r={14}
+                      strokeWidth={2.5}
+                      className="bridge-ping fill-none stroke-crimson"
+                    />
+                  </>
+                )}
+                <circle
+                  cx={piers[i]}
+                  cy={DECK}
+                  r={8}
+                  strokeWidth={3}
+                  className={clsx(
+                    "bridge-pier",
+                    raised && "scale-125",
+                    filled && "fill-crimson stroke-panel",
+                    s.state === "active" && "fill-panel stroke-crimson",
+                    s.state === "waiting" && "fill-panel stroke-line-strong",
+                  )}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}
+
 function StateIcon({ state }: { state: Stage["state"] }) {
   if (state === "done")
     return (
@@ -116,72 +313,63 @@ function StateIcon({ state }: { state: Stage["state"] }) {
   return <span className="size-3 rounded-full border-2 border-line-strong" aria-label="Not started" />;
 }
 
-export function BridgeArt({ stages, compact = false }: { stages: Stage[]; compact?: boolean }) {
-  const current = currentStageIndex(stages);
-  const allDone = stages.every((s) => s.state === "done");
-  // Progress runs from the start of the arch to the current pier (to the end when closed).
-  const progressX = allDone ? ARCH.x1 : PIERS[current];
-  const progress = (progressX - ARCH.x0) / (ARCH.x1 - ARCH.x0);
+/** The same bridge at list size: a fixed drawing that scales evenly and does not move. */
+export function MiniBridge({ stages }: { stages: Stage[] }) {
+  const piers = stages.map((_, i) => 20 + i * 44);
+  const deck = 30;
+  const curve = arch(piers[0], piers[piers.length - 1], deck, 5);
+  const progress = progressOf(stages);
+  const hangers = 3 * (stages.length - 1);
   return (
-    <svg
-      viewBox={compact ? "0 -14 1000 172" : "0 6 1000 135"}
-      preserveAspectRatio="none"
-      className={compact ? "h-full w-full" : "hidden h-[clamp(56px,6vw,84px)] w-full sm:block"}
-      aria-hidden
-    >
-      {HANGERS.map((x) => (
-        <line
-          key={x}
-          x1={x}
-          x2={x}
-          y1={archY(x) + 4}
-          y2={DECK_Y - 3}
-          className={clsx("transition-[stroke] duration-700", x <= progressX ? "stroke-rose" : "stroke-line")}
-          strokeWidth={4}
-        />
-      ))}
-      <path d={ARCH_PATH} fill="none" className="stroke-line" strokeWidth={9} strokeLinecap="round" />
-      <path
-        d={ARCH_PATH}
-        fill="none"
-        className="stroke-crimson transition-[stroke-dashoffset] duration-1000 ease-out-expo"
-        strokeWidth={9}
-        strokeLinecap="round"
-        pathLength={1}
-        strokeDasharray="1 1"
-        strokeDashoffset={1 - progress}
-      />
-      <line
-        x1={20}
-        x2={980}
-        y1={DECK_Y}
-        y2={DECK_Y}
-        className="stroke-ink"
-        strokeWidth={6}
-        strokeLinecap="round"
-      />
-      {PIERS.map((x, i) => {
-        const s = stages[i];
+    <svg viewBox="0 0 172 40" className="h-full w-full" aria-hidden>
+      {Array.from({ length: hangers - 1 }, (_, k) => {
+        const t = (k + 1) / hangers;
+        const { x, y } = curve.point(t);
         return (
-          <g key={s.id}>
-            <circle
-              cx={x}
-              cy={DECK_Y}
-              r={compact ? 22 : 10}
-              className={clsx(
-                s.state === "done" && "fill-crimson",
-                s.state === "blocked" && "fill-crimson",
-                s.state === "active" && "fill-panel stroke-crimson",
-                s.state === "waiting" && "fill-panel stroke-line-strong",
-              )}
-              strokeWidth={compact ? 10 : 5}
-            />
-            {s.state === "blocked" && (
-              <circle cx={x} cy={DECK_Y} r={18} fill="none" className="stroke-crimson/30" strokeWidth={3} />
-            )}
-          </g>
+          <line
+            key={k}
+            x1={x}
+            x2={x}
+            y1={y}
+            y2={deck}
+            strokeWidth={1.5}
+            className={t <= progress + 0.001 ? "stroke-rose" : "stroke-line"}
+          />
         );
       })}
+      <path d={curve.upTo(1)} fill="none" className="stroke-line" strokeWidth={3} />
+      {progress > 0 && (
+        <path
+          d={curve.upTo(progress)}
+          fill="none"
+          className="stroke-crimson"
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      )}
+      <line
+        x1={4}
+        x2={168}
+        y1={deck}
+        y2={deck}
+        className="stroke-ink"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      {stages.map((s, i) => (
+        <circle
+          key={s.id}
+          cx={piers[i]}
+          cy={deck}
+          r={5}
+          strokeWidth={2.5}
+          className={clsx(
+            (s.state === "done" || s.state === "blocked") && "fill-crimson stroke-panel",
+            s.state === "active" && "fill-panel stroke-crimson",
+            s.state === "waiting" && "fill-panel stroke-line-strong",
+          )}
+        />
+      ))}
     </svg>
   );
 }
