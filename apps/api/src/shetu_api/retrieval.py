@@ -1,8 +1,10 @@
 """Retrieval for "Ask the handover": find the passages of one leave that answer a question.
 
-Plain code, no text-writing model: the leave's own sources (confirmed duties with their quotes,
-what the employee said in the interview, the job description) are split into passages and found
-in two ways that work together.
+The leave's own sources (confirmed duties with their quotes, what the employee said in the
+interview, the job description) are split into passages and found in two ways that work together.
+Before indexing, a model can write one line of context for each passage (Contextual Retrieval), so
+a passage is also found by words it does not contain. The context is used for search only: a
+returned passage is always the original text.
 
 1. Keyword search (BM25, the standard keyword-ranking formula). It works on Bangla, English and
    Banglish because it compares words, it is deterministic, and it needs nothing outside this file.
@@ -14,9 +16,13 @@ search alone answers, so the feature never breaks. The model then writes an answ
 passages (rule: cite or refuse).
 """
 
+import hashlib
+import json
 import math
 import re
+import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -169,6 +175,43 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return dot / norm if norm else 0.0
 
 
+# Given (label, text) for every passage, returns one line of context for each, in order.
+Contextualizer = Callable[[list[tuple[str, str]]], list[str]]
+
+# AI NOTE: like the vectors, contexts live in this process only. The key is the content of all the
+# passages, so any change to the handover writes them again. A failed call is not retried for a few
+# minutes: otherwise every question, also from a cover link, would cost a model call.
+_CONTEXTS: dict[str, list[str]] = {}
+_FAILED: dict[str, float] = {}
+_CONTEXT_CAP = 256
+RETRY_AFTER_SECONDS = 300.0
+
+
+def _contexts(sources: list[tuple[str, str, str]], contextualize: Contextualizer) -> list[str]:
+    """One context per source; blanks when the model cannot provide them."""
+    passages = [(label, text) for _, label, text in sources]
+    key = hashlib.sha256(json.dumps(passages, ensure_ascii=False).encode()).hexdigest()
+    if key in _CONTEXTS:
+        return _CONTEXTS[key]
+    blank = [""] * len(sources)
+    if key in _FAILED and time.monotonic() - _FAILED[key] < RETRY_AFTER_SECONDS:
+        return blank
+    try:
+        made = contextualize(passages)
+        if len(made) != len(sources):
+            raise ValueError(f"expected {len(sources)} contexts, got {len(made)}")
+    except Exception as exc:  # network, quota, bad reply: search the passages alone
+        log.warning("retrieval.contextualizer_failed", error=str(exc)[:200])
+        if len(_FAILED) >= _CONTEXT_CAP:
+            _FAILED.clear()
+        _FAILED[key] = time.monotonic()
+        return blank
+    if len(_CONTEXTS) >= _CONTEXT_CAP:
+        _CONTEXTS.clear()
+    _CONTEXTS[key] = made
+    return made
+
+
 def _keyword_hits(sources: list[tuple[str, str, str]], question: str) -> list[int]:
     """Indexes of the passages BM25 finds, best first; empty when nothing is relevant enough."""
     docs = [_tokens(f"{label} {text}") for _, label, text in sources]
@@ -208,7 +251,11 @@ def _meaning_hits(
 
 
 def search(
-    leave: Leave, question: str, k: int = 4, embedder: Embedder | None = None
+    leave: Leave,
+    question: str,
+    k: int = 4,
+    embedder: Embedder | None = None,
+    contextualize: Contextualizer | None = None,
 ) -> list[Passage]:
     """The k best passages for the question, best first; empty when nothing is relevant enough.
 
@@ -217,10 +264,18 @@ def search(
     sources = passages_for(leave)
     if not sources:
         return []
-    order = _keyword_hits(sources, question)
+    indexed = sources
+    if contextualize is not None:
+        indexed = [
+            (kind, label, f"{context} {text}" if context else text)
+            for (kind, label, text), context in zip(
+                sources, _contexts(sources, contextualize), strict=True
+            )
+        ]
+    order = _keyword_hits(indexed, question)
     if embedder is not None:
         try:
-            meaning = _meaning_hits(sources, question, embedder)
+            meaning = _meaning_hits(indexed, question, embedder)
             order = meaning + [i for i in order if i not in meaning]
         except Exception as exc:  # network, quota, bad reply: fall back to keywords
             log.warning("retrieval.embedder_failed", error=str(exc)[:200])

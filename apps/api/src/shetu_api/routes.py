@@ -4,6 +4,7 @@ import hmac
 import re
 import time
 from collections.abc import Callable
+from functools import partial
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -551,10 +552,17 @@ def ask_handover(
     return _answer(session, gw, leave, me, body.question)
 
 
+def _describe_passages(gw: Gateway, passages: list[tuple[str, str]]) -> list[str]:
+    return tasks.contextualize(gw, passages=passages)
+
+
 def _answer(
     session: Session, gw: Gateway, leave: Leave, me: Person, question: str
 ) -> HandoverReply:
-    found = search(leave, question, embedder=get_embedder())
+    describe = None
+    if get_settings().contextual_retrieval:
+        describe = partial(_describe_passages, gw)
+    found = search(leave, question, embedder=get_embedder(), contextualize=describe)
     answer = None
     if found:
         check_ai_quota(me.id)

@@ -8,7 +8,8 @@ the persona's language. Questions are hand-written in three kinds:
   paraphrase English with different words for the same thing (no shared keyword)
 Unanswerable questions must return nothing (the product then refuses and tells the manager).
 
-Run from apps/api:  uv run python -m eval.retrieval_eval   (add --embeddings, or --shipped for the product code, with Ollama and bge-m3 running; add openrouter to use OpenRouter with a key)
+Run from apps/api:  uv run python -m eval.retrieval_eval   (add --contextual for model-written context with a live
+provider, --embeddings, or --shipped for the product code, with Ollama and bge-m3 running; add openrouter to use OpenRouter with a key)
 AI NOTE: the same questions are re-run against each variant, so numbers compare like with like.
 Synthetic data only.
 """
@@ -282,6 +283,26 @@ def main() -> None:
     evaluate("BM25 as it was (tokenizer splits Bangla script at vowel signs)", bm25)
     retrieval._WORD = current_word
     evaluate("BM25 now (the code in retrieval.py)", bm25)
+    if "--contextual" in sys.argv:
+        # The product code with contexts written by the configured live model (one call per leave).
+        from shetu_api.ai import tasks
+        from shetu_api.ai.gateway import get_gateway
+
+        gw = get_gateway()
+        written: list[list[str]] = []
+
+        def describe(passages: list[tuple[str, str]]) -> list[str]:
+            written.append(tasks.contextualize(gw, passages=passages))
+            return written[-1]
+
+        def contextual(leave: SimpleNamespace, q: str, k: int) -> list[retrieval.Passage]:
+            return retrieval.search(leave, q, k, contextualize=describe)  # type: ignore[arg-type]
+
+        evaluate(f"Contextual BM25, contexts written by {gw.provider.name}", contextual)
+        if not written:
+            raise SystemExit("No contexts were written, so the figures above are plain BM25.")
+        if "--show" in sys.argv:
+            print(*(line for batch in written for line in batch), sep="\n")
     if "--shipped" in sys.argv:
         # The code the product runs: retrieval.search with the gateway's Embedder.
         from shetu_api.ai.gateway import Embedder

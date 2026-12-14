@@ -55,6 +55,15 @@ class CoverProposal(BaseModel):
     assignments: list[ProposedAssignment]
 
 
+class PassageContext(BaseModel):
+    ref: str = Field(description="The passage's number, as given.")
+    context: str = Field(description="One or two short sentences that help a search find it.")
+
+
+class PassageContexts(BaseModel):
+    contexts: list[PassageContext]
+
+
 class ParsedChange(BaseModel):
     kind: Literal["cover_unavailable", "duty_changed", "new_duty", "date_change", "other"]
     duty_ref: str | None = None
