@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import type { Person } from "@/lib/api/client";
 import { ROLE_LABEL } from "@/lib/labels";
-import { usePersona } from "@/lib/persona";
+import { DEMO_PASSWORD, usePersona } from "@/lib/persona";
 
 import { Avatar } from "./shared";
 
@@ -41,6 +41,12 @@ export function AccountSwitcher() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   if (!me) return null;
+
+  // Where demo sign-in is switched off the shared password is refused, and the form takes over.
+  const switchTo = (id: string) =>
+    choose(id, DEMO_PASSWORD)
+      .then(() => router.push("/"))
+      .catch(() => choose(null).then(() => router.push(`/sign-in?user=${id}`)));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -67,7 +73,7 @@ export function AccountSwitcher() {
                     value={`${p.name} ${ROLE_LABEL[p.role]} ${p.job_title}`}
                     onSelect={() => {
                       setOpen(false);
-                      void choose(null).then(() => router.push(`/sign-in?user=${p.id}`));
+                      if (p.id !== me.id) void switchTo(p.id);
                     }}
                     className="gap-2.5"
                   >

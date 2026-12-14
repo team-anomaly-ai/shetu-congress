@@ -37,6 +37,33 @@ test("signed-out visitors are sent to sign-in", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in/);
 });
 
+// These two move between accounts inside one page, without the reload that signIn() does.
+test("signing out and in as someone else works without a reload", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.getByRole("button", { name: /Rafiq Ahmed/ }).click();
+  await page.getByRole("option", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await page.getByRole("option", { name: /Nusrat Jahan/ }).click();
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page.getByRole("button", { name: /Nusrat Jahan.*Employee/ })).toBeVisible();
+
+  // And a second time, when the sign-in page has been left and come back to.
+  await page.getByRole("button", { name: /Nusrat Jahan.*Employee/ }).click();
+  await page.getByRole("option", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Password")).toHaveValue("");
+  await page.getByRole("option", { name: /Farzana Haque/ }).click();
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page.getByRole("button", { name: /Farzana Haque/ })).toBeVisible();
+});
+
+test("the account menu switches demo account in one step", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.getByRole("button", { name: /Rafiq Ahmed/ }).click();
+  await page.getByRole("option", { name: /Nusrat Jahan/ }).click();
+  await expect(page.getByRole("button", { name: /Nusrat Jahan.*Employee/ })).toBeVisible();
+  await expect(page).not.toHaveURL(/\/sign-in/);
+});
+
 test("the employee starts the interview and Shetu asks the first question", async ({ page }) => {
   await signIn(page, "nusrat");
   await page.goto("/leaves/leave-nusrat");
@@ -69,6 +96,25 @@ test("the employee starts the interview and Shetu asks the first question", asyn
   await expect(answer).toHaveValue("আমি কাজ করি\n");
   await answer.press("Enter");
   await expect(answer).toHaveValue("");
+});
+
+test("the interview stays open when the Role Map is complete after an answer", async ({ page }) => {
+  await signIn(page, "nusrat");
+  await page.goto("/leaves/leave-nusrat");
+  await page.getByRole("button", { name: "Start the interview" }).click();
+  const answer = page.getByLabel("Your answer");
+  await answer.fill("I reconcile Donor A's expenses every month.");
+  // No suggested duty left to confirm, which is when the Role Map counts as finished.
+  await page.route(/\/leaves\/leave-nusrat(\/interview\/reply)?$/, async (route) => {
+    const response = await route.fetch();
+    const leave = await response.json();
+    for (const f of leave.findings) if (f.rule === "R2") Object.assign(f, { ok: true, refs: [] });
+    await route.fulfill({ response, json: leave });
+  });
+  await answer.press("Enter");
+  const mapTab = page.getByRole("tab", { name: /Before leave/ });
+  await expect(mapTab).toContainText("duties mapped");
+  await expect(mapTab).toHaveAttribute("aria-selected", "true");
 });
 
 test("full-screen interview traps focus and restores the draft and trigger", async ({ page }) => {

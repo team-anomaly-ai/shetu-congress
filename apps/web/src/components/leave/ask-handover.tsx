@@ -18,6 +18,7 @@ export function AskHandover({ leave }: { leave: LeaveDetail }) {
   return (
     <AskPanel
       employeeName={leave.employee.name}
+      sources="Role Map, interview, job description and cover plan"
       ask={(q) =>
         unwrap(
           api.POST("/api/v1/leaves/{leave_id}/ask", {
@@ -34,8 +35,10 @@ export function AskHandover({ leave }: { leave: LeaveDetail }) {
 export function AskPanel({
   employeeName,
   ask: askFn,
+  sources = "Role Map, interview and job description",
 }: {
   employeeName: string;
+  sources?: string;
   ask: (question: string) => Promise<Schemas["HandoverReply"]>;
 }) {
   const [question, setQuestion] = useState("");
@@ -47,7 +50,7 @@ export function AskPanel({
     <Panel className="self-start">
       <PanelHeader
         title="Ask the handover"
-        description={`Answers come only from ${first}'s Role Map, interview and job description, with sources. Nothing is ever sent to ${first}.`}
+        description={`Answers come only from ${first}'s ${sources}, with sources. Nothing is ever sent to ${first}.`}
       />
       <div className="grid gap-3 p-4">
         <form
