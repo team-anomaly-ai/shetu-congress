@@ -1,5 +1,7 @@
 """Use cases. Each function loads data, calls the AI where needed, runs the rules and saves."""
 
+import hashlib
+import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -232,8 +234,11 @@ def names(session: Session, leave: Leave) -> dict[str, str]:
     return {p.id: p.name for p in team(session, leave)} | {leave.employee_id: leave.employee.name}
 
 
-def others_away(session: Session, leave: Leave) -> list[rules.LeaveWindow]:
-    """Other open leaves in the organization that overlap this one. Dates only (rule R5)."""
+def others_away(
+    session: Session, leave: Leave, until: date | None = None
+) -> list[rules.LeaveWindow]:
+    """Other open leaves in the organization that overlap this one, with its hand-back window or
+    up to a later day. Dates only (rule R5)."""
     rows = session.scalars(
         select(Leave)
         .join(Person, Leave.employee_id == Person.id)
@@ -241,7 +246,7 @@ def others_away(session: Session, leave: Leave) -> list[rules.LeaveWindow]:
             Leave.id != leave.id,
             Person.organization == leave.employee.organization,
             Leave.status != LeaveStatus.CLOSED,
-            Leave.starts_on <= window(leave).latest_assignment_end,
+            Leave.starts_on <= (until or window(leave).latest_assignment_end),
             Leave.ends_on >= leave.starts_on,
         )
         .order_by(Leave.starts_on)
@@ -266,6 +271,27 @@ def plan_maker_id(session: Session, leave: Leave) -> str | None:
         .order_by(AuditEvent.at.desc())
         .limit(1)
     )
+
+
+class PlanChangedError(Exception):
+    """Someone else changed the plan in the meantime. The message says what to do."""
+
+
+def plan_version(leave: Leave) -> str:
+    """A short fingerprint of the plan: dates, duties and who covers them when."""
+    plan = [
+        [leave.starts_on, leave.ends_on, leave.handback_days],
+        sorted(
+            [d.id, d.title, d.detail, d.frequency, d.hours_per_week, d.signing_needed, d.confirmed]
+            for d in leave.duties
+        ),
+        sorted(
+            [a.id, a.cover_person_id, a.starts_on, a.ends_on, a.status]
+            for d in leave.duties
+            for a in d.assignments
+        ),
+    ]
+    return hashlib.sha256(json.dumps(plan, default=str).encode()).hexdigest()[:16]
 
 
 def plan_findings(
@@ -559,6 +585,9 @@ def _refs(leave: Leave) -> dict[str, Duty]:
 
 
 def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) -> None:
+    """Ask the model for a plan, then replace the old one if it is still the plan it was asked
+    about. The call can take many seconds, so nothing is locked and no transaction is open while it
+    runs: the plan is read again under a lock before anything is written."""
     refs = _refs(leave)
     away = {w.employee_id for w in others_away(session, leave)}
     people = [p for p in team(session, leave) if p.id not in away]
@@ -566,9 +595,12 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         c.person_id: None if c.total is None else max(0.0, c.total - c.elsewhere)
         for c in capacity_view(session, leave)
     }
+    asked_about = plan_version(leave)
+    employee = {"id": leave.employee_id, "name": leave.employee.name}
+    session.commit()  # end the read; what was loaded stays usable
     proposal = tasks.propose_cover(
         gw,
-        employee={"id": leave.employee_id, "name": leave.employee.name},
+        employee=employee,
         duties=[
             {
                 "ref": r,
@@ -599,6 +631,18 @@ def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) ->
         )
         for pa in proposal.assignments
     }
+    session.expire_all()
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.PLANNING:
+        raise PlanChangedError(
+            "The cover plan was approved while Shetu was writing a new proposal. The approved plan "
+            "stays as it is."
+        )
+    if plan_version(leave) != asked_about:
+        raise PlanChangedError(
+            "The plan changed while Shetu was writing a proposal, so the proposal was dropped. "
+            "Read the plan again, then propose if you still want to."
+        )
     for d in refs.values():
         for a in list(d.assignments):
             session.delete(a)
@@ -866,6 +910,7 @@ def return_view(leave: Leave) -> ReturnView:
 
 def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor: Person) -> None:
     """The employee says what they can take on at first. Any earlier phasing starts over."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     leave.return_hours = needs.hours_per_week if needs.phase_weeks else None
     leave.return_phase_weeks = needs.phase_weeks
     leave.return_no_travel = needs.no_travel and needs.phase_weeks > 0
@@ -879,6 +924,7 @@ def set_return_needs(session: Session, leave: Leave, needs: ReturnNeedsIn, actor
 
 def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
     """The employee accepts Shetu's suggestion: those duties stay with cover a little longer."""
+    session.refresh(leave, with_for_update=True)  # not while the manager approves the old one
     needs = return_needs(leave)
     if needs is None:
         return 0
@@ -895,7 +941,9 @@ def apply_phasing(session: Session, leave: Leave, actor: Person) -> int:
 
 def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Finding | None:
     """The manager accepts the lighter start. It needs to fit the employee (R11) and the colleagues
-    who keep a duty longer (R4), next to everything else they cover. Returns what is in the way."""
+    who keep a duty longer: they are there on all those days (R5), they have the hours next to
+    everything else they cover (R4) by a recent answer (R7), and they may sign for it (R10).
+    Returns what is in the way."""
     session.refresh(leave, with_for_update=True)
     fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
     if not fit.ok:
@@ -909,16 +957,28 @@ def approve_phasing(session: Session, leave: Leave, actor: Person) -> rules.Find
     ]
     if kept:
         lock_people(session, (a.person_id for a in kept))
-        capacity = rules.check_capacity(
-            rules.LeaveWindow(leave.employee_id, first, max(a.ends_on for a in kept)),
-            duty_facts(leave),
-            kept,
-            availability_facts(session, (a.person_id for a in kept if a.person_id)),
-            names(session, leave),
-            [h.fact for h in held_elsewhere(session, leave)],
-        )
-        if not capacity.ok:
-            return capacity
+        duties, who = duty_facts(leave), names(session, leave)
+        last = max(a.ends_on for a in kept)
+        answers = availability_facts(session, (a.person_id for a in kept if a.person_id))
+        for finding in (
+            rules.check_no_work_to_absent(
+                window(leave), kept, others_away(session, leave, until=last), who
+            ),
+            rules.check_capacity(
+                rules.LeaveWindow(leave.employee_id, first, last),
+                duties,
+                kept,
+                answers,
+                who,
+                [h.fact for h in held_elsewhere(session, leave)],
+            ),
+            rules.check_stale(answers, today(), names=who),
+            rules.check_signing(
+                duties, kept, {p.id: p.signing_limit for p in team(session, leave)}, who
+            ),
+        ):
+            if not finding.ok:
+                return finding
     leave.return_phase_approved = True
     audit(session, actor, "return.phasing_approved", leave)
     session.commit()

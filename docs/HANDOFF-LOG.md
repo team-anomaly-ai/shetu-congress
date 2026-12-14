@@ -444,7 +444,7 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 
 ### 2026-12-14: Ahmad Maruf Hossain : leave stages are enforced, spare hours are a total
 
-- **Did:** A leave closes only from its return check, with a decision for every duty. Cover can be proposed again only before approval, a change is decided once, and the demo jump needs a running leave. R5 also covers colleagues who are away themselves. R4 counts cover on other leaves (decision 28) and the cover plan shows it. Plans that share a colleague are approved one after the other. 163 API tests and 30 browser tests passed locally.
+- **Did:** A leave closes only from its return check, with a decision for every duty. Cover can be proposed again only before approval, a change is decided once, and the demo jump needs a running leave. R5 also covers colleagues who are away themselves. R4 counts cover on other leaves (decision 28) and the cover plan shows it. Plans that share a colleague are approved one after the other. A proposal that the AI wrote while someone approved or edited the plan is dropped with a message, and nothing is locked during the call. A phased return is approved only when the colleagues are at work, free by a recent answer and allowed to sign (R5, R4, R7, R10). 173 API tests passed locally and six more need PostgreSQL (CI).
 - **Left unfinished:** In a pull request, waiting for the leader's approval.
 - **Stubbed or fake:** The return stage is still reached only by the demo jump.
 - **Broken or risky:** There is a database migration. The live demo data keeps its old answers until HR resets the demo.

@@ -301,6 +301,7 @@ def patch_duty(duty_id: str, body: DutyPatch, session: SessionDep, me: Me) -> Le
     manager_only_signing = me.id == duty.leave.manager_id and set(changes) == {"signing_needed"}
     if not manager_only_signing:
         _employee(duty.leave, me)
+    session.refresh(duty.leave, with_for_update=True)  # not while someone is approving this plan
     _planning(duty.leave)
     changed = [
         f
@@ -356,6 +357,7 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Duty not found.")
     leave = duty.leave
     _employee(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
     _planning(leave)
     services.audit(session, me, "duty.removed", leave, duty_id=duty.id, duty_title=duty.title)
     session.delete(duty)
@@ -372,7 +374,10 @@ def cover_propose(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) ->
     _manager(leave, me)
     _planning(leave)  # proposing replaces every assignment, so never on an approved plan
     check_ai_quota(me.id)
-    _ai(services.propose_cover, session, gw, leave, me)
+    try:
+        _ai(services.propose_cover, session, gw, leave, me)
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return services.leave_detail(session, leave)
 
 
@@ -574,7 +579,7 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
 def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     """The manager approves the phased return (R9). It must fit the employee (R11) and the
-    colleagues who keep a duty longer (R4)."""
+    colleagues who keep a duty longer (R4, R5, R7, R10)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
     if problem := services.approve_phasing(session, leave, me):
