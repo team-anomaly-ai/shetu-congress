@@ -22,7 +22,8 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <SidebarProvider>
+    // Keyed by account: pages the router keeps alive must not show one person's drafts to another.
+    <SidebarProvider key={me.id}>
       <AppSidebar />
       <SidebarInset className="bg-background">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-sm sm:px-6">

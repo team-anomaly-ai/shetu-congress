@@ -16,15 +16,17 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { ROLE_LABEL } from "@/lib/labels";
-import { usePersona } from "@/lib/persona";
+import { DEMO_PASSWORD, usePersona } from "@/lib/persona";
 
 const SUGGESTED = ["rafiq", "nusrat", "farzana"];
-const DEMO_PASSWORD = "shetu-demo-2026";
 
 export default function SignInPage() {
+  // AI NOTE: with cacheComponents the router keeps a left page alive, state and all, so without this
+  // key the form comes back with its button still busy. See preserving-ui-state.md in the Next docs.
+  const { bfcacheId } = useRouter();
   return (
     <Suspense>
-      <SignIn />
+      <SignIn key={bfcacheId} />
     </Suspense>
   );
 }

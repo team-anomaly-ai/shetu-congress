@@ -7,6 +7,9 @@ import { api, type Person, setApiToken, unwrap } from "@/lib/api/client";
 
 const KEY = "shetu.session";
 
+/** Shared by every synthetic demo account and printed on the sign-in page; not a secret. */
+export const DEMO_PASSWORD = "shetu-demo-2026";
+
 // What is stored: the signed session token. The persona id is its first segment.
 const idOf = (token: string | null) => (token ? token.split(".")[0] : null);
 

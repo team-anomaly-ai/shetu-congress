@@ -93,7 +93,15 @@ export function LeaveView({ id }: { id: string }) {
 
       <Bridge stages={stages} selected={selected} onSelect={setPicked} />
 
-      <div role="tabpanel" id={`panel-${selected}`} aria-labelledby={`tab-${selected}`}>
+      {/* The first interview answer can complete the Role Map, which would otherwise swap this
+          panel for the cover plan while the employee is still talking. */}
+      <div
+        role="tabpanel"
+        id={`panel-${selected}`}
+        aria-labelledby={`tab-${selected}`}
+        onPointerDownCapture={() => setPicked(selected)}
+        onFocusCapture={() => setPicked(selected)}
+      >
         {selected === "map" && <MapStage leave={l} me={me} />}
         {selected === "cover" && <CoverStage leave={l} me={me} />}
         {selected === "during" && <DuringStage leave={l} me={me} changes={changes.data ?? []} />}
