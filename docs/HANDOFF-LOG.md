@@ -396,3 +396,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The sign-in panel and the sidebar are different reds on purpose.
 - **Next person, start here:** Nothing to do for the colour.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : a new sign-in panel
+
+- **Did:** Replaced the faint logo watermark with `components/sign-in-scene.tsx` (sun, city silhouette, arch, four stage piers; the arch draws once, the sun rises; both still with reduced motion). New gradient and headline size. Retook `docs/images/sign-in.png`. 28 browser tests passed locally.
+- **Left unfinished:** A welcome animation after sign-in is being built separately in `components/welcome/`; it is not in the repository yet.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Not yet checked on a phone, Safari or a projector. The panel is hidden below 1024px, as before.
+- **Next person, start here:** Look at the sign-in page on the demo laptop and projector.
+- **Setup to refresh:** none.

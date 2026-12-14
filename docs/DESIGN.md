@@ -33,6 +33,8 @@ Everything else in the table still holds.
 | Generic words: "Items", "Records", "Status", "Welcome back", "Seamless", "Empower" | The words of the trade: "Needs your approval", "Back on 10 May", "Signing limit 10 lakh" |
 | Invented business statistics, fake logos, fake quotes | Real sourced figures, labelled; synthetic demo data labelled as synthetic |
 
+One exception, chosen by the team leader on 14 December: the sign-in panel has a sunset gradient and a soft halo round the sun (`components/sign-in-scene.tsx`). It is a picture, not a surface. Cards and controls stay flat.
+
 ## Do
 
 - **Colour goes on meaning, not chrome.** Crimson marks what needs a decision (a failing rule, a locked approval, the one primary action). Most of the screen is ink on white and paper.

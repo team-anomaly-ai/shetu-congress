@@ -182,7 +182,7 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 - **Rose Hanger** (rose): the bridge hangers behind completed progress. Quiet structure only, never text or fills for controls.
 
 ### Rail
-- **Rail Crimson** (rail): the 240px sidebar and the sign-in panel; the same value as Shetu Crimson. **Rail Hover** (rail-hover) for item hover. **Rail Blush** (rail-text) for rail labels and secondary text.
+- **Rail Crimson** (rail): the 240px sidebar, the same value as Shetu Crimson. The sign-in panel is a sunset: Deep Crimson behind the words, warming to Shetu Crimson at the bridge's horizon. **Rail Hover** (rail-hover) for item hover. **Rail Blush** (rail-text) for rail labels and secondary text.
 
 ### Signal
 - **Leaf** (leaf) on **Leaf Mist** (leaf-soft): passing rules, confirmed duties, approved changes, closed leaves, within-capacity bars.

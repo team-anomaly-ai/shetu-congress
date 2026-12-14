@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 
 import { orgsOf, sortPeople } from "@/components/account-switcher";
 import { ArchLogo } from "@/components/arch-logo";
+import { SignInScene } from "@/components/sign-in-scene";
 import { Avatar, Button, ErrorNote } from "@/components/shared";
 import {
   Command,
@@ -70,30 +71,29 @@ function SignIn() {
 
   return (
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-crimson-deep p-10 text-white lg:flex lg:h-dvh">
+      <aside className="relative hidden flex-col justify-between gap-6 overflow-hidden bg-[linear-gradient(180deg,var(--color-crimson-deep)_45%,var(--color-crimson)_82%,var(--color-crimson-ink)_100%)] p-10 text-white lg:flex lg:h-dvh">
         <div className="flex items-center gap-3">
           <ArchLogo onDark className="h-7 w-auto" />
           <span className="text-lg font-semibold">
             Shetu <span className="font-bangla text-rose">সেতু</span>
           </span>
         </div>
-        <div className="max-w-md">
-          <p className="text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
+        <div className="max-w-lg">
+          <p className="text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.06] font-bold tracking-[-0.03em] text-balance">
             Map the job. Hold the role. <span className="text-rose">Guard the return.</span>
           </p>
-          <p className="mt-5 text-[15px] leading-relaxed text-white/75">
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/90">
             Shetu keeps a job safe while its owner is on leave. It finds the work nobody wrote down, checks
             every cover plan against clear rules, and makes sure nothing moves for good without the
             employee&rsquo;s agreement.
           </p>
         </div>
-        <ArchLogo
-          onDark
-          className="pointer-events-none absolute -right-24 -bottom-10 h-auto w-[34rem] opacity-[0.07]"
-        />
-        <p className="text-xs text-white/60">
-          Built for maternity leave. Works for any planned leave, and never asks why.
-        </p>
+        <div>
+          <SignInScene />
+          <p className="mt-6 text-xs text-white/80">
+            Built for maternity leave. Works for any planned leave, and never asks why.
+          </p>
+        </div>
       </aside>
 
       <main className="flex justify-center bg-background px-4 py-8 sm:px-8 lg:h-dvh lg:overflow-y-auto">

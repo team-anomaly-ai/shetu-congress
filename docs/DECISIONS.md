@@ -28,3 +28,4 @@ Settled questions and why. Add a row at the **bottom** when the team decides som
 | 22 | 2026-12-14 | Decision 21 is withdrawn. Buttons, links, the bridge and the logo are the brighter `#BF092F` again; the sidebar and the sign-in panel stay the deep `#770B21` | The leader preferred the earlier look after seeing it |
 | 23 | 2026-12-14 | The sidebar, the sign-in panel and the phone header use the same `#BF092F` as the buttons | The leader wants one red, and it is the brighter one |
 | 24 | 2026-12-14 | The sign-in panel is back to its first colour, deep crimson `#8C0622`. The sidebar stays `#BF092F` | The leader preferred the original sign-in page |
+| 25 | 2026-12-14 | The sign-in panel is a sunset scene: deep crimson behind the words, warming to the brand crimson, with the sidebar's bridge drawn large and one pier per leave stage. Replaces decision 24 | The leader wanted it to look good while keeping the colour theme, and chose this from previews |

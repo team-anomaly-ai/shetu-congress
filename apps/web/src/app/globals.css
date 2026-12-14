@@ -430,3 +430,28 @@ button:disabled {
     opacity: 0;
   }
 }
+
+/* Sign-in scene: the arch draws itself once and the sun comes up behind it. */
+.scene-arch {
+  stroke-dasharray: 1;
+  animation: scene-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.scene-sun {
+  animation: scene-rise 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes scene-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes scene-rise {
+  from {
+    transform: translateY(48px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-arch,
+  .scene-sun {
+    animation: none;
+  }
+}
