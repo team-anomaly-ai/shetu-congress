@@ -65,6 +65,7 @@ def test_a_cover_link_report_is_refused_when_forged_or_after_the_leave(
     assert client.post(f"/api/v1/cover/{forged}/changes", json=SENTENCE).status_code == 404
 
     ended = _token(client, "leave-imran", "jannat", "rafiq")
+    assert client.post("/api/v1/leaves/leave-imran/close", headers=as_("rafiq")).status_code == 200
     assert client.post(f"/api/v1/cover/{ended}/changes", json=SENTENCE).status_code == 409
 
 

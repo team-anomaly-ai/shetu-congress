@@ -30,7 +30,7 @@ const RULES = [
   [
     "R1",
     "Quote check",
-    'A duty marked "said" must quote words that really appear in the interview; otherwise it becomes a suggestion.',
+    'A duty marked "said" must quote the interview, and one marked "documented" the job description, word for word; otherwise it becomes a suggestion.',
   ],
   ["R2", "Employee confirmation", "Suggested duties count only after the employee confirms them."],
   ["R3", "Full coverage", "Every confirmed duty has an approved owner for every day of the leave."],
@@ -49,7 +49,7 @@ const RULES = [
   [
     "R8",
     "Return guard",
-    "A duty that stays with a colleague without the employee's agreement, or with no return decision, blocks the leave from closing.",
+    "A duty that stays with a colleague, changed or comes back later blocks the leave from closing until the employee agrees. So does a duty with no return decision. The leave closes only once the employee is due back.",
   ],
   [
     "R9",
@@ -66,7 +66,11 @@ const RULES = [
     "Return fit",
     "At return the employee may ask for a lighter start; what comes back on day one must fit.",
   ],
-  ["R12", "Maker and checker", "The person who prepared a cover plan cannot approve it."],
+  [
+    "R12",
+    "Maker and checker",
+    "Nobody who prepared a part of a cover plan, or moved the last day, can approve it.",
+  ],
 ] as const;
 
 const RETRIEVAL = [
@@ -82,6 +86,13 @@ const EVALUATION = [
   ["Fixed form, 8 generic questions", "23 of 23", "8%"],
   ["General chatbot, 6 turns", "about 27% (0 to 75% by employee)", "16%"],
   ["Shetu interview, 12 questions", "23 of 23", "10%"],
+] as const;
+
+// Measured on 14 Dec 2026 (results in eval/results_equal and results_equal_hard): both methods get
+// 8 questions. One run per method per employee, Claude Haiku in every role, not checked by a person.
+const EQUAL = [
+  ["Cooperative employee", "23 of 23", "22 of 23"],
+  ["Vague first answers", "9 of 23 (39%)", "15 of 23 (65%)"],
 ] as const;
 
 // Same five employees, but the simulated employee answers vaguely first and gives specifics only when
@@ -323,6 +334,36 @@ export default function DocsPage() {
                     <td className="px-4 py-2.5 text-foreground">{method}</td>
                     <td className="px-4 py-2.5">{found}</td>
                     <td className="px-4 py-2.5">{extra}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            In the tables above Shetu asks 12 questions and the form only 8. On 14 Dec 2026 we ran both again
+            with 8 questions each. With a cooperative employee the form did slightly better. With a vague one
+            Shetu kept a lead, smaller than with 12 questions.
+          </p>
+          <div
+            role="region"
+            aria-label="Interview results with eight questions for both methods"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-crimson"
+          >
+            <table className="w-full min-w-[34rem] text-[13px]">
+              <thead>
+                <tr className="border-b border-line text-left text-muted-foreground">
+                  <th className="px-4 py-2.5 font-semibold">Hidden duties found, 8 questions each</th>
+                  <th className="px-4 py-2.5 font-semibold">Fixed form</th>
+                  <th className="px-4 py-2.5 font-semibold">Shetu interview</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {EQUAL.map(([employee, form, shetu]) => (
+                  <tr key={employee}>
+                    <td className="px-4 py-2.5 text-foreground">{employee}</td>
+                    <td className="px-4 py-2.5">{form}</td>
+                    <td className="px-4 py-2.5">{shetu}</td>
                   </tr>
                 ))}
               </tbody>

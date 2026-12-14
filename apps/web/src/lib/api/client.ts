@@ -11,6 +11,7 @@ export type Assignment = Schemas["AssignmentOut"];
 export type Finding = Schemas["FindingOut"];
 export type ChangeRequest = Schemas["ChangeOut"];
 export type ReturnView = Schemas["ReturnView"];
+export type ReturnItem = Schemas["ReturnItemOut"];
 export type ReturnExplanation = Schemas["ReturnExplanation"];
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";

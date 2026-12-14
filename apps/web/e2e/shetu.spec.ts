@@ -542,7 +542,7 @@ test("the docs page is public and lists every rule", async ({ page }) => {
   await expect(page.getByText("The AI never approves anything")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   const tables = page.getByRole("region").filter({ has: page.getByRole("table") });
-  await expect(tables).toHaveCount(4);
+  await expect(tables).toHaveCount(5);
   for (const region of await tables.all()) {
     await region.focus();
     await expect(region).toBeFocused();
@@ -561,4 +561,98 @@ test("the sign-in button works again after going back", async ({ page }) => {
   await page.goBack();
   await expect(page).toHaveURL(/\/sign-in/);
   await expect(button).toBeEnabled();
+});
+
+test("the return is settled by two people: a proposal, a dispute, a new proposal, an agreement", async ({
+  page,
+}) => {
+  const open = async (username: string) => {
+    await signIn(page, username);
+    await page.goto("/leaves/leave-imran?stage=return");
+    return page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: "Field visits to sub-grantee offices" }),
+    });
+  };
+  const signOut = () => page.evaluate(() => localStorage.clear());
+
+  let duty = await open("rafiq");
+  await duty.getByRole("button", { name: /Propose something else|Change the proposal/ }).click();
+  await duty.getByLabel("Stays with a colleague").check();
+  await duty.getByLabel("Why, so Imran can decide").fill("The visits work well with one person.");
+  await duty.getByRole("button", { name: "Send to Imran" }).click();
+  await expect(duty.getByText(/moved for good without Imran/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await signOut();
+
+  duty = await open("imran");
+  await duty.getByRole("button", { name: "Something is wrong" }).click();
+  await duty.getByLabel("What is wrong?").fill("I want the visits back.");
+  await duty.getByRole("button", { name: "Send to Rafiq Ahmed" }).click();
+  await expect(duty.getByText("Imran disputes this: I want the visits back.")).toBeVisible();
+  await signOut();
+
+  duty = await open("rafiq");
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await duty.getByRole("button", { name: "Change the proposal" }).click();
+  await duty.getByLabel("Returns, done differently").check();
+  await duty.getByLabel("Why, so Imran can decide").fill("Two offices a month instead of four.");
+  await duty.getByRole("button", { name: "Send to Imran" }).click();
+  await expect(duty.getByText(/Waiting for Imran/)).toBeVisible();
+  await signOut();
+
+  duty = await open("imran");
+  await duty.getByRole("button", { name: "I agree to the change" }).click();
+  await expect(duty.getByText("Imran agreed.")).toBeVisible();
+  await signOut();
+
+  await open("rafiq");
+  await page.getByRole("button", { name: "Close the leave" }).click();
+  await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
+});
+
+test("a longer leave: the added days wait for approval with the same colleagues", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-farhana?stage=during");
+  const last = page.getByLabel("Last day");
+  const end = new Date(`${await last.inputValue()}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 21);
+  await last.fill(end.toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Change the last day" }).click();
+  await expect(page.getByRole("button", { name: "Change the last day" })).toBeDisabled();
+  await page.getByRole("tab", { name: /Cover plan/ }).click();
+  await expect(
+    page.getByText("The leave was extended. The same colleague is proposed.").first(),
+  ).toBeVisible();
+});
+
+test("a return prepared early: the last days stay open and the leave closes only when they are back", async ({
+  page,
+}) => {
+  await signIn(page, "rafiq");
+  // The test before this one made the leave longer. End it in five days and decide the open change.
+  await page.goto("/leaves/leave-farhana?stage=during");
+  await page.getByRole("button", { name: "Reject" }).first().click();
+  await expect(page.getByRole("button", { name: "Reject" })).toHaveCount(0);
+  const soon = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Last day").fill(soon);
+  await page.getByRole("button", { name: "Change the last day" }).click();
+  await expect(page.getByRole("button", { name: "Change the last day" })).toBeDisabled();
+
+  await page.getByRole("tab", { name: /At return/ }).click();
+  await page.getByRole("button", { name: "Open the return check" }).click();
+  await expect(page.getByText(/Farhana is away until/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await expect(page.getByText(/the leave can close from/)).toBeVisible();
+
+  // Cover and the last day still work.
+  await page.getByRole("tab", { name: /During leave/ }).click();
+  await expect(page.getByLabel("What changed?")).toBeVisible();
+  await expect(page.getByLabel("Last day")).toBeVisible();
+
+  // The demo date is marked, and closing under it is allowed.
+  await page.getByRole("tab", { name: /At return/ }).click();
+  await page.getByRole("button", { name: "Jump to the return day (demo)" }).click();
+  await expect(page.getByText(/This leave is shown as if today were/)).toBeVisible();
+  await page.getByRole("button", { name: "Close the leave" }).click();
+  await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
 });

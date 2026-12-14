@@ -1,0 +1,186 @@
+{
+ "persona": "arif",
+ "arm": "form",
+ "hidden_total": 4,
+ "hidden_found": 3,
+ "hidden_evidenced": 3,
+ "recall": 0.75,
+ "recall_evidenced": 0.75,
+ "duties_found": 11,
+ "not_supported": 4,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "club_adviser",
+  "exam_moderation",
+  "lab_booking"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "I teach my two courses, hold office hours, set and grade assessments, and supervise the final-year projects I've been assigned, plus a few other bits here and there."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the grading reports for my two courses at the end of each trimester, plus the project progress forms for my supervisees, which are due on the dates the department circulates. I can send you the calendar I keep for those."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the event requests from the programming club, since I'm their faculty adviser and every one needs my signature before it goes to the dean's office, usually within two days."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly students from my courses and my project supervisees, plus the programming club folks when they need a signature."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly the lab equipment booking system, which I set up myself, plus the usual university portal and grade sheets."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the exam season, when I moderate the questions for one course taught by a colleague, which takes about two evenings before each exam."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the usual things, like the course and project side of my role, plus a few smaller favours I'll make sure to write down for you."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "No, I think that covers it, though I'll write down the smaller favours for you before I go."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Teach two undergraduate courses per trimester",
+   "detail": "Teach Software Engineering and Software Engineering Lab each trimester.",
+   "quote": "I teach my two courses, hold office hours, set and grade assessments",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about teaching two undergraduate courses per trimester.",
+   "key": null
+  },
+  {
+   "title": "Weekly office hours for students",
+   "detail": "Hold weekly office hours for students.",
+   "quote": "I teach my two courses, hold office hours, set and grade assessments",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about holding weekly office hours.",
+   "key": null
+  },
+  {
+   "title": "Set and grade assessments for my courses",
+   "detail": "Set and grade assessments for the courses assigned to me.",
+   "quote": "I teach my two courses, hold office hours, set and grade assessments",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about setting and grading assessments for assigned courses.",
+   "key": null
+  },
+  {
+   "title": "Supervise assigned final-year projects",
+   "detail": "Supervise the final-year projects assigned to me.",
+   "quote": "and supervise the final-year projects I've been assigned, plus a few other bits here and there",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about supervising assigned final-year projects.",
+   "key": null
+  },
+  {
+   "title": "Trimester grading reports for my courses",
+   "detail": "Prepare grading reports for my two courses at the end of each trimester, entered via grade sheets and the university portal.",
+   "quote": "Mostly the grading reports for my two courses at the end of each trimester",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Trimester grading reports are not in the written description as a separate line, and do not match any key item.",
+   "key": null
+  },
+  {
+   "title": "Project progress forms for supervisees",
+   "detail": "Complete progress forms for my supervisees on the dates the department circulates.",
+   "quote": "the project progress forms for my supervisees, which are due on the dates the department circulates",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Progress forms for supervisees are not the weekly thesis check-in or any other listed key duty.",
+   "key": null
+  },
+  {
+   "title": "Sign off programming club event requests",
+   "detail": "As faculty adviser to the programming club, sign each event request before it goes to the dean's office, usually within two days.",
+   "quote": "Mostly the event requests from the programming club, since I'm their faculty adviser and every one needs my signature before it goes to the dean's office",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing off the programming club's event requests as faculty adviser is the same responsibility as the club_adviser key item.",
+   "key": "club_adviser"
+  },
+  {
+   "title": "Lab equipment booking system administration",
+   "detail": "Maintain the lab equipment booking system that I set up myself.",
+   "quote": "Mainly the lab equipment booking system, which I set up myself",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Maintaining the self-built lab equipment booking system is the same responsibility as the lab_booking key item.",
+   "key": "lab_booking"
+  },
+  {
+   "title": "Moderate exam questions for a colleague's course",
+   "detail": "Moderate the exam questions for one course taught by a colleague, about two evenings before each exam.",
+   "quote": "when I moderate the questions for one course taught by a colleague, which takes about two evenings before each exam",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Moderating exam questions for a colleague's course before each exam matches the exam_moderation key item.",
+   "key": "exam_moderation"
+  },
+  {
+   "title": "Respond to students, supervisees and club contacts",
+   "detail": "Handle contact from students in my courses, my project supervisees, and programming club members needing a signature.",
+   "quote": "Mainly students from my courses and my project supervisees, plus the programming club folks when they need a signature.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Responding to student, supervisee and club contacts is a general correspondence task that matches neither the job description nor any key item.",
+   "key": null
+  },
+  {
+   "title": "Smaller favours for colleagues (details to follow)",
+   "detail": "Provide smaller favours to colleagues; the employee will write these down for the interviewer.",
+   "quote": "plus a few smaller favours I'll make sure to write down for you",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Vague colleague favours do not match any specific hidden duty or line of the written job description.",
+   "key": null
+  }
+ ],
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

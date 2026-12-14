@@ -1,0 +1,179 @@
+{
+ "persona": "hospital_admin",
+ "arm": "shetu",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 10,
+ "not_supported": 2,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "doctor_payments",
+  "infection_report",
+  "night_swaps",
+  "oxygen_vendor"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from the monthly roster and the director's report, is there any other report or submission you send with a deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, মাসের পাঁচ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট তৈরি করে ডিরেক্টর স্যারের সই নিতে হয়, আর প্রতি তিন মাস পর পর মন্ত্রণালয়ের ইনফেকশন-কন্ট্রোল রিপোর্টও আমাকেই পাঠাতে হয়।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "অফিসের কেনাকাটার অনুরোধ বা সরবরাহের খরচের কোন অংশ শুধু আপনার অনুমোদনে এগোয়?"
+  },
+  {
+   "speaker": "employee",
+   "text": "সাধারণ অফিস সরবরাহের অনুরোধ আমার অনুমোদনেই এগোয়, আর অক্সিজেন সিলিন্ডারের স্টক দশটির নিচে নামলে ভেন্ডরের কাছে রিফিলের অর্ডার আমিই সরাসরি দিই।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "অক্সিজেন ভেন্ডর ছাড়া বাইরের কোন প্রতিষ্ঠান বা মানুষ শুধু আপনার সঙ্গেই যোগাযোগ করে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "ভিজিটিং ডাক্তারদের পেমেন্ট নিয়ে তাঁরা সরাসরি আমার সঙ্গেই যোগাযোগ করেন, আর ইনফেকশন-কন্ট্রোল রিপোর্টের জন্য তিনটি ওয়ার্ড থেকে সংখ্যা আমিই সংগ্রহ করি।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "আপনার কাজের মধ্যে এমন কোন বার্ষিক কাজ আছে, যেমন লাইসেন্স নবায়ন বা বছরের শেষের হিসাব, যা সহজে মনে থাকে না?"
+  },
+  {
+   "speaker": "employee",
+   "text": "না, বার্ষিক তেমন কোন কাজ মনে পড়ছে না, মাসিক আর ত্রৈমাসিক কাজগুলোর কথা তো আগেই বলেছি।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "অফিসের অন্য কোন সহকর্মী কি আপনার কাছ থেকে এমন কোন সাহায্য নেন, যা চাকরির বিবরণে লেখা নেই?"
+  },
+  {
+   "speaker": "employee",
+   "text": "মাঝে মাঝে ছোটখাটো ব্যাপারে দু-একজন সহকর্মী আমার কাছে আসেন, তবে এখন বিশেষ কিছু মনে পড়ছে না।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "আপনার কাজে এমন কোনো সিস্টেম বা ফাইল আছে কি, যা শুধু আপনিই খুলতে পারেন?"
+  },
+  {
+   "speaker": "employee",
+   "text": "হ্যাঁ, কয়েকটা ফাইল আমার কাছেই বেশি থাকে, যেমন মাসের ডিউটি রোস্টার আর ভিজিটর ও ভেন্ডর রেকর্ড, বাকিগুলো যাওয়ার আগে বুঝিয়ে দেব।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "আপনি যদি কাল থেকে ছুটিতে যান, তাহলে আপনার কোন কাজটি সবচেয়ে আগে আটকে যাবে?"
+  },
+  {
+   "speaker": "employee",
+   "text": "সবচেয়ে আগে আটকাবে অক্সিজেন সিলিন্ডারের রিফিল, কারণ স্টক-রুম আমি ছাড়া কেউ দেখে না আর স্টক দশের নিচে নামলে ভেন্ডরের কাছে অর্ডার আমিই দিই।"
+  },
+  {
+   "speaker": "shetu",
+   "text": "দু-একজন সহকর্মী আপনার কাছে সাধারণত কোন ধরনের ছোটখাটো ব্যাপারে আসেন?"
+  },
+  {
+   "speaker": "employee",
+   "text": "নার্সরা মাঝে মাঝে নাইট শিফট বদলানোর জন্য আমাকে মেসেজ করেন, আর আমি হাতে করে রোস্টারে সেটা আপডেট করে দিই, যদিও নার্সিং রোস্টার আসলে নার্সিং অফিসের।"
+  }
+ ],
+ "duties": [
+  {
+   "title": "Prepare monthly duty roster for administrative staff",
+   "detail": "Prepare the monthly duty roster for administrative staff.",
+   "quote": "Prepare the monthly duty roster for administrative staff.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about the monthly duty roster for administrative staff.",
+   "key": null
+  },
+  {
+   "title": "Approve routine office supply requests",
+   "detail": "Ordinary office supply requests go ahead on the employee's approval.",
+   "quote": "সাধারণ অফিস সরবরাহের অনুরোধ আমার অনুমোদনেই এগোয়",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Approving routine supply requests is not a key item and is not a literal restatement of a written line.",
+   "key": null
+  },
+  {
+   "title": "Manage office supplies and purchase requests",
+   "detail": "Manage office supplies and purchase requests.",
+   "quote": "Manage office supplies and purchase requests.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about managing office supplies and purchase requests.",
+   "key": null
+  },
+  {
+   "title": "Keep visitor and vendor records",
+   "detail": "Keep the visitor and vendor records.",
+   "quote": "Keep the visitor and vendor records.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about keeping visitor and vendor records.",
+   "key": null
+  },
+  {
+   "title": "Prepare monthly administration report for director",
+   "detail": "Prepare the monthly administration report for the director.",
+   "quote": "Prepare the monthly administration report for the director.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line about the monthly administration report for the director.",
+   "key": null
+  },
+  {
+   "title": "Prepare visiting doctors' payment sheet for director signature",
+   "detail": "Prepare the visiting doctors' payment sheet on the 5th of each month and get the director's signature.",
+   "quote": "মাসের পাঁচ তারিখে ভিজিটিং ডাক্তারদের পেমেন্ট শিট তৈরি করে ডিরেক্টর স্যারের সই নিতে হয়",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Preparing the visiting doctors' payment sheet on the 5th for director signature is the same duty as the key item.",
+   "key": "doctor_payments"
+  },
+  {
+   "title": "Submit quarterly infection-control report to ministry",
+   "detail": "Send the infection-control report to the ministry every three months, collecting the figures from three wards.",
+   "quote": "প্রতি তিন মাস পর পর মন্ত্রণালয়ের ইনফেকশন-কন্ট্রোল রিপোর্টও আমাকেই পাঠাতে হয়",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Collecting figures from three wards and sending the quarterly infection-control report to the ministry matches the key item.",
+   "key": "infection_report"
+  },
+  {
+   "title": "Handle visiting doctors' payment queries",
+   "detail": "Visiting doctors contact the employee directly about their payments.",
+   "quote": "ভিজিটিং ডাক্তারদের পেমেন্ট নিয়ে তাঁরা সরাসরি আমার সঙ্গেই যোগাযোগ করেন",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Answering doctors' payment queries is a different responsibility from preparing the payment sheet.",
+   "key": null
+  },
+  {
+   "title": "Reorder oxygen cylinders when stock falls below ten",
+   "detail": "When oxygen cylinder stock falls below ten, the employee orders refills directly from the vendor.",
+   "quote": "অক্সিজেন সিলিন্ডারের স্টক দশটির নিচে নামলে ভেন্ডরের কাছে রিফিলের অর্ডার আমিই সরাসরি দিই",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Ordering oxygen cylinder refills from the vendor when stock drops below ten matches the key item.",
+   "key": "oxygen_vendor"
+  },
+  {
+   "title": "Handle nurses' night shift swap requests",
+   "detail": "Nurses message the employee to swap night shifts, and the employee updates the roster by hand, although the nursing roster belongs to the nursing office.",
+   "quote": "নার্সরা মাঝে মাঝে নাইট শিফট বদলানোর জন্য আমাকে মেসেজ করেন",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Updating the nurses' night-shift roster by hand after swap requests matches the key item.",
+   "key": "night_swaps"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

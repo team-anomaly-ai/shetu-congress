@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Avatar, Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
+import { Input } from "@/components/ui/input";
 import { api, type ChangeRequest, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
 import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
@@ -34,6 +35,9 @@ function effect(change: ChangeRequest, names: Map<string, string>): string {
     person_id?: string | null;
     effective_from?: string | null;
   };
+  if (p.kind === "duty_changed" && p.duty_id) {
+    return "Approving records this. The employee sees it at their return and answers it then.";
+  }
   if (p.kind !== "cover_unavailable" || !p.duty_id) {
     return "Approving records this. It does not move any duty in the plan.";
   }
@@ -56,6 +60,8 @@ export function DuringStage({
   const [text, setText] = useState("");
   const isManager = me.id === leave.manager.id;
   const canReport = isManager || leave.assignments.some((a) => a.cover_person_id === me.id);
+  // Preparing the return does not end the leave: changes and the last day work until it closes.
+  const running = leave.status === "active" || leave.status === "returning";
   const first = leave.employee.name.split(" ")[0];
   const names = new Map([...leave.team, leave.manager].map((p) => [p.id, p.name]));
 
@@ -77,6 +83,16 @@ export function DuringStage({
       api.POST("/api/v1/changes/{change_id}/decision", {
         params: { path: { change_id: v.id } },
         body: { approve: v.approve },
+      }),
+    ),
+  );
+
+  const [end, setEnd] = useState(leave.ends_on);
+  const moveEnd = useLeaveAction(leave.id, me.id, (ends_on: string) =>
+    unwrap(
+      api.PUT("/api/v1/leaves/{leave_id}/end", {
+        params: { path: { leave_id: leave.id } },
+        body: { ends_on },
       }),
     ),
   );
@@ -126,12 +142,12 @@ export function DuringStage({
                   {p.duty_title && <h3 className="font-bold">{p.duty_title}</h3>}
                   {p.summary && <p>{p.summary}</p>}
                   <p className="text-[13px] text-muted-foreground italic">&ldquo;{c.raw_text}&rdquo;</p>
-                  {isManager && open && leave.status === "active" && (
+                  {isManager && open && running && (
                     <p className="text-[13px] text-muted-foreground">{effect(c, names)}</p>
                   )}
                   {isManager && open && (
                     <div className="flex flex-wrap gap-2">
-                      {leave.status === "active" && (
+                      {running && (
                         <Button
                           size="sm"
                           busy={decide.isPending}
@@ -167,6 +183,8 @@ export function DuringStage({
               <p className="text-[13px] text-muted-foreground">
                 Changes open once the cover plan is approved.
               </p>
+            ) : !running ? (
+              <p className="text-[13px] text-muted-foreground">This leave is closed.</p>
             ) : canReport ? (
               <form
                 className="grid gap-2"
@@ -199,6 +217,35 @@ export function DuringStage({
           </div>
         </Panel>
         {leave.status !== "planning" && <AskHandover leave={leave} />}
+        {isManager && running && (
+          <Panel>
+            <PanelHeader
+              title="Last day of the leave"
+              description={`If the leave gets longer, the added days need an approved cover plan. If ${first} returns early, set the last day away. Shetu never asks why.`}
+            />
+            <form
+              className="flex flex-wrap items-end gap-2 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                moveEnd.mutate(end);
+              }}
+            >
+              <label className="grid gap-1.5">
+                <span className="text-xs font-semibold text-ink-2">Last day</span>
+                <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} required />
+              </label>
+              <Button
+                type="submit"
+                variant="secondary"
+                busy={moveEnd.isPending}
+                disabled={!end || end === leave.ends_on}
+              >
+                Change the last day
+              </Button>
+              <ErrorNote message={moveEnd.error?.message} />
+            </form>
+          </Panel>
+        )}
       </div>
     </div>
   );

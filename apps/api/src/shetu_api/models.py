@@ -9,7 +9,18 @@ from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, Integer, String, Text, false
+from sqlalchemy import (
+    JSON,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -116,6 +127,8 @@ class Leave(Base):
     return_phase_weeks: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     return_no_travel: Mapped[bool] = mapped_column(default=False, server_default=false())
     return_phase_approved: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Demo only: the day this one leave is treated as being on. Read it with services.today_for.
+    demo_today: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     employee: Mapped[Person] = relationship(foreign_keys=[employee_id])
@@ -218,6 +231,7 @@ class ChangeRequest(Base):
 
 class ReturnItem(Base):
     __tablename__ = "return_items"
+    __table_args__ = (UniqueConstraint("leave_id", "duty_id", name="uq_return_items_leave_duty"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     leave_id: Mapped[str] = mapped_column(ForeignKey("leaves.id", ondelete="CASCADE"))
@@ -228,6 +242,10 @@ class ReturnItem(Base):
     employee_agreed: Mapped[bool | None] = mapped_column(nullable=True)
     # Phased return: the duty stays with holder_id until this date, then comes back.
     phase_until: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # What the employee says is wrong, when they dispute a proposal.
+    employee_note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # Goes up with every proposal and answer. An answer names the revision it is for.
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
 
     leave: Mapped[Leave] = relationship(back_populates="return_items")
     duty: Mapped[Duty] = relationship()

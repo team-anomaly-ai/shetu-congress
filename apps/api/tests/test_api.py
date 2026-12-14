@@ -3,7 +3,7 @@
 from fastapi.testclient import TestClient
 
 from shetu_api.ai.gateway import get_gateway
-from tests.conftest import as_
+from tests.conftest import approve, as_
 
 NUSRAT = "/api/v1/leaves/leave-nusrat"
 
@@ -17,7 +17,7 @@ def test_persona_required(client: TestClient) -> None:
 
 
 def test_cover_person_cannot_approve(client: TestClient) -> None:
-    assert client.post(f"{NUSRAT}/cover/approve", headers=as_("karim")).status_code == 403
+    assert approve(client, f"{NUSRAT}", as_("karim")).status_code == 403
 
 
 def test_manager_cannot_run_the_employee_interview(client: TestClient) -> None:
@@ -54,7 +54,7 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
     assert not r4["ok"] and "Karim Hossain: up to 12 h a week needed" in r4["message"]
     r7 = next(f for f in detail["findings"] if f["rule"] == "R7")
     assert not r7["ok"] and "Karim Hossain" in r7["message"]
-    assert client.post(f"{NUSRAT}/cover/approve", headers=boss).status_code == 409
+    assert approve(client, f"{NUSRAT}", boss).status_code == 409
 
     detail = client.put(
         f"{NUSRAT}/availability/karim", headers=boss, json={"hours_per_week": 8}
@@ -69,10 +69,10 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
     a = next(x for x in detail["assignments"] if x["duty_id"] == recon["id"])
     client.patch(f"/api/v1/assignments/{a['id']}", headers=boss, json={"cover_person_id": "tanvir"})
     # R12: Rafiq prepared this plan, so he cannot approve it. HR approves instead.
-    r = client.post(f"{NUSRAT}/cover/approve", headers=boss)
+    r = approve(client, f"{NUSRAT}", boss)
     assert r.status_code == 409 and any(f["rule"] == "R12" for f in r.json()["detail"])
     assert client.get(NUSRAT, headers=boss).json()["plan_maker"]["id"] == "rafiq"
-    r = client.post(f"{NUSRAT}/cover/approve", headers=as_("farzana"))
+    r = approve(client, f"{NUSRAT}", as_("farzana"))
     assert r.status_code == 200, r.json()
     assert r.json()["status"] == "active"
 
@@ -98,7 +98,9 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
         if i["outcome"] == "stays_with_cover" and i["employee_agreed"] is None
     )
     view = client.post(
-        f"/api/v1/return-items/{blocked['id']}/decision", headers=me, json={"decision": "return"}
+        f"/api/v1/return-items/{blocked['id']}/decision",
+        headers=me,
+        json={"decision": "return", "revision": blocked["revision"]},
     ).json()
     assert view["can_close"] is True
     assert client.post(f"{NUSRAT}/close", headers=boss).json()["status"] == "closed"

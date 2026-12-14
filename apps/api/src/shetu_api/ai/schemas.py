@@ -29,11 +29,13 @@ class ExtractedDuty(BaseModel):
     detail: str
     frequency: Frequency
     hours_per_week: float = Field(ge=0, le=40, description="Average hours a week, estimated.")
-    evidence: Literal["said", "documented", "suggested"]
+    # Asked for before the label and always present: the model finds the words first, then says
+    # where they are from. With the label first it often left the quote out.
     quote: str | None = Field(
-        default=None,
-        description="Exact words from the employee for 'said'; null otherwise.",
+        description="The source's exact words: the employee's for 'said', the job description "
+        "line for 'documented'. Null only for 'suggested'.",
     )
+    evidence: Literal["said", "documented", "suggested"]
     signs_up_to_bdt: int | None = Field(
         default=None,
         description="Only if a source states an approval or signing amount for this duty, in "

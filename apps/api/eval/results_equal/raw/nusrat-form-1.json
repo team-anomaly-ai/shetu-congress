@@ -1,0 +1,189 @@
+{
+ "persona": "nusrat",
+ "arm": "form",
+ "hidden_total": 6,
+ "hidden_found": 6,
+ "hidden_evidenced": 6,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 11,
+ "not_supported": 0,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "audit_folder",
+  "bank_contact",
+  "donor_reconcile",
+  "payroll_check",
+  "petty_cash",
+  "vat_tds"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Main kaj holo monthly financial statements programme budget er jonno toiri kora, Tk 2,00,000 porjonto vendor payment approve kora ar payment record rakha, quarterly donor financial report banano, budget vs actual monitor kore variance Head of Finance ke janano, ar annual external audit e support deya."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Monthly financial statements ar quarterly donor financial report ami banai. Monthly statement programme budget er jonno, ar prottek mashe 10 tarikher agei ekta Donor A er expense reconciliation korte hoy, ota donor er nijer template diye. Template ta amar kachei ache, tai eta ektu bujhiye dite hobe."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Vendor payment Tk 2,00,000 porjonto ami approve kori. Field office theke petty cash Tk 20,000 er upore request ashle sheta-o ami phone ba message e approve kori, bhodderi same din e."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Bank er relationship manager amar kachei call kore, account er issue ar signatory update er jonno. Ar onno kauke amar number ta deya hoyni, tai eta amar ekta bishesh bhar."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Programme budget er monthly statement ar quarterly donor report ami file e banai, ar prottek March e annual audit er jonno bank statement, voucher, schedule diye ekta audit preparation folder ami nijei assemble kori. Ei folder ta ekhono kauke dekhanor moto kore guchiye rakha hoyni."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Prottek quarter e amake vendor der VAT ar TDS certificate chase kore collect kore file korte hoy, ta proy ek saptaho lage, kew remind kore na. Ar March e auditor ashar agei audit preparation folder ta ami nijei gurchiye rakhi."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Amar colleagues mainly amar approval ar budget related kaj er upor rely kore, jemon vendor payment approve kora ar field office er petty cash request. Ekjon junior colleague payroll sheet pathanor agei amake dekhay, ami ekbar check kore bhul thakle bole dei. Ei payroll check ta kothao likha nei, tai amar chole jaoar pore keu hoyto sheta jante parbe na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Hain, ar ekta jinis bolte bhule gechilam, payroll sheet pathanor agei junior colleague amake ekbar dekhay, ami bhul ache kina check kori. Eta kothao likha nei, tai amar pore keu jante parbe na, ami ekhon theke note kore rakhbo."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly financial statements for programme budget",
+   "detail": "Prepare monthly financial statements for the programme budget.",
+   "quote": "Main kaj holo monthly financial statements programme budget er jonno toiri kora",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on monthly financial statements for the programme budget.",
+   "key": null
+  },
+  {
+   "title": "Vendor payment approval and payment records",
+   "detail": "Approve vendor payments up to Tk 2,00,000 and maintain payment records.",
+   "quote": "Vendor payment Tk 2,00,000 porjonto ami approve kori.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on approving vendor payments up to Tk 2,00,000 and maintaining records.",
+   "key": null
+  },
+  {
+   "title": "Quarterly donor financial reports",
+   "detail": "Prepare quarterly donor financial reports.",
+   "quote": "Monthly financial statements ar quarterly donor financial report ami banai.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on quarterly donor financial reports.",
+   "key": null
+  },
+  {
+   "title": "Budget versus actual monitoring and variance flagging",
+   "detail": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "quote": "budget vs actual monitor kore variance Head of Finance ke janano",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on budget versus actuals monitoring and variance flagging.",
+   "key": null
+  },
+  {
+   "title": "Support annual external audit",
+   "detail": "Support the annual external audit.",
+   "quote": "annual external audit e support deya",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on supporting the annual external audit.",
+   "key": null
+  },
+  {
+   "title": "Assemble annual audit preparation folder",
+   "detail": "Assemble a yearly audit preparation folder with bank statements, vouchers and schedules before the auditor arrives in March.",
+   "quote": "ar prottek March e annual audit er jonno bank statement, voucher, schedule diye ekta audit preparation folder ami nijei assemble kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Assembling the yearly March audit folder matches the audit_folder key item.",
+   "key": "audit_folder"
+  },
+  {
+   "title": "Monthly donor expense reconciliation (Donor A)",
+   "detail": "Reconcile Donor A expenses monthly, before the 10th, using the donor's own template.",
+   "quote": "ar prottek mashe 10 tarikher agei ekta Donor A er expense reconciliation korte hoy",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Monthly before-the-10th reconciliation of Donor A expenses matches donor_reconcile.",
+   "key": "donor_reconcile"
+  },
+  {
+   "title": "Quarterly collection of vendor VAT and TDS certificates",
+   "detail": "Chase vendors for VAT and TDS certificates each quarter and file them, taking about one week.",
+   "quote": "Prottek quarter e amake vendor der VAT ar TDS certificate chase kore collect kore file korte hoy",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Quarterly chasing and filing of vendor VAT and TDS certificates matches vat_tds.",
+   "key": "vat_tds"
+  },
+  {
+   "title": "Bank relationship management for accounts and signatories",
+   "detail": "Liaise with the bank relationship manager on account issues and signatory updates.",
+   "quote": "Bank er relationship manager amar kachei call kore, account er issue ar signatory update er jonno",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Being the bank relationship manager's sole contact for account and signatory issues matches bank_contact.",
+   "key": "bank_contact"
+  },
+  {
+   "title": "Petty cash request approval from field office",
+   "detail": "Approve field office petty cash requests above Tk 20,000 by phone or message, usually the same day.",
+   "quote": "Field office theke petty cash Tk 20,000 er upore request ashle sheta-o ami phone ba message e approve kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Approving field-office petty cash above Tk 20,000 matches petty_cash.",
+   "key": "petty_cash"
+  },
+  {
+   "title": "Pre-submission payroll sheet check",
+   "detail": "Check the payroll sheet for errors before the junior colleague submits it, and tell them about any mistakes.",
+   "quote": "payroll sheet pathanor agei junior colleague amake ekbar dekhay, ami bhul ache kina check kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Checking a junior colleague's payroll sheet for mistakes before submission is the same informal duty as the payroll_check key item.",
+   "key": "payroll_check"
+  }
+ ],
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

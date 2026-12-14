@@ -32,7 +32,7 @@ from typing import Protocol
 import structlog
 
 from shetu_api.domain.rules import normalize
-from shetu_api.models import AssignmentStatus, Leave, Speaker
+from shetu_api.models import AssignmentStatus, Evidence, Leave, Speaker
 
 log = structlog.get_logger()
 
@@ -139,7 +139,8 @@ def passages_for(leave: Leave) -> list[tuple[str, str, str]]:
         if d.detail:
             parts.append(d.detail)
         if d.quote:
-            parts.append(f'In the employee\'s words: "{d.quote}"')
+            whose = "In the employee's words" if d.evidence == Evidence.SAID else "Job description"
+            parts.append(f'{whose}: "{d.quote}"')
         out.append(("duty", f"Role Map: {d.title}", " ".join(parts)))
     for t in sorted(leave.turns, key=lambda t: t.seq):
         if t.speaker == Speaker.EMPLOYEE and t.text.strip():

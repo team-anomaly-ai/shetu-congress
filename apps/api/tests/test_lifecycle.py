@@ -1,14 +1,14 @@
 """A leave moves one way: planning, active, returning, closed. These tests try to break that."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from shetu_api.db import get_sessionmaker
-from shetu_api.models import Leave, ReturnItem
-from tests.conftest import as_
+from shetu_api.models import Leave, LeaveStatus, ReturnItem
+from tests.conftest import approve, as_
 
 API = "/api/v1/leaves"
 NUSRAT = f"{API}/leave-nusrat"
@@ -30,7 +30,7 @@ def _proposed(client: TestClient, karim_hours: float = 40) -> dict[str, Any]:
 
 def _approved(client: TestClient) -> dict[str, Any]:
     _proposed(client)
-    r = client.post(f"{NUSRAT}/cover/approve", headers=as_("farzana"))
+    r = approve(client, f"{NUSRAT}", as_("farzana"))
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -94,15 +94,20 @@ def test_a_change_is_decided_once(client: TestClient) -> None:
     assert kept["status"] == "approved"
 
 
-def test_an_open_change_can_only_be_rejected_once_the_leave_is_over(client: TestClient) -> None:
+def test_the_return_waits_until_every_reported_change_is_decided(client: TestClient) -> None:
     _approved(client)
     boss = as_("rafiq")
     text = {"text": "Ami ar donor reconciliation korte parbo na"}
     change = client.post(f"{NUSRAT}/changes", headers=as_("karim"), json=text).json()
-    client.post(f"{NUSRAT}/demo/fast-forward", headers=boss)
+    r = client.post(f"{NUSRAT}/demo/fast-forward", headers=boss)
+    assert r.status_code == 409 and "open changes" in r.json()["detail"]
     decide = f"/api/v1/changes/{change['id']}/decision"
-    assert client.post(decide, headers=boss, json={"approve": True}).status_code == 409
     assert client.post(decide, headers=boss, json={"approve": False}).status_code == 200
+    assert client.post(f"{NUSRAT}/demo/fast-forward", headers=boss).status_code == 200
+    # The return is being prepared, not over: a late change is decided like any other.
+    late = client.post(f"{NUSRAT}/changes", headers=as_("karim"), json=text).json()
+    decide = f"/api/v1/changes/{late['id']}/decision"
+    assert client.post(decide, headers=boss, json={"approve": True}).status_code == 200
 
 
 def test_another_answer_after_cover_is_proposed_does_not_copy_the_role_map(
@@ -117,7 +122,7 @@ def test_another_answer_after_cover_is_proposed_does_not_copy_the_role_map(
 
 
 def test_an_empty_plan_cannot_be_approved(client: TestClient) -> None:
-    r = client.post(f"{API}/leave-arif/cover/approve", headers=as_("nasrin"))
+    r = approve(client, f"{API}/leave-arif", as_("nasrin"))
     assert r.status_code == 409 and "Role Map" in r.json()["detail"][0]["message"]
 
 
@@ -130,7 +135,7 @@ def test_someone_away_at_the_same_time_cannot_be_given_cover(client: TestClient)
     )
     r5 = next(f for f in r.json()["findings"] if f["rule"] == "R5")
     assert not r5["ok"] and "Farhana" in r5["message"]
-    assert client.post(f"{NUSRAT}/cover/approve", headers=as_("farzana")).status_code == 409
+    assert approve(client, f"{NUSRAT}", as_("farzana")).status_code == 409
 
 
 def test_a_colleague_back_before_the_cover_starts_is_not_blocked(client: TestClient) -> None:
@@ -146,3 +151,69 @@ def test_a_colleague_back_before_the_cover_starts_is_not_blocked(client: TestCli
         json={"cover_person_id": "farhana"},
     )
     assert next(f for f in r.json()["findings"] if f["rule"] == "R5")["ok"]
+
+
+def test_an_approval_is_for_the_plan_that_was_read(client: TestClient) -> None:
+    _proposed(client)
+    hr = as_("farzana")
+    seen = client.get(NUSRAT, headers=hr).json()
+    assert client.get(NUSRAT, headers=hr).json()["plan_version"] == seen["plan_version"]
+
+    body = {"hours_per_week": seen["duties"][0]["hours_per_week"] + 1}
+    client.patch(f"/api/v1/duties/{seen['duties'][0]['id']}", headers=as_("nusrat"), json=body)
+    old = {"plan_version": seen["plan_version"]}
+    r = client.post(f"{NUSRAT}/cover/approve", headers=hr, json=old)
+    assert r.status_code == 409 and "changed since you opened it" in r.json()["detail"]
+    assert _status(client, NUSRAT) == "planning"
+    assert client.post(f"{NUSRAT}/cover/approve", headers=hr).status_code == 422
+    assert approve(client, NUSRAT, hr).status_code == 200
+
+
+def _move_end(client: TestClient, end: date, who: str = "rafiq") -> Any:
+    return client.put(f"{NUSRAT}/end", headers=as_(who), json={"ends_on": end.isoformat()})
+
+
+def test_a_longer_leave_keeps_its_cover_and_asks_approval_for_the_added_days(
+    client: TestClient,
+) -> None:
+    before = _approved(client)
+    old = date.fromisoformat(before["ends_on"])
+    plan = _move_end(client, old + timedelta(days=28)).json()
+    approved = [a for a in plan["assignments"] if a["status"] == "approved"]
+    added = [a for a in plan["assignments"] if a["status"] == "proposed"]
+    assert len(approved) == len(added) == len(before["assignments"])
+    assert {a["ends_on"] for a in approved} == {old.isoformat()}
+    assert {a["starts_on"] for a in added} == {(old + timedelta(days=1)).isoformat()}
+    assert {(a["duty_id"], a["cover_person_id"]) for a in added} == {
+        (a["duty_id"], a["cover_person_id"]) for a in approved
+    }
+    done = approve(client, NUSRAT, as_("farzana"))
+    assert done.status_code == 200, done.text
+    assert all(a["status"] == "approved" for a in done.json()["assignments"])
+
+
+def test_a_shorter_leave_ends_its_cover_with_it(client: TestClient) -> None:
+    old = date.fromisoformat(_approved(client)["ends_on"])
+    _move_end(client, old + timedelta(days=28))
+    end = old - timedelta(days=14)  # the added days go, the rest is cut short
+    plan = _move_end(client, end).json()
+    assert {(a["ends_on"], a["status"]) for a in plan["assignments"]} == {
+        (end.isoformat(), "approved")
+    }
+    assert all(f["ok"] for f in plan["findings"] if f["rule"] in ("R3", "R6"))
+
+
+def test_only_the_manager_moves_the_end_and_within_limits(client: TestClient) -> None:
+    plan = _approved(client)
+    start, old = date.fromisoformat(plan["starts_on"]), date.fromisoformat(plan["ends_on"])
+    for who in ("nusrat", "farzana", "karim"):
+        assert _move_end(client, old + timedelta(days=7), who).status_code == 403
+    assert _move_end(client, start + timedelta(days=5)).status_code == 422
+    assert _move_end(client, start + timedelta(days=6)).status_code == 200
+    assert _move_end(client, start + timedelta(days=730)).status_code == 422
+    with get_sessionmaker()() as s:
+        leave = s.get(Leave, "leave-nusrat")
+        assert leave is not None
+        leave.status = LeaveStatus.CLOSED
+        s.commit()
+    assert _move_end(client, old).status_code == 409

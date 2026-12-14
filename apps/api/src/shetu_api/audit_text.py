@@ -78,6 +78,24 @@ def sentence(
         case "handover_question_escalated":
             why = f": {detail['reason']}" if detail.get("reason") else ""
             return f"{actor} asked {question}. It was not answered{why}."
+        case "demo.jumped":
+            day = f", {detail['to']}" if detail.get("to") else ""
+            script = " The first answers were scripted." if detail.get("scripted", True) else ""
+            return f"{actor} jumped to the return day{day} (demo).{script}"
+        case "return.opened":
+            n = detail.get("changed")
+            more = f"; {_count(n, 'duty')} changed during the leave." if n else "."
+            return f"{actor} opened the return check{more}"
+        case "return.proposed":
+            what = {
+                "returns": f"returned {duty} to the employee unchanged",
+                "changed": f"marked {duty} as changed",
+                "stays_with_cover": f"proposed that {duty} stays with {person}",
+                "extended": f"proposed that {person} keeps {duty} until {detail.get('until')}",
+            }.get(str(detail.get("outcome")), f"proposed a change to {duty}")
+            return f"{actor} {what}."
+        case "return.dispute":
+            return f"{actor} disputed the proposal for {duty}."
         case "return.needs_set":
             if "weeks" in detail:
                 return f"{actor} set a lighter start of {_count(detail['weeks'], 'week')}."
@@ -89,9 +107,15 @@ def sentence(
         case "return.phasing_approved":
             return f"{actor} approved the lighter start."
         case "return.agree":
-            return f"{actor} agreed that {duty} stays with cover."
+            return f"{actor} agreed to the proposal for {duty}."
         case "return.return":
             return f"{actor} took {duty} back."
+        case "leave.end_changed":
+            return f"{actor} moved the last day from {detail.get('before')} to {detail.get('ends_on')}."
         case "leave.closed":
-            return f"{actor} closed the leave."
+            simulated = detail.get("demo_today")
+            when = f" on the simulated day {simulated} (demo)" if simulated else ""
+            gaps = detail.get("cover_open")
+            left = f" {_count(len(gaps), 'duty')} had days without approved cover." if gaps else ""
+            return f"{actor} closed the leave{when}.{left}"
     return f"{actor}: {action.replace('.', ' ').replace('_', ' ')}."

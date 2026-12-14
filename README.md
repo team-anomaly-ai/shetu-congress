@@ -199,18 +199,18 @@ Every rule is a pure Python function in [`apps/api/src/shetu_api/domain/rules.py
 
 | Rule | Name | Checks |
 |---|---|---|
-| **R1** | Quote check | A duty marked "said" quotes words that really appear in the interview (after Unicode normalization). Otherwise it is downgraded to "suggested" and flagged |
+| **R1** | Quote check | A duty marked "said" quotes the interview and one marked "documented" quotes the job description, word for word (after Unicode normalization). Otherwise it is downgraded to "suggested" and flagged, so the employee is asked |
 | **R2** | Employee confirmation | Suggested duties count only after the employee confirms them |
 | **R3** | Full coverage | Every confirmed duty has an approved owner for every day of the leave; gaps are reported by date |
 | **R4** | Capacity | No cover person carries more weekly hours than they said they can spare in total. Approved cover and phased returns on other leaves count first, compared day by day |
 | **R5** | Nothing sent during leave | Nothing is assigned to someone while they are away: the person on leave, or a colleague whose own leave overlaps the cover |
 | **R6** | Every assignment ends | Temporary assignments end by the return date plus a handback window (14 days by default) |
 | **R7** | Fresh facts | Availability answers older than 30 days must be asked again before a plan that uses them is approved |
-| **R8** | Return guard | A duty that stays with a colleague without the employee's agreement blocks the leave from closing, and so does a duty with no return decision |
+| **R8** | Return guard | A duty that stays with a colleague, changed, or comes back later blocks the leave from closing until the employee agrees, and so does a disputed duty or one with no return decision. A leave closes only once the employee is due back; for an earlier return the manager moves the last day first |
 | **R9** | Approval | Only the leave's manager (or HR, for a plan) can approve; every approval is written to the audit log |
 | **R10** | Signing authority | A duty that needs a signature (for example approving payments up to Tk 2,00,000) goes only to someone allowed to sign that amount |
 | **R11** | Return fit | At return the employee may ask for a lighter start (hours, weeks, no travel). What comes back on day one must fit; Shetu suggests which duties stay with their cover colleague a few weeks longer, the employee accepts and the manager approves. The colleagues must be at work on those days, have the hours by a recent answer and be allowed to sign (R4, R5, R7, R10). Never asks why |
-| **R12** | Maker and checker | The person who prepared a cover plan (proposed it or changed an assignment) cannot approve it. A different person, the manager or HR, must |
+| **R12** | Maker and checker | Anyone who prepared the cover that waits for approval (proposed it, changed an assignment or moved the last day, which proposes cover for the added days) cannot approve it. A different person, the manager or HR, must |
 
 ---
 
@@ -231,7 +231,7 @@ The model does seven narrow jobs, called by ordinary code rather than an agent f
 **Retrieval for Ask the handover.** Code, not the model, finds the passages: BM25 keyword search over the leave's Role Map, interview, job description and cover plan, helped by the context lines above (Contextual Retrieval). For signed-in users a small knowledge graph, built in memory from the leave's own records, adds who covers each duty. A meaning search with embeddings can be switched on; it is off by default. There is no vector or graph database.
 
 - **Schema-constrained output.** Every reply must validate against a Pydantic model in [`ai/schemas.py`](apps/api/src/shetu_api/ai/schemas.py). An invalid reply moves to the next model in the chain, and the call is retried once; after that it returns a clear error, never bad data.
-- **Grounding.** "Said" duties must carry the employee's exact words, and R1 verifies them against the transcript.
+- **Grounding.** "Said" duties must carry the employee's exact words and "documented" duties the line of the job description. R1 verifies that the words exist; whether they describe the duty is for the people who see them side by side.
 - **Cited or refused.** A handover answer must cite a passage that was really retrieved, or it is refused and recorded for the manager.
 - **References, not free text.** The planner refers to duties by short refs and to people by known ids; unknown ids are discarded.
 - **Automatic fallback.** If the main provider is overloaded, rate-limited or down, the gateway retries on the next one in `SHETU_AI_FALLBACK`, so a live demo survives an outage.
@@ -438,6 +438,8 @@ shetu-congress/
 │   │   │   ├── models.py            SQLAlchemy models
 │   │   │   ├── routes.py            HTTP API (v1) and permissions
 │   │   │   ├── services.py          Use cases
+│   │   │   ├── returns.py           The return: open, propose, answer, close
+│   │   │   ├── return_items.py      Keeps the return decisions true when the leave changes
 │   │   │   ├── status_page.py       Status and health pages for browsers
 │   │   │   ├── seed.py              Synthetic people and leaves
 │   │   │   └── seed_history.py      Synthetic history for the manager view
@@ -483,23 +485,26 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `POST` | `/leaves/{id}/cover/propose` | manager | AI cover proposal |
 | `PUT` | `/leaves/{id}/availability/{person}` | manager | Record spare hours |
 | `PATCH` | `/assignments/{id}` | manager | Change who holds a duty |
-| `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve; `409` with failing rules if any rule fails |
+| `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve the plan that was read (`plan_version`); `409` if it changed since, or with the failing rules |
+| `PUT` | `/leaves/{id}/end` | manager | Move the last day until the leave closes (for an early return: yesterday at the earliest); added days wait for approval with the same colleague proposed, and later restarts are agreed again |
 | `GET` | `/leaves/{id}/outbox` | manager, HR | The messages cover colleagues would be sent, with their links |
 | `POST` | `/leaves/{id}/ask` | participants, HR | Ask the handover |
-| `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change |
-| `POST` | `/changes/{id}/decision` | manager | Approve or reject a change |
+| `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change, from the approval of the plan until the leave closes |
+| `POST` | `/changes/{id}/decision` | manager | Approve or reject a change; an approved change to a duty also updates the return check and asks the employee |
 | `GET` | `/leaves/{id}/away` | employee, manager, HR | Changes and unanswered questions, once the leave is over |
 | `GET` | `/leaves/{id}/return` | participants, HR | Return check, R8 and R11 results |
 | `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |
-| `POST` | `/return-items/{id}/decision` | employee | Agree a duty stays, or take it back |
+| `POST` | `/leaves/{id}/return/open` | manager | Open the return check in the last days of the leave; `409` earlier or with undecided changes |
+| `POST` | `/return-items/{id}/proposal` | manager | Propose what happens to a duty: unchanged, changed, later, or with a colleague |
+| `POST` | `/return-items/{id}/decision` | employee | Agree, take the duty back, or dispute the proposal |
 | `PUT` | `/leaves/{id}/return/needs` | employee | Hours, weeks and travel for a lighter start |
 | `POST` | `/leaves/{id}/return/phase` | employee | Accept the suggested phased return |
 | `POST` | `/leaves/{id}/return/phase/approve` | manager | Approve the phased return |
-| `POST` | `/leaves/{id}/close` | manager | Close; `409` while the return guard fails |
+| `POST` | `/leaves/{id}/close` | manager | Close; `409` before the employee is due back, while the return guard fails or while a change is undecided |
 | `GET` | `/cover/{token}` | signed cover link | The colleague's own duties |
 | `POST` | `/cover/{token}/ask` | signed cover link | Ask the handover |
 | `POST` | `/cover/{token}/changes` | signed cover link | Report a change to their own duties |
-| `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Jump to the return day |
+| `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Put this one leave on its return day, marked as a demo date; opens the return with scripted proposals if it is not open yet |
 | `POST` | `/demo/reset` | HR (demo mode) | Restore the synthetic demo data |
 | `GET` | `/healthz` | anyone, outside `/api/v1` | Database and AI checks, version, uptime. HTML for browsers, JSON otherwise (`503` when degraded) |
 
@@ -538,7 +543,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 14 December 2026 there are 179 API tests and 30 browser tests. Six API tests need PostgreSQL (people who act on one leave at the same moment); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
+On 15 December 2026 there are 273 API tests and 33 browser tests. 28 API tests need PostgreSQL (people who act on one leave at the same moment, and the migration of return decisions); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 

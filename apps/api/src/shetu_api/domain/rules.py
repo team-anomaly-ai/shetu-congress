@@ -93,41 +93,74 @@ class ReturnFact:
     duty_id: str
     title: str
     stays_with_cover: bool
-    employee_agreed: bool | None
+    employee_agreed: bool | None  # None: not answered. False: the employee disputes it.
+    needs_answer: bool = False  # something else differs from the original job: how, or when
 
 
 # --- R1 ------------------------------------------------------------------------------------------
 
 _WS = re.compile(r"\s+")
+_SAME = {
+    **dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2212"), "-"),
+    **dict.fromkeys(map(ord, "\u201c\u201d"), '"'),
+    **dict.fromkeys(map(ord, "\u2018\u2019"), "'"),
+    **dict.fromkeys(map(ord, "\u200b\u200c\u200d\ufeff")),
+}
 QUOTE_MARKS = "\"'\u201c\u201d\u2018\u2019"  # straight and curly quotes
 
 
 def normalize(text: str) -> str:
-    """Normalize for quote matching: Unicode NFKC, case-folded, whitespace collapsed."""
-    folded = unicodedata.normalize("NFKC", text).casefold()
+    """Normalize for quote matching: Unicode NFKC, case-folded, whitespace collapsed, one kind of
+    dash and quote mark, no invisible characters (Bangla text often carries joiners)."""
+    folded = unicodedata.normalize("NFKC", text).casefold().translate(_SAME)
     return _WS.sub(" ", folded).strip().strip(QUOTE_MARKS)
 
 
-def quote_is_grounded(quote: str | None, transcript: str) -> bool:
-    if not quote or not quote.strip():
+def quote_is_grounded(quote: str | None, source: str) -> bool:
+    """The quote's words stand in the source, in that order. One word alone is no evidence, unless
+    it is a whole line of the source."""
+    words = normalize(quote or "").rstrip(".,;:।")
+    if not words:
         return False
-    return normalize(quote) in normalize(transcript)
+    if " " not in words:
+        return words in {normalize(ln).strip(" -•.") for ln in source.splitlines()}
+    # Whole words only. The regex \w misses Bangla vowel signs, so a letter or a mark counts as a word.
+    text = f" {normalize(source)} "
+    at = text.find(words)
+    while at != -1:
+        if not (_in_word(text[at - 1]) or _in_word(text[at + len(words)])):
+            return True
+        at = text.find(words, at + 1)
+    return False
 
 
-def check_quotes(duties: Iterable[DutyFact], transcript: str) -> list[Finding]:
-    """R1: a duty marked 'said' must quote words that really appear in the transcript."""
-    findings = []
-    for d in duties:
-        if d.evidence != "said":
-            continue
-        ok = quote_is_grounded(d.quote, transcript)
-        msg = (
-            f"Quote for “{d.title}” found in the interview."
-            if ok
-            else f"Quote for “{d.title}” is not in the interview. Downgraded to suggested."
-        )
-        findings.append(Finding(Rule.R1_QUOTE, ok, msg, (d.id,)))
-    return findings
+def _in_word(char: str) -> bool:
+    return unicodedata.category(char)[0] in "LMN"
+
+
+def check_evidence(
+    claimed: str, quote: str | None, transcript: str, job_description: str
+) -> tuple[str, str | None, str | None]:
+    """R1: (evidence, quote, flag) for a duty the model extracted. "said" needs the employee's
+    words and "documented" a line of the job description. Words found in the other source only are
+    labelled by where they really are. Words found nowhere make the duty a suggestion, which the
+    employee has to answer (R2).
+
+    This proves that the words exist, not that they describe the duty: the words are shown next to
+    it so that a person can judge that.
+    """
+    if claimed == "suggested":
+        return "suggested", None, None
+    said = quote_is_grounded(quote, transcript)
+    written = quote_is_grounded(quote, job_description)
+    if claimed == "said" and said:
+        return "said", quote, None
+    if written:
+        return "documented", quote, None
+    if said:
+        return "said", quote, None
+    where = "interview" if claimed == "said" else "job description"
+    return "suggested", None, f"Quote not found in the {where} (R1)."
 
 
 # --- R2 ------------------------------------------------------------------------------------------
@@ -419,27 +452,53 @@ def check_return_complete(duties: Sequence[DutyFact], items: Sequence[ReturnFact
 
 
 def check_return(items: Sequence[ReturnFact]) -> Finding:
-    """R8: nothing moves to someone else for good without the employee's agreement."""
-    moved = [i for i in items if i.stays_with_cover and i.employee_agreed is not True]
-    if not moved:
+    """R8: nothing moves to someone else for good, and no duty comes back different or later,
+    without the employee's agreement."""
+    unsettled = [
+        i for i in items if (i.stays_with_cover or i.needs_answer) and i.employee_agreed is not True
+    ]
+    if not unsettled:
         return Finding(
             Rule.R8_RETURN_GUARD,
             True,
             "Nothing has moved for good without the employee's agreement.",
         )
-    titles = ", ".join(i.title for i in moved)
+    disputed = [i for i in unsettled if i.employee_agreed is False]
+    moved = [i for i in unsettled if i.stays_with_cover and i.employee_agreed is None]
+    waiting = [i for i in unsettled if not i.stays_with_cover and i.employee_agreed is None]
+    groups = (
+        ("Moved for good without the employee's agreement", moved),
+        ("Waiting for the employee's answer", waiting),
+        ("Disputed by the employee", disputed),
+    )
+    parts = [f"{label}: {', '.join(i.title for i in g)}." for label, g in groups if g]
     return Finding(
         Rule.R8_RETURN_GUARD,
         False,
-        f"Moved for good without the employee's agreement: {titles}. The leave cannot close.",
-        tuple(i.duty_id for i in moved),
+        " ".join(parts) + " The leave cannot close.",
+        tuple(i.duty_id for i in unsettled),
     )
 
 
-# --- Plan evaluation -----------------------------------------------------------------------------
+def check_return_due(ends_on: date, today: date) -> Finding:
+    """R8: a leave closes when the employee is due back, not while they are still away, because
+    closing ends the temporary cover. For an earlier return the last day is moved first."""
+    back = ends_on + timedelta(days=1)
+    if today >= back:
+        return Finding(Rule.R8_RETURN_GUARD, True, "The employee is due back.")
+    return Finding(
+        Rule.R8_RETURN_GUARD,
+        False,
+        f"The employee is away until {ends_on:%d %b %Y}, so the leave can close from "
+        f"{back:%d %b %Y}. If they return earlier, change the last day first.",
+    )
 
 
 # --- R11 -----------------------------------------------------------------------------------------
+
+# The longest a duty may stay with its cover person after the leave, with both people agreeing. An
+# approved later restart is the one exception to the hand-back limit of R6.
+MAX_PHASE_WEEKS = 12
 
 TRAVEL_WORDS = ("field", "visit", "travel", "site", "outstation", "tour")
 
@@ -591,7 +650,8 @@ def check_maker_checker(
 ) -> Finding:
     """R12: the person who prepared the cover plan cannot also approve it.
 
-    The maker is whoever last proposed or changed the plan. With no approver given (the plan
+    The maker is anyone who proposed the plan, changed an assignment or moved the last day since
+    the last approval. With no approver given (the plan
     is only being shown) the finding explains the rule; with an approver it blocks self-approval.
     """
     who = (names or {}).get(maker_id or "", "The person who prepared the plan")

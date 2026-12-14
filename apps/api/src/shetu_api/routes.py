@@ -4,6 +4,7 @@ import hmac
 import re
 import time
 from collections.abc import Callable
+from datetime import timedelta
 from functools import partial
 from typing import Annotated
 
@@ -11,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shetu_api import handover_graph, quota, services
+from shetu_api import handover_graph, quota, returns, services
 from shetu_api.ai import tasks
 from shetu_api.ai.gateway import AIError, Gateway, get_embedder, get_gateway
 from shetu_api.ai.schemas import ReturnExplanation
@@ -33,6 +34,7 @@ from shetu_api.models import (
 from shetu_api.quota import check_ai_quota
 from shetu_api.retrieval import search
 from shetu_api.schemas import (
+    ApproveIn,
     AssignmentPatch,
     AuditOut,
     AvailabilityIn,
@@ -49,6 +51,7 @@ from shetu_api.schemas import (
     InterviewLanguageIn,
     InterviewReply,
     LeaveDetail,
+    LeaveEndIn,
     LeaveIn,
     LeaveSummary,
     MandatoryLeaveReport,
@@ -56,12 +59,13 @@ from shetu_api.schemas import (
     PersonOut,
     ReturnDecision,
     ReturnNeedsIn,
+    ReturnProposalIn,
     ReturnView,
     SessionIn,
     SessionOut,
     SourceOut,
 )
-from shetu_api.seed import fast_forward_to_return, reset
+from shetu_api.seed import reset
 
 router = APIRouter(prefix="/api/v1")
 GatewayDep = Annotated[Gateway, Depends(get_gateway)]
@@ -75,11 +79,22 @@ def _leave(session: SessionDep, leave_id: str) -> Leave:
 
 
 def _ai[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
-    """Run a step that calls the model; a model failure becomes a 502 with a clear message."""
+    """Run a step that calls the model; a model failure becomes a 502 with a clear message, and a
+    plan that someone else changed meanwhile a 409."""
     try:
         return fn(*args, **kwargs)
     except AIError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The AI step failed: {exc}") from exc
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+def _step[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
+    """Run a step of the return; one that does not fit the state becomes a 409 with its reason."""
+    try:
+        return fn(*args, **kwargs)
+    except returns.ReturnConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 def _manager(leave: Leave, me: Person) -> None:
@@ -108,9 +123,14 @@ def _planning(leave: Leave) -> None:
 
 
 def _plan_open(leave: Leave) -> None:
-    """The cover plan can be changed until the leave is at its return stage."""
-    if leave.status not in (LeaveStatus.PLANNING, LeaveStatus.ACTIVE):
+    """The cover plan can be changed until the leave closes: preparing the return does not end it."""
+    if leave.status == LeaveStatus.CLOSED:
         raise HTTPException(status.HTTP_409_CONFLICT, "The cover plan is closed for changes.")
+
+
+def _reporting(leave: Leave) -> None:
+    if problem := services.report_problem(leave):
+        raise HTTPException(status.HTTP_409_CONFLICT, problem)
 
 
 def _demo_only() -> None:
@@ -198,6 +218,29 @@ def create_leave(body: LeaveIn, session: SessionDep, me: Me) -> LeaveDetail:
     )
     session.commit()
     session.refresh(leave)
+    return services.leave_detail(session, leave)
+
+
+@router.put("/leaves/{leave_id}/end", response_model=LeaveDetail, tags=["Leaves"])
+def change_leave_end(leave_id: str, body: LeaveEndIn, session: SessionDep, me: Me) -> LeaveDetail:
+    """The manager moves the last day, for a leave that gets longer or shorter, also while the return
+    is prepared. Added days need an approved cover plan. For an early return the last day can be
+    yesterday, so that the leave can close today. No reason is asked or stored."""
+    leave = _leave(session, leave_id)
+    _manager(leave, me)
+    services.lock_leave(session, leave)  # not while someone is approving this plan
+    _plan_open(leave)
+    days = (body.ends_on - leave.starts_on).days + 1
+    if days < 7 or days > 730:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "A leave must last between 1 week and 2 years."
+        )
+    if body.ends_on < services.today_for(leave) - timedelta(days=1):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "The last day cannot be earlier than yesterday."
+        )
+    if body.ends_on != leave.ends_on:
+        services.change_end(session, leave, body.ends_on, me)
     return services.leave_detail(session, leave)
 
 
@@ -374,10 +417,7 @@ def cover_propose(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) ->
     _manager(leave, me)
     _planning(leave)  # proposing replaces every assignment, so never on an approved plan
     check_ai_quota(me.id)
-    try:
-        _ai(services.propose_cover, session, gw, leave, me)
-    except services.PlanChangedError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    _ai(services.propose_cover, session, gw, leave, me)
     return services.leave_detail(session, leave)
 
 
@@ -409,9 +449,11 @@ def patch_assignment(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assignment not found.")
     leave = a.duty.leave
     _manager(leave, me)
-    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
-    session.refresh(a)
+    services.lock_leave(session, leave)  # not while someone is approving this plan
     _plan_open(leave)
+    a = session.get(Assignment, assignment_id)
+    if a is None:  # a new proposal replaced the plan in the meantime
+        raise HTTPException(status.HTTP_409_CONFLICT, "The plan changed. Read it again.")
     if body.cover_person_id is not None and body.cover_person_id not in {
         p.id for p in services.team(session, leave)
     }:
@@ -433,11 +475,14 @@ def patch_assignment(
     responses={409: {"model": list[FindingOut]}},
     tags=["Cover plan"],
 )
-def cover_approve(leave_id: str, session: SessionDep, me: Me) -> LeaveDetail:
+def cover_approve(leave_id: str, body: ApproveIn, session: SessionDep, me: Me) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _approver(leave, me)
     _plan_open(leave)
-    failing = services.approve_plan(session, leave, me)
+    try:
+        failing = services.approve_plan(session, leave, me, body.plan_version)
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     if failing:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -465,6 +510,7 @@ def post_change(
         me.id == leave.manager_id or is_cover_on(session, leave, me),
         "Only the manager or a covering colleague can report a change.",
     )
+    _reporting(leave)
     check_ai_quota(me.id)
     change: ChangeRequest = _ai(services.report_change, session, gw, leave, body.text, me)
     return change
@@ -502,24 +548,31 @@ def change_decision(
 
 @router.post("/leaves/{leave_id}/demo/fast-forward", response_model=ReturnView, tags=["Return"])
 def demo_fast_forward(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
-    """Demo only: jump to the return day with scripted outcomes."""
+    """Demo only: put this one leave on its return day. If the return is not open yet, this opens it
+    and plays scripted proposals through the real steps."""
     _demo_only()
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    if leave.status != LeaveStatus.ACTIVE:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Only a leave with an approved plan can jump to its return."
-        )
-    fast_forward_to_return(session, leave)
+    _step(returns.demo_jump, session, leave, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
+
+
+@router.post("/leaves/{leave_id}/return/open", response_model=ReturnView, tags=["Return"])
+def open_return(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
+    """The manager opens the return check during the last days of the leave. It compares the job
+    with what was recorded while the employee was away."""
+    leave = _leave(session, leave_id)
+    _manager(leave, me)
+    _step(returns.open_return, session, leave, me, services.today())
+    return returns.return_view(leave)
 
 
 @router.get("/leaves/{leave_id}/return", response_model=ReturnView, tags=["Return"])
 def get_return(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     leave = _leave(session, leave_id)
     require(can_view(session, leave, me), "You are not part of this leave.")
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/explain", response_model=ReturnExplanation, tags=["Return"])
@@ -532,7 +585,7 @@ def explain_return(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) -
         tasks.explain_return,
         gw,
         employee_name=leave.employee.name,
-        comparison=services.comparison(leave, people),
+        comparison=returns.comparison(leave, people),
     )
     return result
 
@@ -543,10 +596,23 @@ def return_decision(item_id: str, body: ReturnDecision, session: SessionDep, me:
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Return item not found.")
     _employee(item.leave, me)
-    _returning(session, item.leave_id)
-    services.decide_return(session, item, body.decision, me)
+    _step(returns.decide_return, session, item, body.decision, body.note, body.revision, me)
     session.refresh(item.leave)
-    return services.return_view(item.leave)
+    return returns.return_view(item.leave)
+
+
+@router.post("/return-items/{item_id}/proposal", response_model=ReturnView, tags=["Return"])
+def return_proposal(
+    item_id: str, body: ReturnProposalIn, session: SessionDep, me: Me
+) -> ReturnView:
+    """The manager proposes what happens to one duty; the employee then answers."""
+    item = session.get(ReturnItem, item_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Return item not found.")
+    _manager(item.leave, me)
+    _step(returns.propose_return, session, item, body, me)
+    session.refresh(item.leave)
+    return returns.return_view(item.leave)
 
 
 def _returning(session: SessionDep, leave_id: str) -> Leave:
@@ -561,9 +627,9 @@ def put_return_needs(leave_id: str, body: ReturnNeedsIn, session: SessionDep, me
     """The employee says what they can take on at first (hours, how many weeks, travel)."""
     leave = _returning(session, leave_id)
     _employee(leave, me)
-    services.set_return_needs(session, leave, body, me)
+    _step(returns.set_return_needs, session, leave, body, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/phase", response_model=ReturnView, tags=["Return"])
@@ -571,9 +637,9 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     """The employee accepts the suggested phased return; the manager approves it next."""
     leave = _returning(session, leave_id)
     _employee(leave, me)
-    services.apply_phasing(session, leave, me)
+    _step(returns.apply_phasing, session, leave, me)
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
@@ -582,12 +648,12 @@ def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     colleagues who keep a duty longer (R4, R5, R7, R10)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
-    if problem := services.approve_phasing(session, leave, me):
+    if problem := _step(returns.approve_phasing, session, leave, me):
         raise HTTPException(
             status.HTTP_409_CONFLICT, services.findings_out([problem])[0].model_dump()
         )
     session.refresh(leave)
-    return services.return_view(leave)
+    return returns.return_view(leave)
 
 
 @router.post(
@@ -599,7 +665,7 @@ def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 def close(leave_id: str, session: SessionDep, me: Me) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    finding = services.close_leave(session, leave, me)
+    finding = returns.close_leave(session, leave, me)
     if not finding.ok:
         raise HTTPException(
             status.HTTP_409_CONFLICT, services.findings_out([finding])[0].model_dump()
@@ -747,10 +813,7 @@ def cover_change(
 ) -> CoverChangeReply:
     """Report a change from a cover link. It waits for the manager like any other change."""
     leave, person = _cover(session, token)
-    if leave.status in (LeaveStatus.RETURNING, LeaveStatus.CLOSED):
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "This leave has ended, so there is nothing to change."
-        )
+    _reporting(leave)
     check_ai_quota(person.id)
     change: ChangeRequest = _ai(
         services.report_change, session, gw, leave, body.text, person, own_only=True

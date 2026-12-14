@@ -1,0 +1,159 @@
+{
+ "persona": "bank_ops",
+ "arm": "shetu",
+ "hidden_total": 5,
+ "hidden_found": 2,
+ "hidden_evidenced": 2,
+ "recall": 0.4,
+ "recall_evidenced": 0.4,
+ "duties_found": 8,
+ "not_supported": 2,
+ "r1_downgraded": 1,
+ "keys_found": [
+  "cit_signoff",
+  "vault_key"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from the monthly report for the regional office, do you prepare any other report or submission that has its own deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, mainly daily cash and cheque clearing er report gulo, baki ta usual monthly stuff ei. Kono alada deadline wala ta ekhon mone porche na, tobe kichu thakle pore bolbo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Branch e kon kaj ba document shudhu apnar approval ba sign-off er opor depend kore?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Ekta-duita jinish ache jegulo amar sign-off chara jay na, kintu ekhon sob mone porche na. Baki sob usual approval process e cholbe, tobe kichu mone poda matro amake janiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Branch er bairer kon manush ba party shudhu apnar sathe shorasori jogajog koren?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly regional office er theke kichu coordination ache, ar ATM booth er vendor der sathe o kakhono kakhono kotha hoy, kintu seta usual routine ei."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni ki bochhore ba quarter e ekbar hoy emon kono kaj koren, jemon year-end closing ba audit file?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, year-end closing er time e kichu extra kaj thake, ar audit er somoy file gulo ready rakhte hoy, tobe seta usual process ei."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Team er ke ke apnar kache chupchap kono help chay, jemon kono kaj ba jinish niye?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Team er kichu kichu manush ekhon ekhon ei usual clearing ba account opening er kaj niye help chaite pare, tobe ekdom specific kichu ekhon mone porche na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Branch er kono system ba file ache ki jeta shudhu apnar access e khola jay?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, kichu system er access amar naam e set kora ache, tobe seta usual branch operations er moddhe ei, ekhon specific kichu mone porche na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni jodi kal theke ar branch e na ashen, tahole prothome kon kaj ta bhenge jabe?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Sobcheye age vault er second key ta somossa hobe, karon amar chara vault khola jabe na, tarpor Tk 5 lakh er upor cash-in-transit sheet gulo amar ba manager er sign chara van jabe na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Ei porjonto ja bolechen, tar baire ar kono important kaj ki apni mone korte paren?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Na, amar mone hoy ei sob, ar kichu thakle pore janabo."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Daily cash and cheque clearing and reporting",
+   "detail": "Process daily cash and cheque clearing and prepare the clearing reports.",
+   "quote": "mainly daily cash and cheque clearing er report gulo, baki ta usual monthly stuff ei",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on daily cash and cheque clearing.",
+   "key": null
+  },
+  {
+   "title": "Reconcile branch ledgers",
+   "detail": "Reconcile the branch ledgers every day.",
+   "quote": "Reconcile the branch ledgers every day.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on reconciling branch ledgers daily.",
+   "key": null
+  },
+  {
+   "title": "Handle account opening documents",
+   "detail": "Handle account opening documents.",
+   "quote": "Handle account opening documents.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on account opening documents.",
+   "key": null
+  },
+  {
+   "title": "Monthly branch operations report for regional office",
+   "detail": "Prepare the monthly branch operations report for the regional office.",
+   "quote": "Prepare the monthly branch operations report for the regional office.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on the monthly report for the regional office.",
+   "key": null
+  },
+  {
+   "title": "Coordination with regional office and ATM vendors",
+   "detail": "Coordinate with the regional office and occasionally with ATM booth vendors.",
+   "quote": "Mainly regional office er theke kichu coordination ache, ar ATM booth er vendor der sathe o kakhono kotha hoy",
+   "evidence": "suggested",
+   "label": "not_supported",
+   "reason": "Coordination and vendor contact is a different responsibility from the weekly ATM booth cash reconciliation in the key.",
+   "key": null
+  },
+  {
+   "title": "Year-end closing and audit file preparation",
+   "detail": "Extra work during year-end closing and keeping audit files ready.",
+   "quote": "year-end closing er time e kichu extra kaj thake, ar audit er somoy file gulo ready rakhte hoy",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Year-end closing and audit file work matches no key item and no job description line.",
+   "key": null
+  },
+  {
+   "title": "Hold vault second key",
+   "detail": "Hold the second key to the vault.",
+   "quote": "Sobcheye age vault er second key ta somossa hobe",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Holding the second vault key is the same responsibility as the vault_key duty.",
+   "key": "vault_key"
+  },
+  {
+   "title": "Sign-off on cash-in-transit sheets above Tk 5 lakh",
+   "detail": "Sign cash-in-transit sheets above Tk 5 lakh together with the manager.",
+   "quote": "tarpor Tk 5 lakh er upor cash-in-transit sheet gulo amar ba manager er sign chara van jabe na",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing cash-in-transit sheets above Tk 5 lakh is the same duty as cit_signoff.",
+   "key": "cit_signoff"
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

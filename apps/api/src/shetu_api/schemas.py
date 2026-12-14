@@ -6,6 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from shetu_api.ai.schemas import ReturnExplanation
+from shetu_api.domain.rules import MAX_PHASE_WEEKS
 from shetu_api.models import (
     AssignmentStatus,
     ChangeStatus,
@@ -108,6 +109,9 @@ class LeaveSummary(ORM):
     ends_on: date
     handback_days: int
     status: LeaveStatus
+    demo_today: date | None = Field(
+        default=None, description="Demo only: the simulated day this one leave is on."
+    )
 
 
 class FitOut(BaseModel):
@@ -138,6 +142,14 @@ class LeaveDetail(LeaveSummary):
     fit: list[FitOut]
     capacity: list[CapacityOut]
     plan_maker: PersonOut | None = None
+    plan_version: str = Field(description="Changes with the plan. Send it back to approve.")
+    ended: bool = Field(description="The last day has passed: the employee is due back.")
+
+
+class ApproveIn(BaseModel):
+    """Approval is for the plan the approver read, not for whatever it has become since."""
+
+    plan_version: str
 
 
 class ChangeOut(ORM):
@@ -163,18 +175,22 @@ class ReturnItemOut(BaseModel):
     id: str
     duty_id: str
     duty_title: str
+    hours_per_week: float
+    covered_by: list[str] = Field(description="Who held it during the leave, in order.")
     outcome: ReturnOutcome
     holder_id: str | None
     note: str
-    employee_agreed: bool | None
+    employee_agreed: bool | None = Field(description="Null: not answered. False: disputed.")
+    employee_note: str
     phase_until: date | None
+    revision: int = Field(description="Send it back with a proposal or an answer.")
 
 
 class ReturnNeedsIn(BaseModel):
     """What the employee can take on at first. Optional, and never asks why."""
 
     hours_per_week: float | None = Field(default=None, ge=0, le=60)
-    phase_weeks: int = Field(default=0, ge=0, le=12)
+    phase_weeks: int = Field(default=0, ge=0, le=MAX_PHASE_WEEKS)
     no_travel: bool = False
 
 
@@ -187,8 +203,14 @@ class PhaseSuggestionOut(BaseModel):
 
 class ReturnView(BaseModel):
     items: list[ReturnItemOut]
+    opens_on: date
+    open_problem: str | None = Field(description="Why the return check cannot open today.")
     finding: FindingOut
     can_close: bool
+    close_problem: str | None = Field(description="Why the leave cannot close now.")
+    cover_open: list[str] = Field(
+        description="Duties with days of the leave that have no approved cover."
+    )
     needs: ReturnNeedsIn | None
     first_weeks_hours: float
     fit: FindingOut
@@ -248,7 +270,23 @@ class ChangeDecision(BaseModel):
 
 
 class ReturnDecision(BaseModel):
-    decision: Literal["agree", "return"]
+    """agree: to the proposal. return: the duty comes back as it was. dispute: say what is wrong."""
+
+    decision: Literal["agree", "return", "dispute"]
+    note: str = Field(default="", max_length=1000)
+    revision: int
+
+
+class ReturnProposalIn(BaseModel):
+    """What the manager proposes for one duty. Anything but "returns" needs the employee's answer."""
+
+    outcome: Literal["returns", "changed", "stays_with_cover", "extended"]
+    holder_id: str | None = Field(
+        default=None, description="Who keeps it. Default: whoever covered it last."
+    )
+    until: date | None = Field(default=None, description="For extended: the day it comes back.")
+    note: str = Field(default="", max_length=1000)
+    revision: int
 
 
 __all__ = ["ReturnExplanation"]
@@ -288,6 +326,12 @@ class LeaveIn(BaseModel):
     starts_on: date
     ends_on: date
     job_description: str = Field(default="", max_length=4000)
+
+
+class LeaveEndIn(BaseModel):
+    """A new last day of the leave. Nothing asks why it moved."""
+
+    ends_on: date
 
 
 class MandatoryLeaveRow(BaseModel):

@@ -42,8 +42,12 @@ def pg(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
 
 
 def _during_the_proposal(monkeypatch: pytest.MonkeyPatch, act: Callable[[Session], None]) -> None:
-    """Run `act` in its own transaction while the model writes a proposal."""
-    real = tasks.propose_cover
+    _during(monkeypatch, "propose_cover", act)
+
+
+def _during(monkeypatch: pytest.MonkeyPatch, task: str, act: Callable[[Session], None]) -> None:
+    """Run `act` in its own transaction while the model works on a task."""
+    real = getattr(tasks, task)
 
     def slow(*args: Any, **kwargs: Any) -> Any:
         with get_sessionmaker()() as other:
@@ -53,7 +57,7 @@ def _during_the_proposal(monkeypatch: pytest.MonkeyPatch, act: Callable[[Session
             other.commit()
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(tasks, "propose_cover", slow)
+    monkeypatch.setattr(tasks, task, slow)
 
 
 def _plan() -> list[tuple[str, str | None, str]]:
@@ -110,6 +114,20 @@ def test_a_proposal_goes_through_when_nothing_else_happened(
     _during_the_proposal(monkeypatch, lambda s: None)
     assert both.post(f"{NUSRAT}/cover/propose", headers=as_("rafiq")).status_code == 200
     assert not old & {i for i, _, _ in _plan()}
+
+
+@pytest.mark.parametrize("task", ["extract_duties", "next_question"])
+def test_an_answer_cannot_change_a_plan_approved_while_it_was_read(
+    both: TestClient, monkeypatch: pytest.MonkeyPatch, task: str
+) -> None:
+    _proposed(both)
+    duties = both.get(NUSRAT, headers=as_("nusrat")).json()["duties"]
+    _during(monkeypatch, task, _approve)
+    r = both.post(f"{NUSRAT}/interview/reply", headers=as_("nusrat"), json={"text": "ar kichu nai"})
+    assert r.status_code == 409 and "approved in the meantime" in r.json()["detail"]
+    after = both.get(NUSRAT, headers=as_("nusrat")).json()
+    assert after["status"] == "active" and after["duties"] == duties
+    assert after["turns"][-1]["text"] == "ar kichu nai"  # their words are kept
 
 
 @needs_pg

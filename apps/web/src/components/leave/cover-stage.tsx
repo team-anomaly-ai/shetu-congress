@@ -49,7 +49,12 @@ export function CoverStage({
     unwrap(api.POST("/api/v1/leaves/{leave_id}/cover/propose", path)),
   );
   const approve = useLeaveAction(leave.id, me.id, () =>
-    unwrap(api.POST("/api/v1/leaves/{leave_id}/cover/approve", path)),
+    unwrap(
+      api.POST("/api/v1/leaves/{leave_id}/cover/approve", {
+        ...path,
+        body: { plan_version: leave.plan_version }, // the plan on this screen, not a newer one
+      }),
+    ),
   );
   const reassign = useLeaveAction(leave.id, me.id, (v: { id: string; person: string | null }) =>
     unwrap(

@@ -1,0 +1,188 @@
+{
+ "persona": "bank_ops",
+ "arm": "form",
+ "hidden_total": 5,
+ "hidden_found": 5,
+ "hidden_evidenced": 5,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 11,
+ "not_supported": 2,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "atm_reconcile",
+  "central_bank_return",
+  "cit_signoff",
+  "train_new_joiners",
+  "vault_key"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly daily cash and cheque clearing, reconciling the branch ledgers every day, and handling account opening documents. Also the monthly branch operations report that goes to the regional office. Baki kichu lagle bolo, ami ekta ekta kore bujhiye dibo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Monthly branch operations report ta regional office e jay, ekhon ami dekhi report er deadline mostly month er shesh er dike. Ar ekta report ache jeta central bank er monthly return er jonno lage, seta ami ekhon bolbo na, karon seta amar ekhane bhalo kore likhe deya nai, tar jonno tomake alada kore bujhiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Approval/signature er moddhe mainly cash-in-transit sheet ta ami sign kori. Tk 5 lakh er upore hole van ber hoar age amar signature lagbe, ar ei kaj shudhu ami ar manager sign korte pari. Ekhon dekhbe ei bepar e kono gap na rakhe amader dui jonke jeno available thakte hoy."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mainly regional office theke report er byapare contact ashe, ar branch er bahire ekta-dui jaygay theke cash related kaj niye jogajog hoy. Thursday te ami nearest ATM booth er cash-out ta reconcile kori, tai oi somoy oi booth er sathe kaj thake."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Ami mainly cheque clearing software, branch ledger, ar account opening er documents file gulo use kori. Ar ekta purono report system ache, seta shudhu ami cholate jani, ar oi report ta central bank er monthly return e jay, tai seta niye amar sathe alada kore bosho, ami sob step bujhiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Bochhorer shesh e amader branch er annual stock/vault count hoy, ar quarter end e regional office er kichu extra reconciliation thake, ta mostly amar kaj. Ekta kotha bole rakhi, central bank er monthly return er legacy report ta-o amar kaj, ar oi report 15 tarikher moddhe jete hoy, seta ami alada kore bujhiye debo."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Amar team er manush ra mainly amar upor bhorsa kore vault er second key ta amar kache thake, tai ami na thakle vault kholar jonno ekjon key holder lagbe. Ar notun kew join korle prothom ek shopta ami tar sathe boshe cheque clearing software ta shekhai, eta formally kothao likha nai. Tomar jonno most important holo vault key er byapar ta age theke thik kore rakho."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Hyan, ekta kotha bolte bhule gesi: notun joiner der prothom ek shopta ami boshe cheque clearing software shekhai, ta formally kothao likha nai. Ar Tk 5 lakh er upor cash-in-transit sheet er signature ta-o shudhu ami ar manager korte pari, tai oi somoy amar available thaka na thakar byapar ta thik kore rakhte hobe."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Daily cash and cheque clearing",
+   "detail": "Processes the branch's daily cash and cheque clearing.",
+   "quote": "Mainly daily cash and cheque clearing, reconciling the branch ledgers every day, and handling account opening documents.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on daily cash and cheque clearing.",
+   "key": null
+  },
+  {
+   "title": "Daily branch ledger reconciliation",
+   "detail": "Reconciles the branch ledgers every day.",
+   "quote": "reconciling the branch ledgers every day",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on daily branch ledger reconciliation.",
+   "key": null
+  },
+  {
+   "title": "Account opening document handling",
+   "detail": "Handles account opening documents and maintains the account opening document files.",
+   "quote": "Mainly daily cash and cheque clearing, reconciling the branch ledgers every day, and handling account opening documents.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on handling account opening documents.",
+   "key": null
+  },
+  {
+   "title": "Monthly branch operations report to regional office",
+   "detail": "Prepares the monthly branch operations report that goes to the regional office, usually due near month end.",
+   "quote": "Monthly branch operations report ta regional office e jay, ekhon ami dekhi report er deadline mostly month er shesh er dike.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on the monthly branch operations report to the regional office.",
+   "key": null
+  },
+  {
+   "title": "Cash-in-transit sheet sign-off",
+   "detail": "Signs the cash-in-transit sheet. Amounts above Tk 5 lakh need the employee's signature before dispatch, and only the employee and the manager can sign these.",
+   "quote": "Approval/signature er moddhe mainly cash-in-transit sheet ta ami sign kori.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Signing cash-in-transit sheets above Tk 5 lakh is the same responsibility as the cit_signoff key item.",
+   "key": "cit_signoff"
+  },
+  {
+   "title": "Monthly central bank return (legacy report)",
+   "detail": "Handles the legacy report for the central bank monthly return, which must be submitted within the 15th of the month.",
+   "quote": "central bank er monthly return er legacy report ta-o amar kaj, ar oi report 15 tarikher moddhe jete hoy",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Legacy report for central bank monthly return due by the 15th matches the key item.",
+   "key": "central_bank_return"
+  },
+  {
+   "title": "Quarter-end regional office reconciliation",
+   "detail": "Carries out the extra reconciliation the regional office requires at quarter end.",
+   "quote": "quarter end e regional office er kichu extra reconciliation thake, ta mostly amar kaj",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Quarter-end regional reconciliation is not in the key or the written description.",
+   "key": null
+  },
+  {
+   "title": "Weekly ATM cash-out reconciliation",
+   "detail": "Reconciles the cash-out of the nearest ATM booth every Thursday.",
+   "quote": "Thursday te ami nearest ATM booth er cash-out ta reconcile kori",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Weekly Thursday reconciliation of the nearest ATM booth cash-out matches the key item.",
+   "key": "atm_reconcile"
+  },
+  {
+   "title": "Vault second key holding",
+   "detail": "Keeps the second key of the vault so the team can open it. Colleagues rely on this, and no other key holder is needed when the employee is present.",
+   "quote": "amar team er manush ra mainly amar upor bhorsa kore vault er second key ta amar kache thake",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Holding the vault's second key matches the key item.",
+   "key": "vault_key"
+  },
+  {
+   "title": "New joiner cheque clearing software training",
+   "detail": "Trains new joiners on the cheque clearing software during their first week. This is not formally documented.",
+   "quote": "notun kew join korle prothom ek shopta ami tar sathe boshe cheque clearing software ta shekhai",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Informal first-week training of new joiners on clearing software matches the key item.",
+   "key": "train_new_joiners"
+  },
+  {
+   "title": "Annual branch stock and vault count",
+   "detail": "Likely takes part in the annual stock and vault count held at the end of the year.",
+   "quote": null,
+   "evidence": "suggested",
+   "label": "not_supported",
+   "reason": "An annual stock and vault count is not the same responsibility as holding the vault key or any listed key duty.",
+   "key": null
+  }
+ ],
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

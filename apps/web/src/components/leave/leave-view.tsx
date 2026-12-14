@@ -92,6 +92,13 @@ export function LeaveView({ id }: { id: string }) {
         </dl>
       </header>
 
+      {l.demo_today && (
+        <p className="rounded-lg border border-gold/40 bg-gold-soft px-4 py-3 text-[13px] text-gold-ink">
+          <b>Demo date.</b> This leave is shown as if today were {formatDate(l.demo_today)}. Cover hours and
+          absence on every other leave still use the real date.
+        </p>
+      )}
+
       <Bridge stages={stages} selected={selected} onSelect={setPicked} />
 
       {/* The first interview answer can complete the Role Map, which would otherwise swap this

@@ -1,4 +1,5 @@
 import type { ChangeRequest, LeaveDetail, ReturnView } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 import { RULE_NAME } from "@/lib/labels";
 
 export type StageId = "map" | "cover" | "during" | "return";
@@ -24,7 +25,9 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
     leave.assignments.length > 0 && leave.assignments.every((a) => a.status === "approved");
   const coverFail = leave.findings.find((f) => !f.ok && COVER_RULES.has(f.rule));
   const openChanges = changes.filter((c) => c.status === "proposed").length;
-  const atReturn = leave.status === "returning" || leave.status === "closed";
+  // The return is prepared while the leave still runs. Only after the last day is its cover history.
+  const over = leave.status === "closed" || (leave.status === "returning" && leave.ended);
+  const preparing = leave.status === "returning" && !leave.ended;
 
   const map: Stage = !leave.turns.length
     ? {
@@ -50,31 +53,16 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
           note: hasDuties ? `${leave.duties.length} duties mapped` : "Interview in progress",
         };
 
-  const cover: Stage = planApproved
-    ? coverFail
-      ? {
-          id: "cover",
-          label: "Cover plan",
-          verb: "Hold the role",
-          state: "blocked",
-          note: `${coverFail.rule} ${RULE_NAME[coverFail.rule]} failing`,
-        }
-      : {
-          id: "cover",
-          label: "Cover plan",
-          verb: "Hold the role",
-          state: "done",
-          note: `Approved · ${leave.assignments.length} assignments`,
-        }
-    : !leave.assignments.length
-      ? {
-          id: "cover",
-          label: "Cover plan",
-          verb: "Hold the role",
-          state: map.state === "done" ? "active" : "waiting",
-          note: map.state === "done" ? "Ready to propose" : "Waits for the Role Map",
-        }
-      : coverFail
+  const cover: Stage = over
+    ? {
+        id: "cover",
+        label: "Cover plan",
+        verb: "Hold the role",
+        state: "done",
+        note: planApproved ? `Approved · ${leave.assignments.length} assignments` : "Ended with the leave",
+      }
+    : planApproved
+      ? coverFail
         ? {
             id: "cover",
             label: "Cover plan",
@@ -86,27 +74,57 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
             id: "cover",
             label: "Cover plan",
             verb: "Hold the role",
-            state: "active",
-            note: "Ready for approval",
-          };
+            state: "done",
+            note: `Approved · ${leave.assignments.length} assignments`,
+          }
+      : !leave.assignments.length
+        ? {
+            id: "cover",
+            label: "Cover plan",
+            verb: "Hold the role",
+            state: map.state === "done" ? "active" : "waiting",
+            note: map.state === "done" ? "Ready to propose" : "Waits for the Role Map",
+          }
+        : coverFail
+          ? {
+              id: "cover",
+              label: "Cover plan",
+              verb: "Hold the role",
+              state: "blocked",
+              note: `${coverFail.rule} ${RULE_NAME[coverFail.rule]} failing`,
+            }
+          : {
+              id: "cover",
+              label: "Cover plan",
+              verb: "Hold the role",
+              state: "active",
+              note: "Ready for approval",
+            };
 
-  const during: Stage = atReturn
-    ? { id: "during", label: "During leave", verb: "Hold the plan", state: "done", note: "Leave ended" }
-    : leave.status === "active"
+  const during: Stage =
+    leave.status === "closed" || ((over || preparing) && !openChanges)
       ? {
           id: "during",
           label: "During leave",
           verb: "Hold the plan",
-          state: openChanges ? "blocked" : "active",
-          note: openChanges ? `${openChanges} change waiting` : "No open changes",
+          state: "done",
+          note: over ? "Leave ended" : `Away until ${formatDate(leave.ends_on)}`,
         }
-      : {
-          id: "during",
-          label: "During leave",
-          verb: "Hold the plan",
-          state: "waiting",
-          note: "Starts when approved",
-        };
+      : leave.status !== "planning"
+        ? {
+            id: "during",
+            label: "During leave",
+            verb: "Hold the plan",
+            state: openChanges ? "blocked" : "active",
+            note: openChanges ? `${openChanges} change waiting` : "No open changes",
+          }
+        : {
+            id: "during",
+            label: "During leave",
+            verb: "Hold the plan",
+            state: "waiting",
+            note: "Starts when approved",
+          };
 
   const r8 = ret?.finding;
   const back: Stage =
@@ -126,7 +144,11 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
               label: "At return",
               verb: "Guard the return",
               state: "active",
-              note: "Ready to close",
+              note: ret?.can_close
+                ? "Ready to close"
+                : preparing
+                  ? `Being prepared, away until ${formatDate(leave.ends_on)}`
+                  : "Not ready to close",
             }
         : {
             id: "return",

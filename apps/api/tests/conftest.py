@@ -1,6 +1,8 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -39,7 +41,28 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
         yield c
 
 
+Clock = Callable[[int], None]
+
+
+@pytest.fixture
+def later(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    """Let a number of days pass for the API."""
+    from shetu_api import services
+
+    def go(days: int) -> None:
+        monkeypatch.setattr(services, "today", lambda: date.today() + timedelta(days=days))
+
+    return go
+
+
 def as_(persona: str) -> dict[str, str]:
     from shetu_api.auth import issue_token
 
     return {"Authorization": f"Bearer {issue_token(persona)}"}
+
+
+def approve(client: TestClient, leave: str, who: dict[str, str]) -> Any:
+    """Approve a leave's plan as it stands now. Someone who may not read it sends a made-up one."""
+    seen = client.get(leave, headers=who).json()
+    body = {"plan_version": seen.get("plan_version", "unknown")}
+    return client.post(f"{leave}/cover/approve", headers=who, json=body)

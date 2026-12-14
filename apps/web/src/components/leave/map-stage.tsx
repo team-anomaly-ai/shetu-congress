@@ -209,6 +209,10 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
             <p className="px-1 text-[13px] font-semibold text-leaf">
               Interview complete. Review your Role Map and confirm it.
             </p>
+          ) : leave.turns.at(-1)?.speaker === "employee" ? (
+            <Button onClick={() => start.mutate(undefined)} busy={start.isPending} className="w-full">
+              Continue the interview
+            </Button>
           ) : (
             <form
               className="flex items-end gap-2"
@@ -299,7 +303,10 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
   );
 
   const hours = leave.duties.reduce((s, d) => s + d.hours_per_week, 0);
-  const hidden = leave.duties.filter((d) => d.source === "interview").length;
+  // A suggestion counts as found only after the employee says that it is their work.
+  const hidden = leave.duties.filter(
+    (d) => d.source === "interview" && (d.evidence !== "suggested" || d.confirmed),
+  ).length;
   const pending = leave.duties.filter((d) => d.evidence === "suggested" && !d.confirmed).length;
 
   return (
@@ -356,12 +363,13 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
                   </Badge>
                   {d.confirmed && <Badge tone="leaf">Confirmed</Badge>}
                   <span className="ml-auto text-xs text-muted-foreground sm:ml-0 sm:w-28 sm:text-right">
-                    {d.frequency.replace("_", " ")} · {d.hours_per_week} h/wk
+                    {d.frequency.replace("_", " ")} · {d.confirmed ? "" : "about "}
+                    {d.hours_per_week} h/wk
                   </span>
                 </div>
                 {d.quote ? (
                   <blockquote className="rounded-md bg-sunk px-3 py-2 text-xs leading-relaxed text-ink-2">
-                    &ldquo;{d.quote}&rdquo;
+                    {d.evidence === "documented" && "Job description: "}&ldquo;{d.quote}&rdquo;
                   </blockquote>
                 ) : (
                   d.detail && <p className="text-xs text-muted-foreground">{d.detail}</p>

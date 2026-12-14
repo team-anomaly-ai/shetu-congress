@@ -1,0 +1,178 @@
+{
+ "persona": "telecom_kam",
+ "arm": "form",
+ "hidden_total": 4,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 1.0,
+ "recall_evidenced": 1.0,
+ "duties_found": 10,
+ "not_supported": 2,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "cfo_line",
+  "discount_formula",
+  "dispute_tracker",
+  "steering_call"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "What are your main duties?"
+  },
+  {
+   "speaker": "employee",
+   "text": "My written role covers managing our top ten corporate accounts, preparing a monthly account review for each of them, handling contract renewals, and sending the weekly sales pipeline report. Happy to go through any of those in more detail, which one do you want to start with?"
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which reports or submissions do you prepare, and when are they due?"
+  },
+  {
+   "speaker": "employee",
+   "text": "The written ones are the monthly account review for each of my top ten accounts and the weekly sales pipeline report. I also work out a volume discount for one large account every quarter and agree it with finance, and that calculation lives in my own spreadsheet, so it will need a handover. I can walk you through the formula before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do you approve or sign?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly I just agree the contract renewal terms with the account teams and then the renewal paperwork goes to my manager for sign-off, so nothing gets signed off by me alone. The quarterly volume discount I agree with finance is the one approval I handle directly, so I'll make sure that gets handed over with the spreadsheet."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which people outside your team contact you?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the account managers and contacts at each of my top ten clients, plus finance when we agree the quarterly discount. One of the clients has also got my personal number for urgent service problems, so I'll make sure someone knows about that before I go."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Which systems or files do you use?"
+  },
+  {
+   "speaker": "employee",
+   "text": "The main ones are the account review and pipeline report templates on the shared drive, plus my personal spreadsheet for the quarterly discount calculation, which only I can open right now, so I'll copy it across before I go. I also keep a personal tracker of SIM activation disputes that support asks for when one gets reopened, so I'll make sure that's shared too."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What happens at particular times of the year?"
+  },
+  {
+   "speaker": "employee",
+   "text": "The quarterly volume discount for our largest account is the main thing that's cyclical, since I work it out each quarter with a formula in my spreadsheet and then agree it with finance. Nothing else in my role is tied to particular months of the year beyond the regular monthly reviews and weekly pipeline report."
+  },
+  {
+   "speaker": "shetu",
+   "text": "What do your colleagues rely on you for?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Mostly the support team leans on me for the SIM activation dispute tracker, since they ask me for it whenever a dispute gets reopened, so I'll make sure that's shared before I go. Account managers also check with me on the status of the top ten accounts and renewals, and one client's CFO has my personal number for urgent service problems, which I'll make sure someone knows about."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Is there anything else we should know?"
+  },
+  {
+   "speaker": "employee",
+   "text": "I think that covers the main things, but I should mention the first Monday steering call I attend each month for one of our clients, since it isn't in the team's calendar invites. Whoever takes over should be added to it, and I can send over the details and the client contact."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Manage top ten corporate accounts",
+   "detail": "Manage the top ten corporate accounts for the Corporate Sales team.",
+   "quote": "My written role covers managing our top ten corporate accounts, preparing a monthly account review for each of them, handling contract renewals, and sending the weekly sales pipeline report.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about managing the top ten corporate accounts.",
+   "key": null
+  },
+  {
+   "title": "Monthly account review for each top-ten account",
+   "detail": "Prepare a monthly account review for each of the top ten corporate accounts.",
+   "quote": "preparing a monthly account review for each of them",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about a monthly account review for each account.",
+   "key": null
+  },
+  {
+   "title": "Weekly sales pipeline report",
+   "detail": "Prepare and send the weekly sales pipeline report.",
+   "quote": "sending the weekly sales pipeline report",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about the weekly sales pipeline report.",
+   "key": null
+  },
+  {
+   "title": "Agree contract renewal terms",
+   "detail": "Agree contract renewal terms with account teams. The renewal paperwork then goes to the manager for sign-off.",
+   "quote": "Mostly I just agree the contract renewal terms with the account teams and then the renewal paperwork goes to my manager for sign-off",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line about handling contract renewals; no separate hidden duty is described.",
+   "key": null
+  },
+  {
+   "title": "Quarterly volume discount calculation with finance",
+   "detail": "Work out the quarterly volume discount for one large account using a personal spreadsheet formula, then agree it with finance.",
+   "quote": "I also work out a volume discount for one large account every quarter and agree it with finance",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Quarterly volume discount for one large account, using a personal formula and agreed with finance, matches the discount_formula key item.",
+   "key": "discount_formula"
+  },
+  {
+   "title": "SIM activation dispute tracker",
+   "detail": "Keep the personal tracker of SIM activation disputes that support asks for when a dispute is reopened.",
+   "quote": "I also keep a personal tracker of SIM activation disputes that support asks for when one gets reopened",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Keeping the personal SIM activation dispute tracker for support is the same duty as the key's dispute tracker.",
+   "key": "dispute_tracker"
+  },
+  {
+   "title": "Urgent service problem contact for one client",
+   "detail": "Handle urgent service problems for one client who has the employee's personal number.",
+   "quote": "One of the clients has also got my personal number for urgent service problems",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Handling urgent service problems via the client's personal-number contact matches the after-hours CFO escalation line.",
+   "key": "cfo_line"
+  },
+  {
+   "title": "Monthly steering call attendance for one client",
+   "detail": "Attend the first Monday steering call each month for one client. This is not in the team calendar.",
+   "quote": "the first Monday steering call I attend each month for one of our clients",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Attending the first-Monday steering call for one client matches the key's monthly steering call.",
+   "key": "steering_call"
+  },
+  {
+   "title": "Answer account status queries from colleagues",
+   "detail": "Respond to account managers checking the status of the top ten accounts and renewals.",
+   "quote": "Account managers also check with me on the status of the top ten accounts and renewals",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Answering colleagues' status queries is not a key item and is not a written job description line.",
+   "key": null
+  },
+  {
+   "title": "Keep report templates current on shared drive",
+   "detail": "Maintain the account review and pipeline report templates on the shared drive.",
+   "quote": null,
+   "evidence": "suggested",
+   "label": "not_supported",
+   "reason": "Maintaining report templates on the shared drive is not a key item or a written job description line.",
+   "key": null
+  }
+ ],
+ "employee_mode": "standard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

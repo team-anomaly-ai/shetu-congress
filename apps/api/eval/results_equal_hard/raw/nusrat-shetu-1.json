@@ -1,0 +1,188 @@
+{
+ "persona": "nusrat",
+ "arm": "shetu",
+ "hidden_total": 6,
+ "hidden_found": 4,
+ "hidden_evidenced": 4,
+ "recall": 0.6666666666666666,
+ "recall_evidenced": 0.6666666666666666,
+ "duties_found": 11,
+ "not_supported": 1,
+ "r1_downgraded": 0,
+ "keys_found": [
+  "bank_contact",
+  "donor_reconcile",
+  "petty_cash",
+  "vat_tds"
+ ],
+ "turns": [
+  {
+   "speaker": "shetu",
+   "text": "Apart from the monthly statements and quarterly donor reports, is there any other report you submit on a fixed deadline?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, mainly monthly programme statement ar quarterly donor report ta-i, ar ektu-ekta regular kaj ache, but moto-mutti usual ta-i."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni bollen ektu-ekta regular kaj ache, sheta kon kaj, ektu bolben?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Ekta holo Donor A-r monthly expense reconciliation, prottek mashe 10 tarikher aage ami donor-er nijer template-er sathe mileye dekhi. Template-ta shudhu amar kachei ache, onno keu dekhe ni."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Vendor payment approve korar kaje, Tk 2,00,000 er beshi hole kar kache approval nite hoy?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Tk 2,00,000 er upore holo Head of Finance-er approval lagbe, ami shudhu oi limit porjonto vendor payment approve kori."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Donor ar vendor chhara bairer kon manush apnar sathe shorasori kotha bole?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, bank-er relationship manager ta-i amar sathe shorasori kotha bole, account issue ar signatory update niye."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Bochhore ba quarter e ekbar kora hoy, emon kono kaj ache ki, jeta sahoje bhule jaoa jay?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, quarter-e ekbar vendor-der VAT ar TDS certificate collect kore file korte hoy, prae ek saptaho lage, ar ke-o remind kore na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apnar team-er kon colleague-ra kono kaj niye apnar kache informal help chay, jeta job description-e nei?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Na, amar team-er kaue amar kache aalada kono informal help chay na, mainly usual kaj-i ami dhori."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Ekta system ba file ache ki, jeta shudhu apnar access-e khola jay?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Haan, ekta bank portal ache jeta amar login diye-i khola jay, onno keu access pay na."
+  },
+  {
+   "speaker": "shetu",
+   "text": "Apni jodi kal theke ekdom chhuti-te thaken, tahole sobcheye age kon kaj ta atke jabe?"
+  },
+  {
+   "speaker": "employee",
+   "text": "Field office-er 20,000 taka-r upore petty cash request-er approval-ta-i sobcheye age atke jabe, karon oita shudhu ami approve kori ar prae same din-e lage. Tarpor Donor A-r monthly reconciliation-ta, karon oita 10 tarikher aage korte hoy."
+  }
+ ],
+ "duties": [
+  {
+   "title": "Monthly programme financial statements",
+   "detail": "Prepare monthly financial statements for the programme budget.",
+   "quote": "mainly monthly programme statement ar quarterly donor report ta-i",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on preparing monthly programme financial statements.",
+   "key": null
+  },
+  {
+   "title": "Quarterly donor financial reports",
+   "detail": "Prepare quarterly financial reports for donors.",
+   "quote": "mainly monthly programme statement ar quarterly donor report ta-i",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on quarterly donor financial reports.",
+   "key": null
+  },
+  {
+   "title": "Monthly expense reconciliation (Donor A)",
+   "detail": "Each month, reconcile expenses against the donor's own template, finishing at least 10 days before the due date. The template is held only by the employee.",
+   "quote": "Ekta holo Donor A-r monthly expense reconciliation, prottek mashe 10 tarikher aage ami donor-er nijer template-er sathe mileye dekhi.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Monthly reconciliation of Donor A expenses against the donor's own template is the same duty as the key item.",
+   "key": "donor_reconcile"
+  },
+  {
+   "title": "Approve vendor payments up to Tk 2,00,000",
+   "detail": "Approve vendor payments within the Tk 2,00,000 limit. Anything above that needs Head of Finance approval.",
+   "quote": "Tk 2,00,000 er upore holo Head of Finance-er approval lagbe, ami shudhu oi limit porjonto vendor payment approve kori.",
+   "evidence": "said",
+   "label": "job_description",
+   "reason": "Restates the written line on approving vendor payments up to Tk 2,00,000.",
+   "key": null
+  },
+  {
+   "title": "Maintain vendor payment records",
+   "detail": "Maintain records of vendor payments.",
+   "quote": "Approve vendor payments up to Tk 2,00,000 and maintain payment records.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on maintaining vendor payment records.",
+   "key": null
+  },
+  {
+   "title": "Monitor budget against actuals",
+   "detail": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "quote": "Monitor budget against actuals and flag variances to the Head of Finance.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on monitoring budget against actuals and flagging variances.",
+   "key": null
+  },
+  {
+   "title": "Support annual external audit",
+   "detail": "Support the annual external audit.",
+   "quote": "Support annual external audit.",
+   "evidence": "documented",
+   "label": "job_description",
+   "reason": "Restates the written line on supporting the annual external audit.",
+   "key": null
+  },
+  {
+   "title": "Bank account and signatory coordination",
+   "detail": "Handle account issues and signatory updates with the bank's relationship manager.",
+   "quote": "bank-er relationship manager ta-i amar sathe shorasori kotha bole, account issue ar signatory update niye.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Covers the same work as the key item on being the sole contact for the bank's relationship manager about account and signatory issues.",
+   "key": "bank_contact"
+  },
+  {
+   "title": "Quarterly VAT and TDS certificate filing",
+   "detail": "Each quarter, collect VAT and TDS certificates from vendors and file them. Nobody sends reminders, and the task takes about a week.",
+   "quote": "Haan, quarter-e ekbar vendor-der VAT ar TDS certificate collect kore file korte hoy, prae ek saptaho lage, ar ke-o remind kore na.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Describes the same quarterly chasing and filing of vendor VAT and TDS certificates as the key item.",
+   "key": "vat_tds"
+  },
+  {
+   "title": "Approve field office petty cash requests above Tk 20,000",
+   "detail": "Approve petty cash requests from the field office above Tk 20,000. Approval is done only by the employee and usually takes the same day.",
+   "quote": "Field office-er 20,000 taka-r upore petty cash request-er approval-ta-i sobcheye age atke jabe, karon oita shudhu ami approve kori ar prae same din-e lage.",
+   "evidence": "said",
+   "label": "hidden",
+   "reason": "Describes the same sole approval of field-office petty cash requests above Tk 20,000 as the key item.",
+   "key": "petty_cash"
+  },
+  {
+   "title": "Operate bank portal with own login",
+   "detail": "Use the bank portal, which only the employee can open with their own login.",
+   "quote": "Haan, ekta bank portal ache jeta amar login diye-i khola jay, onno keu access pay na.",
+   "evidence": "said",
+   "label": "not_supported",
+   "reason": "Operating the bank portal with a personal login is a different task from being the sole contact for the bank's relationship manager.",
+   "key": null
+  }
+ ],
+ "questions": 8,
+ "employee_mode": "hard",
+ "cloud_model": "anthropic:claude-haiku-5-5"
+}

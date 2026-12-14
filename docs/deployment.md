@@ -105,3 +105,11 @@ Do this right before recording a demo so every walkthrough starts clean.
 1. `git revert` the release on `main`, but keep any new file in `apps/api/migrations/versions/`, then push. Render and Vercel deploy the older code on the newer schema, so migrations have to stay readable for the version before them (new required columns need a database default).
 2. Do not use the "Rollback" button in Render after a release with a migration: the older image does not contain the migration that the database is on, so `alembic upgrade head` stops and the API does not start.
 3. Only if the schema itself is the problem: `uv run alembic downgrade -1` from `apps/api` of the newer version, with `SHETU_DATABASE_URL` set to the live database, then step 1 without the migration file.
+
+## If the migration `f1a7c3d9e5b8` stops
+
+It allows one return decision per duty. Equal copies are merged. If it finds two different decisions for one duty, it names the leave and the duty, changes nothing and stops, so the new version does not start and Render keeps the old one running. To continue:
+
+1. List them: `select leave_id, duty_id, count(*) from return_items group by leave_id, duty_id having count(*) > 1;`
+2. Ask the employee which decision stands. The audit log of that leave shows who answered what and when.
+3. Delete the other row by its `id`, then deploy again.

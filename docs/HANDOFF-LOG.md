@@ -450,3 +450,21 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** There is a database migration. The live demo data keeps its old answers until HR resets the demo.
 - **Next person, start here:** `check_capacity` and `busiest` in `apps/api/src/shetu_api/domain/rules.py`.
 - **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`; they are created again on the next start.
+
+### 2026-12-14: Ahmad Maruf Hossain : the return works without the demo jump, written duties quote their line
+
+- **Did:** Pull request 27 is merged and live (checked on the live app with synthetic data, then the demo was reset). On `feat/return-lifecycle`: the manager opens the return check in the last 14 days of a leave and proposes per duty (unchanged, changed, later, with a colleague); the employee agrees, takes it back or disputes it; the demo jump uses the same steps. A "documented" duty must quote a real line of the job description (R1). An approval counts only for the plan version that was read. An answer is kept when the AI step fails. The last day of a leave can move, and added days need approval. Equal-question evaluation run and published, with the results that do not favour us. 210 API tests and 32 browser tests passed locally; eight API tests need PostgreSQL (CI).
+- **Left unfinished:** The branch is a pull request for review. Do not merge it before the leader says so.
+- **Stubbed or fake:** The demo jump still plays scripted answers; the audit log says so.
+- **Broken or risky:** One more migration (two columns with defaults and one unique constraint on `return_items`). R1 proves that a quote exists, not that it fits the duty. A leave that starts after a colleague's cover was approved shows on that plan as R5, but nobody is told. After a duty moves to a colleague for good, their old answer about spare hours is out of date.
+- **Next person, start here:** `apps/api/src/shetu_api/returns.py` and `apps/api/tests/test_returns.py`. For a rollback, read the end of `docs/deployment.md`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db`.
+
+### 2026-12-15: Ahmad Maruf Hossain : review of pull request 28, six fixes
+
+- **Did:** On `feat/return-lifecycle`: a leave closes only once the employee is due back (decision 29); cover, changes and the last day stay open while the return is prepared; return steps and approvals check the stage again after they have the lock; moving the last day counts as preparing cover (R12), and so does every edit since the last approval; the migration stops on two different return decisions instead of choosing one; a change approved in the last days goes into the return check and asks the employee again. 245 API tests and 33 browser tests passed locally; 28 API tests need PostgreSQL (CI).
+- **Left unfinished:** The pull request waits for its second review. Do not merge it before the leader says so.
+- **Stubbed or fake:** The demo jump puts one leave on a simulated day and plays scripted answers. The page and the audit log say so.
+- **Broken or risky:** The server's day is UTC, so "due back" starts at 06:00 in Dhaka. A signing amount cannot change after the plan is approved.
+- **Next person, start here:** "The last days of a leave" in `docs/architecture.md`, then `apps/api/tests/test_last_days.py`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db` (the migration has one more column).
