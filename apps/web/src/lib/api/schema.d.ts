@@ -615,6 +615,11 @@ export interface components {
              * Format: date-time
              */
             at: string;
+            /**
+             * Summary
+             * @description What happened, as one sentence written by code.
+             */
+            summary: string;
         };
         /** AvailabilityIn */
         AvailabilityIn: {

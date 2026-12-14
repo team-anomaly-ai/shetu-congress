@@ -165,6 +165,7 @@ class AuditOut(ORM):
     action: str
     detail: dict[str, Any]
     at: datetime
+    summary: str = Field(description="What happened, as one sentence written by code.")
 
 
 # --- requests ------------------------------------------------------------------------------------

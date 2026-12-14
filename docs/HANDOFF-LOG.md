@@ -226,3 +226,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Free Pinggy shows a warning page to browsers, so with the web app and API on two tunnel addresses the app's background requests fail. One address for both worked from the command line.
 - **Next person, start here:** Tonni can design the HR return screen from the prototype.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : contextual search and a fuller audit log, on `wip/fixes` (not merged)
+
+- **Did:** "Ask the handover" now searches each passage together with a line of context the model writes for it (`apps/api/eval/results_contextual.md`). The audit log now records duty edits, confirmations, removals and signing amounts, and every entry has a `summary` sentence written by code.
+- **Left unfinished:** Draft pull request 20 is not merged, so the live app and the portal do not have either change. The audit page still builds its own text; it should show `e.summary`, which also covers the new actions.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** The first question on a leave waits about 5 seconds while the context is written. All of a leave's handover passages now go to the model provider, not only the matching ones.
+- **Next person, start here:** Tonni: on the audit page show `e.summary` for each entry. `openapi.json` and `schema.d.ts` changed on this branch; if they conflict, regenerate them.
+- **Setup to refresh:** none.

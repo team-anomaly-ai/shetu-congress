@@ -526,7 +526,7 @@ def report_change(
     data["duty_title"] = duty.title if duty else None
     change = ChangeRequest(leave_id=leave.id, raw_text=text, parsed=data, created_by_id=actor.id)
     session.add(change)
-    audit(session, actor, "change.reported", leave, kind=parsed.kind)
+    audit(session, actor, "change.reported", leave, kind=parsed.kind, summary=parsed.summary)
     session.commit()
     return change
 
@@ -553,7 +553,8 @@ def decide_change(session: Session, change: ChangeRequest, approve: bool, actor:
                             )
                         )
                         a.ends_on = start - timedelta(days=1)
-    audit(session, actor, "change.approved" if approve else "change.rejected", change.leave)
+    action = "change.approved" if approve else "change.rejected"
+    audit(session, actor, action, change.leave, change_id=change.id, summary=p.get("summary"))
     session.commit()
 
 

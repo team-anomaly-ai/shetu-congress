@@ -175,13 +175,15 @@ def _leave(
     return rows
 
 
-def _audit(session: Session, lid: str, actor: str, action: str, days_ago: int) -> None:
+def _audit(
+    session: Session, lid: str, actor: str, action: str, days_ago: int, **detail: str
+) -> None:
     session.add(
         AuditEvent(
             leave_id=lid,
             actor_id=actor,
             action=action,
-            detail={},
+            detail=detail,
             at=datetime.now(UTC) - timedelta(days=days_ago),
         )
     )
@@ -248,14 +250,16 @@ def seed_history(session: Session) -> None:
             created_at=datetime.now(UTC) - timedelta(hours=5),
         )
     )
-    for action, days in (("cover.proposed", 60), ("cover.approved", 58), ("change.reported", 0)):
-        _audit(
-            session,
-            "leave-farhana",
-            "arman" if action == "change.reported" else "rafiq",
-            action,
-            days,
-        )
+    for action, days in (("cover.proposed", 60), ("cover.approved", 58)):
+        _audit(session, "leave-farhana", "rafiq", action, days)
+    _audit(
+        session,
+        "leave-farhana",
+        "arman",
+        "change.reported",
+        0,
+        summary="Arman can no longer settle staff advances from next month.",
+    )
 
     # Back from leave, everything settled: ready to close.
     imran = _leave(
@@ -299,10 +303,8 @@ def seed_history(session: Session) -> None:
                 employee_agreed=True,
             )
         )
-    for action, days in (("cover.approved", 85), ("return.agree", 1)):
-        _audit(
-            session, "leave-imran", "imran" if action == "return.agree" else "rafiq", action, days
-        )
+    _audit(session, "leave-imran", "rafiq", "cover.approved", 85)
+    _audit(session, "leave-imran", "imran", "return.agree", 1, duty_title=imran[2].title)
 
     # Starting soon: plan proposed, every rule passes, waiting for approval.
     _leave(
