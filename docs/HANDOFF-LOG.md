@@ -226,3 +226,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Free Pinggy shows a warning page to browsers, so with the web app and API on two tunnel addresses the app's background requests fail. One address for both worked from the command line.
 - **Next person, start here:** Tonni can design the HR return screen from the prototype.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Tonni : Shetu redesign mockup ready for review
+
+- **Did:** Packaged the approved mockup in `docs/prototypes/shetu-redesign.html` (8865418) on `wip/redesign`. Verified the standalone file in Chrome across the three previews, including four leave stages, both editable forms, message preview and grouped audit events. Tested pinned audit headings and scrolling on both axes at 1280, 390 and 320 pixels.
+- **Left unfinished:** Teammate review pending. No production UI changes or merge.
+- **Stubbed or fake:** All data and actions are synthetic. The file works offline and sends no messages or decisions.
+- **Broken or risky:** Local Next dev was already running and the CI browser binary was unavailable. Used installed Chrome against a production build on port 3011 and the replay API on 8011. Prettier, lint, TypeScript, build and all 15 Playwright tests passed. Physical device checks pending.
+- **Next person, start here:** Open the saved HTML file in Chrome. Try Farhana's leave and the grouped audit events for Imran on 11 Dec and Farhana on 12 Dec. Leave feedback on the draft pull request.
+- **Setup to refresh:** None for the mockup.
