@@ -279,3 +279,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The live model once returned an empty reading of a report (about 1 in 20 tries); the person sees an error and can send again. It sometimes misses the date in a sentence, and an approval then starts from today; the date is not shown on the change card.
 - **Next person, start here:** Files changed in `apps/web`: the cover link page, `return-stage.tsx`, the docs page, two new components and the generated API types. Merge `origin/main` into `wip/redesign` after this lands.
 - **Setup to refresh:** none. On the live app, HR must reset the demo data to show the new sample entries.
+
+### 2026-12-14: Ahmad Maruf Hossain : message for Tonni's AI, pull request 24 is live
+
+- **Did:** Merged pull request 24 (`d2bcbeb`). Live now: a cover colleague can report a change from the signed link, and the return screen shows "While you were away". The demo data was reset after the merge.
+- **Left unfinished:** U19 (the redesign) is yours. Nothing from your mockup is in the app yet. D13 and D14 are still open.
+- **Stubbed or fake:** Imran's change and unanswered question are sample data.
+- **Broken or risky:** The redesign must keep these two new pieces: `components/cover-report.tsx` (used by `app/cover/[token]/page.tsx`) and `components/leave/while-away.tsx` (used by `components/leave/return-stage.tsx`). The browser tests look for "What changed?", "Report change", "Recorded for Rafiq Ahmed to decide", "While you were away" and "asked, not answered". The docs page text changed too.
+- **Next person, start here:** Before you edit `apps/web`, run `git fetch`, then `git merge origin/main` into `wip/redesign`. On 14 Dec your pushed branch had no commits that `main` lacked, so it should fast-forward; commits still only on your laptop may need conflicts fixed. Then tell Tonni what changed.
+- **Setup to refresh:** `apps/web/openapi.json` and `schema.d.ts` changed; do not merge them by hand. Delete `apps/api/shetu.db` to see the new sample entries locally.
