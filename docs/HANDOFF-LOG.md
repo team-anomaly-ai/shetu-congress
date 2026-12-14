@@ -288,3 +288,39 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The redesign must keep these two new pieces: `components/cover-report.tsx` (used by `app/cover/[token]/page.tsx`) and `components/leave/while-away.tsx` (used by `components/leave/return-stage.tsx`). The browser tests look for "What changed?", "Report change", "Recorded for Rafiq Ahmed to decide", "While you were away" and "asked, not answered". The docs page text changed too.
 - **Next person, start here:** Before you edit `apps/web`, run `git fetch`, then `git merge origin/main` into `wip/redesign`. On 14 Dec your pushed branch had no commits that `main` lacked, so it should fast-forward; commits still only on your laptop may need conflicts fixed. Then tell Tonni what changed.
 - **Setup to refresh:** `apps/web/openapi.json` and `schema.d.ts` changed; do not merge them by hand. Delete `apps/api/shetu.db` to see the new sample entries locally.
+### 2026-12-14: Tonni : Shetu workspace redesign ready for local review
+
+- **Did:** Fast-forwarded local `wip/redesign` to `5faa674`, including pull requests 20 to 22. Applied the reviewed prototype to the signed-in web app. U19 covers the sidebar, overview, leave calendar and cards, all four leave stages, People, Mandatory leave and the Audit log. U1 to U5 and D14 are included locally. Task links open their target stage. The audit grid keeps every event for an employee and date, with API summaries and leave links in the detail view.
+- **Checks:** In `apps/web`, `pnpm exec prettier --check src`, `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` and `pnpm exec playwright test` passed. All 23 tests ran in Chrome with the production web build on 3011 and isolated replay API on 8011. Added coverage for stage links, editable change and handover fields, phone navigation, reassignment from No owner and multiple audit entries on one day.
+- **Left unfinished:** Local edits only. No commit, push or deployment. Tonni's approval to push for teammate review is pending. Physical phone, Safari, projector hardware, first-time participant sessions and README screenshots remain pending.
+- **Stubbed or fake:** Synthetic demo data and existing replay AI. No prototype-only controls or example events added to the app.
+- **Broken or risky:** The older API on port 8000 lacked audit summaries. Restarted it and verified summaries in Chrome. Existing local demo data was preserved, so its progress can differ from a fresh test run.
+- **Next person, start here:** Review the local app as manager, HR and employee. Check Farhana's Cover plan, During leave and a multi-event day in Audit log. Wait for approval before pushing to a separate branch.
+- **Setup to refresh:** Restart any API that predates pull request 20. No new dependencies or database reset needed.
+
+### 2026-12-14: Tonni : Audit log horizontal scrolling
+
+- **Did:** Fast-forwarded local `wip/redesign` to `211a095` and retained the redesign alongside the cover report and return summary. The audit grid now reserves space for a bottom scrollbar and fits whole dates alongside pinned names. Verified in Chrome at 1920, 1280 and 390 pixels. All 25 Playwright tests passed before final column alignment. Both audit tests passed again after alignment, as did Prettier, lint, TypeScript and build.
+- **Left unfinished:** Local review only. No push or deployment.
+- **Stubbed or fake:** Existing synthetic data retained. Tests use the isolated replay database.
+- **Broken or risky:** Operating systems with overlay scrollbars may hide the bar until scrolling. Earlier and Later remain available when there are more dates.
+- **Next person, start here:** Keep this version for review. Do not reapply the Git autostash backup, which is already reflected in the working tree.
+- **Setup to refresh:** Restarted the local API for pull request 24. No database reset.
+
+### 2026-12-14: Tonni : Distinguish sidebar hover from the current page
+
+- **Did:** Updated U19 locally in `globals.css` and `app-sidebar.tsx`. Reserved cream for the current route, used the existing crimson hover colour, and separated adjacent items. Added a regression test in `shetu.spec.ts`. Prettier, lint, TypeScript, build and three targeted Playwright tests passed. Checked mouse, keyboard and a 390px viewport in Chrome.
+- **Left unfinished:** Local review before any push. Full browser suite pending after this adjustment.
+- **Stubbed or fake:** Existing synthetic demo only.
+- **Broken or risky:** The test API logged a connection reset on Windows during the passing run.
+- **Next person, start here:** Check the sidebar on Audit log while hovering Mandatory leave.
+- **Setup to refresh:** None.
+
+### 2026-12-14: Tonni : Workspace redesign for teammate review
+
+- **Did:** Tonni approved sharing U19 on `wip/redesign`. Updated from `9601f3a` and committed the web changes and tests in `8ac6a7c`. Prettier, ESLint, TypeScript, production build and all 26 Playwright tests passed in Chrome, including the sidebar, two-axis audit scrolling and the changes from pull request 24.
+- **Left unfinished:** Teammate review and CI. Physical phone, Safari and projector hardware checks remain pending.
+- **Stubbed or fake:** Synthetic data and isolated replay API for browser tests.
+- **Broken or risky:** The Windows test API logged a connection reset during the passing run. Ahmad's separate `wip/fixes` also changes the audit page, During leave and tests. D14 remains under his name. U19 shows each summary when the viewer opens an event.
+- **Next person, start here:** Check the audit grid and the approval explanation together before merging. Keep the D18 explanation and open the relevant audit day before checking its summary in the D14 test.
+- **Setup to refresh:** No new dependencies or database reset required.
