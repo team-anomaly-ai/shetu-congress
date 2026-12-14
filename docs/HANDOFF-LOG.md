@@ -432,3 +432,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** nothing.
 - **Next person, start here:** `docs/PROJECT-STATE.md`.
 - **Setup to refresh:** if you still have the deleted branches locally, run `git fetch --prune`.
+
+### 2026-12-14: Ahmad Maruf Hossain : a cover link searches only its own duties (D13)
+
+- **Did:** A cover link's questions are answered only from the Role Map entries of the duties it holds, plus an interview answer or job description line whose quoted duties are all theirs. Scoring still uses the whole handover, so a colleague with one duty is not refused everything. Signed-in questions are unchanged. 133 API tests and 29 browser tests passed locally.
+- **Left unfinished:** nothing.
+- **Stubbed or fake:** nothing.
+- **Broken or risky:** A detail said in an answer that quotes no duty, or quotes another colleague's duty as well, is no longer reachable from a link: the question goes to the manager. In the sample data one answer names every duty, so links there answer from the Role Map entries only.
+- **Next person, start here:** `visible_to` in `apps/api/src/shetu_api/retrieval.py`.
+- **Setup to refresh:** none.

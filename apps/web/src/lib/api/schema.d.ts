@@ -595,7 +595,8 @@ export interface paths {
         put?: never;
         /**
          * Cover Ask
-         * @description Ask the handover from a cover link. Refused questions go to the manager, never to the employee.
+         * @description Ask the handover from a cover link. It searches only what the handover says about the duties
+         *     that link holds. Refused questions go to the manager, never to the employee.
          */
         post: operations["cover_ask_api_v1_cover__token__ask_post"];
         delete?: never;

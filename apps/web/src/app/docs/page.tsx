@@ -18,7 +18,7 @@ const STAGES = [
   ],
   [
     "During leave",
-    "Cover colleagues need no account: each gets a signed link to a phone page listing their own duties, with an Ask the handover box. Answers cite their sources, or the question is refused and recorded for the manager. From the same page, or signed in, a change is reported in one plain sentence; it takes effect only if the manager approves it.",
+    "Cover colleagues need no account: each gets a signed link to a phone page listing their own duties, with an Ask the handover box that searches only what the handover says about those duties. Answers cite their sources, or the question is refused and recorded for the manager. From the same page, or signed in, a change is reported in one plain sentence; it takes effect only if the manager approves it.",
   ],
   [
     "At return",

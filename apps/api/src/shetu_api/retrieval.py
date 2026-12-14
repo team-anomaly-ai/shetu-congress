@@ -14,6 +14,9 @@ returned passage is always the original text.
 A passage counts when either method finds it. If the embedder fails or is not configured, keyword
 search alone answers, so the feature never breaks. The model then writes an answer only from these
 passages (rule: cite or refuse).
+
+A cover link has no account, so its questions are answered only from the passages about the duties
+it holds (see visible_to).
 """
 
 import hashlib
@@ -28,7 +31,8 @@ from typing import Protocol
 
 import structlog
 
-from shetu_api.models import Leave, Speaker
+from shetu_api.domain.rules import normalize
+from shetu_api.models import AssignmentStatus, Leave, Speaker
 
 log = structlog.get_logger()
 
@@ -148,6 +152,38 @@ def passages_for(leave: Leave) -> list[tuple[str, str, str]]:
     return out
 
 
+def visible_to(leave: Leave, holder: str) -> set[tuple[str, str, str]]:
+    """The passages a cover colleague's link may be answered from.
+
+    SECURITY: the Role Map entries of the duties they hold by an approved assignment, and an
+    interview answer or job description line only when every duty quoted in it is one of those.
+    One answer often describes several duties, so quoting one of theirs is not enough. A passage
+    that quotes no duty cannot be tied to anyone and is left out: such a question is refused and
+    goes to the manager.
+    """
+    held = {
+        d.id
+        for d in leave.duties
+        if any(
+            a.cover_person_id == holder and a.status == AssignmentStatus.APPROVED
+            for a in d.assignments
+        )
+    }
+    own_entries = {f"Role Map: {d.title}" for d in leave.duties if d.id in held}
+    others = {f"Role Map: {d.title}" for d in leave.duties if d.id not in held}
+    quotes = [(normalize(d.quote), d.id in held) for d in leave.duties if d.quote]
+    out = set()
+    for kind, label, text in passages_for(leave):
+        if kind == "duty":
+            allowed = label in own_entries - others
+        else:
+            said = normalize(text)
+            allowed = {mine for quote, mine in quotes if quote and quote in said} == {True}
+        if allowed:
+            out.add((kind, label, text))
+    return out
+
+
 class Embedder(Protocol):
     min_cosine: float
 
@@ -212,8 +248,14 @@ def _contexts(sources: list[tuple[str, str, str]], contextualize: Contextualizer
     return made
 
 
-def _keyword_hits(sources: list[tuple[str, str, str]], question: str) -> list[int]:
-    """Indexes of the passages BM25 finds, best first; empty when nothing is relevant enough."""
+def _keyword_hits(
+    sources: list[tuple[str, str, str]], question: str, allowed: set[int]
+) -> list[int]:
+    """Indexes of the allowed passages BM25 finds, best first; empty when nothing is relevant enough.
+
+    AI NOTE: word weights come from all passages, also those not allowed. Counted over one or two
+    passages alone, every word looks common, the scores stay under MIN_SCORE and a cover colleague
+    with one duty would be refused everything."""
     docs = [_tokens(f"{label} {text}") for _, label, text in sources]
     query = set(_tokens(question))
     if not query:
@@ -231,7 +273,7 @@ def _keyword_hits(sources: list[tuple[str, str, str]], question: str) -> list[in
             idf = math.log(1 + (n - df[term] + 0.5) / (df[term] + 0.5))
             freq = tf[term]
             score += idf * freq * (K1 + 1) / (freq + K1 * (1 - B + B * len(doc) / avg))
-        if score > 0:
+        if score > 0 and i in allowed:
             scored.append((score, i))
     scored.sort(reverse=True)
     if not scored or scored[0][0] < MIN_SCORE:
@@ -256,14 +298,18 @@ def search(
     k: int = 4,
     embedder: Embedder | None = None,
     contextualize: Contextualizer | None = None,
+    holder: str | None = None,
 ) -> list[Passage]:
     """The k best passages for the question, best first; empty when nothing is relevant enough.
 
     Meaning matches come first, then keyword matches the meaning search did not find. With no
-    embedder, or when it fails, keyword matches alone are returned."""
+    embedder, or when it fails, keyword matches alone are returned. With a holder (a cover link),
+    only the passages that person may see are returned."""
     sources = passages_for(leave)
     if not sources:
         return []
+    mine = None if holder is None else visible_to(leave, holder)
+    allowed = {i for i, s in enumerate(sources) if mine is None or s in mine}
     indexed = sources
     if contextualize is not None:
         indexed = [
@@ -272,10 +318,10 @@ def search(
                 sources, _contexts(sources, contextualize), strict=True
             )
         ]
-    order = _keyword_hits(indexed, question)
+    order = _keyword_hits(indexed, question, allowed)
     if embedder is not None:
         try:
-            meaning = _meaning_hits(indexed, question, embedder)
+            meaning = [i for i in _meaning_hits(indexed, question, embedder) if i in allowed]
             order = meaning + [i for i in order if i not in meaning]
         except Exception as exc:  # network, quota, bad reply: fall back to keywords
             log.warning("retrieval.embedder_failed", error=str(exc)[:200])

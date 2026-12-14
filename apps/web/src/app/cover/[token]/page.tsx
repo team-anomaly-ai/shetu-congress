@@ -127,6 +127,7 @@ function CoverView() {
 
             <AskPanel
               employeeName={b.employee_name}
+              sources="handover for your duties"
               ask={(question) =>
                 unwrap(
                   api.POST("/api/v1/cover/{token}/ask", {

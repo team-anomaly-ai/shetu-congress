@@ -35,7 +35,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return: "While you were away" from the records, the return check and a lighter start (R11); the leave cannot close until it fits.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 129 API tests and 29 browser tests passed locally on 14 Dec. CI runs on every push.
+- Quality: 133 API tests and 29 browser tests passed locally on 14 Dec. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -62,7 +62,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | D10 | Product | Contextual Retrieval for "Ask the handover" | 14 Dec | Done | Ahmad, 14 Dec | Merged into `main` 14 Dec; numbers in `apps/api/eval/results_contextual.md` |
 | D11 | Product | Audit log: record duty edits and removals, and give every entry a sentence written in code | 14 Dec | Done | Ahmad, 14 Dec | Merged into `main` 14 Dec. The audit page does not show `summary` yet |
 | D12 | Product | Knowledge graph for "Ask the handover" (who covers what), and two sample-data fixes: Farhana's change points at its duty, HR approves Farhana's plan | 14 Dec | Done | Ahmad, 14 Dec | Merged into `main` 14 Dec; numbers in `apps/api/eval/results_graph.md`. The live data picks up the sample fixes only after a demo reset |
-| D13 | Product | Limit what a cover link can search to the duties it holds (and what they need): today its questions can find other colleagues' duties | Before 26 Dec | In progress | Ahmad, 14 Dec | `cover_ask` in `apps/api/src/shetu_api/routes.py`; add a test |
+| D13 | Product | Limit what a cover link can search to the duties it holds (and what they need): today its questions can find other colleagues' duties | Before 26 Dec | Done | Ahmad, 14 Dec | A link now searches only the Role Map entries of its duties, plus an interview answer or job description line when every duty quoted in it is one of them (`visible_to` in `retrieval.py`, tests in `test_cover_search.py`) |
 | D14 | Product | Audit page: show each entry's `summary` sentence instead of building text in the web app | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 25. Fits the redesign's audit screen |
 | D15 | Product | A cover colleague can report a change from their signed link, without an account. It waits for the manager's decision like any other change | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 24 |
 | D16 | Product | "While you were away": at return the employee sees, in plain sentences, what changed during the leave. Built by code from the leave's records, no model | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 24. The live demo shows Imran's sample entries only after HR resets the data |

@@ -598,6 +598,10 @@ REFUSAL = (
     "This is not in the handover. Your question has been passed to the manager; "
     "the person on leave will not be contacted."
 )
+COVER_REFUSAL = (
+    "This is not in the handover for your duties. Your question has been passed to the manager; "
+    "the person on leave will not be contacted."
+)
 
 
 @router.post("/leaves/{leave_id}/ask", response_model=HandoverReply, tags=["During leave"])
@@ -627,11 +631,12 @@ def _answer(
     me: Person,
     question: str,
     linked: bool = False,
+    holder: str | None = None,
 ) -> HandoverReply:
     describe = None
     if get_settings().contextual_retrieval:
         describe = partial(_describe_passages, gw)
-    found = search(leave, question, embedder=get_embedder(), contextualize=describe)
+    found = search(leave, question, embedder=get_embedder(), contextualize=describe, holder=holder)
     if linked:  # who holds which duty, from the leave's own records (signed-in viewers only)
         names = {p.id: p.name for p in session.scalars(select(Person))}
         found = handover_graph.expand(handover_graph.build(leave, names), question, found)
@@ -672,7 +677,8 @@ def _answer(
             model_reply=answer.model_dump() if answer else None,
         )
         session.commit()
-        return HandoverReply(answered=False, answer=REFUSAL, sources=[])
+        refusal = COVER_REFUSAL if holder else REFUSAL
+        return HandoverReply(answered=False, answer=refusal, sources=[])
     assert answer is not None  # reason is None only when an answer exists
     services.audit(
         session,
@@ -743,6 +749,8 @@ def cover_change(
 def cover_ask(
     token: str, body: HandoverQuestion, session: SessionDep, gw: GatewayDep
 ) -> HandoverReply:
-    """Ask the handover from a cover link. Refused questions go to the manager, never to the employee."""
+    """Ask the handover from a cover link. It searches only what the handover says about the duties
+    that link holds. Refused questions go to the manager, never to the employee."""
+    # SECURITY: holder stops a link, which needs no account, from reading about a colleague's duties.
     leave, person = _cover(session, token)
-    return _answer(session, gw, leave, person, body.question)
+    return _answer(session, gw, leave, person, body.question, holder=person.id)

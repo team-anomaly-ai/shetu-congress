@@ -176,7 +176,7 @@ Three roles are always named in the same order: **the employee is the person She
 
 **For cover colleagues**
 - A signed link to a phone page with their own duties and the employee's words about them; no account needed
-- **Ask the handover:** answers that cite their sources, or an honest refusal that goes to the manager, never to the person on leave
+- **Ask the handover:** answers that cite their sources, or an honest refusal that goes to the manager, never to the person on leave. A link searches only what the handover says about its own duties
 - Report a change to their own duties from the same page
 
 **For HR and the organization**
@@ -538,7 +538,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 14 December 2026 there are 129 API tests and 29 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
+On 14 December 2026 there are 133 API tests and 29 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 
