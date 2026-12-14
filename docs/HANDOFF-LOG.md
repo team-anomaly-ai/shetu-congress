@@ -342,3 +342,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing else found.
 - **Next person, start here:** Tonni's AI: run `git pull` on `wip/redesign` before you change anything.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : the redesign is merged
+
+- **Did:** Pull request 26 is merged into `main` and deploys to the live app.
+- **Left unfinished:** On a phone the leave calendar opens at April, so today is off screen. D13 is open. A check on a real phone, Safari and a projector is pending.
+- **Stubbed or fake:** Nothing new.
+- **Broken or risky:** Nothing known.
+- **Next person, start here:** The temporary redesign rule in `AGENTS.md` has ended, as it says it does on merge. `apps/web` is open to everyone again. Start from `main`.
+- **Setup to refresh:** none.

@@ -34,7 +34,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - During leave: "Ask the handover" (BM25 retrieval, cited answers or a refusal logged for the manager); changes in plain words; cover colleagues get a signed link and need no account.
 - Return: return check and a lighter start; the leave cannot close until it fits.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 15 browser tests passed locally on 12 Dec. Current API suite count pending verification. CI runs on every push.
+- Quality: 127 API tests and 28 browser tests passed locally on 14 Dec. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -90,7 +90,7 @@ Tonni approved the six P0 corrections in U12 to U17 and the visual mockup in U18
 | U16 | Front end | Nine axe findings in the frontend baseline | P0 | Done | Tonni, 12 Dec | Nine rules addressed. Repeat axe on 11 states at 1440, 1280 and 390px found zero violations in 33 scans. Manual contrast checks pending in 12 scans. All five web checks passed. |
 | U17 | Front end | Cover link errors and synthetic notice | P0 | Done | Tonni, 12 Dec | Inactive links have a heading and synthetic notice. Network and 503 failures offer retry. All five checks passed, 15 browser tests. Final axe run found zero violations in 36 scans. Manual contrast review pending. |
 | U18 | Front end | Package the approved interactive mockup for review | 14 Dec | Done | Tonni, 14 Dec | Open [the prototype](prototypes/shetu-redesign.html) locally. The prototype merged in pull request 21. All interactions use synthetic examples. The live app is unchanged. |
-| U19 | Front end | Build the redesign mockup (`docs/prototypes/shetu-redesign.html`) into the real screens, after teammate review. Merge `origin/main` first | Before 26 Dec | Done | Tonni, 14 Dec | On `wip/redesign` for teammate review. Audit log has bottom scrolling and pinned names and dates. Only the current sidebar page has a cream highlight. Keeps the account switch, interview stage pinning and sign-in fixes from pull request 22. |
+| U19 | Front end | Build the redesign mockup (`docs/prototypes/shetu-redesign.html`) into the real screens, after teammate review. Merge `origin/main` first | Before 26 Dec | Done | Tonni, 14 Dec | Merged in pull request 26 and live on 14 Dec. Audit log has bottom scrolling and pinned names and dates. Only the current sidebar page has a cream highlight. Keeps the account switch, interview stage pinning and sign-in fixes from pull request 22. |
 | A5 | Pitch | Name the first pilot after the Congress, honestly: one team to approach (a university department, an NGO finance team or one bank branch), who asked, when, and what was agreed. Do not claim a pilot that is not agreed | 14 Dec | Not started | | Our mentor asked for 2 to 3 lines on this in the submission |
 | S1 | Pitch | Rebuild the deck around what is new (rules, maker-checker, return guard) and name the rival handover tools | 14 Dec | Not started | | |
 | S2 | Pitch | Write the 3-minute pitch, choose the presenter and the Bangla and English mix, rehearse | 24 Dec | Not started | | |
