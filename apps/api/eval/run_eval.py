@@ -7,6 +7,13 @@ Run from apps/api:
     uv run python -m eval.run_eval --personas nusrat,arif --arms shetu,form,chatbot --runs 1
     uv run python -m eval.run_eval --report-only      # rebuild eval/results/results.md only
 
+A fair comparison gives every interview the same number of questions, and lets another model play
+the employee and the judge than the one being tested:
+
+    uv run python -m eval.run_eval --arms form,shetu --questions 8 --runs 3 \\
+        --method-provider groq --out eval/results_equal      # add --hard for the vague employee
+    uv run python -m eval.run_eval --retrospective 8 --out eval/results_haiku   # no model calls
+
 AI NOTE: this uses the live providers from apps/api/.env and never records replies into
 fixtures/replay (recording is switched off below). It makes hundreds of model calls.
 AI NOTE: the simulated employee and the judge are models too. Results show how the methods
@@ -20,7 +27,7 @@ import time
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -29,18 +36,18 @@ from shetu_api.ai import tasks
 from shetu_api.ai.gateway import TOKEN_USE, AIError, Gateway, build_provider
 from shetu_api.ai.schemas import ExtractedDuty
 from shetu_api.config import Settings, get_settings
-from shetu_api.domain.rules import quote_is_grounded
+from shetu_api.domain.rules import check_evidence, quote_is_grounded
 
 Turns = list[tuple[str, str]]
 
-QUESTIONS = 12  # the same number the app asks (MAX_QUESTIONS in services.py)
+QUESTIONS = 12  # the same number the app asks (MAX_QUESTIONS in services.py); see --questions
 ARMS = ("checklist", "form", "chatbot", "shetu")
 ALL_ARMS = (*ARMS, "shetu_local")  # shetu_local is run on request, never by default
 ARM_NAMES = {
     "checklist": "Job-description checklist",
     "form": "Fixed form, 8 generic questions",
     "chatbot": "General chatbot, 6 turns",
-    "shetu": "Shetu interview, 12 questions",
+    "shetu": "Shetu interview",
     "shetu_local": "Shetu interview on a local model (interviewer and extractor)",
 }
 OUT = Path(__file__).parent / "results"
@@ -145,15 +152,15 @@ def extract(gw: Gateway, p: Persona, turns: Turns) -> list[ExtractedDuty]:
     )
 
 
-def run_form(gw: Gateway, p: Persona) -> tuple[Turns, list[ExtractedDuty]]:
+def run_form(gw: Gateway, p: Persona, agent: Gateway) -> tuple[Turns, list[ExtractedDuty]]:
     turns: Turns = []
     for q in FORM_QUESTIONS:
         turns.append(("shetu", q))
         turns.append(("employee", sim_answer(gw, p, turns)))
-    return turns, extract(gw, p, turns)
+    return turns, extract(agent, p, turns)
 
 
-def run_chatbot(gw: Gateway, p: Persona) -> tuple[Turns, list[ExtractedDuty]]:
+def run_chatbot(gw: Gateway, p: Persona, agent: Gateway) -> tuple[Turns, list[ExtractedDuty]]:
     system = "You are a helpful general-purpose AI assistant."
     first = (
         "I am going on leave for about six months. Please help me write a handover plan for my "
@@ -165,7 +172,7 @@ def run_chatbot(gw: Gateway, p: Persona) -> tuple[Turns, list[ExtractedDuty]]:
             f"CONVERSATION:\n{render(turns, you='USER', other='ASSISTANT')}\n\nReply to the user."
         )
         reply = retry(
-            lambda body=body: gw.run(
+            lambda body=body: agent.run(
                 task="eval_chatbot", system=system, prompt=body, schema=BotReply
             ).reply.strip(),
             "chatbot",
@@ -173,15 +180,14 @@ def run_chatbot(gw: Gateway, p: Persona) -> tuple[Turns, list[ExtractedDuty]]:
         turns.append(("shetu", reply))
         if i < 5:
             turns.append(("employee", sim_answer(gw, p, turns)))
-    return turns, extract(gw, p, turns)
+    return turns, extract(agent, p, turns)
 
 
 def run_shetu(
-    gw: Gateway, p: Persona, extract_every: int, agent_gw: Gateway | None = None
+    gw: Gateway, p: Persona, extract_every: int, agent: Gateway
 ) -> tuple[Turns, list[ExtractedDuty]]:
-    """The interview as the app runs it. `agent_gw` serves the interviewer and the extractor
-    (the product's own AI); `gw` plays the simulated employee. They differ only in the local run."""
-    agent = agent_gw or gw
+    """The interview as the app runs it. `agent` serves the interviewer and the extractor (the
+    product's own AI); `gw` plays the simulated employee."""
     turns: Turns = []
     found: list[ExtractedDuty] = []
     for i in range(QUESTIONS):
@@ -212,7 +218,7 @@ def run_checklist(p: Persona) -> tuple[Turns, list[ExtractedDuty]]:
             frequency="ad_hoc",
             hours_per_week=0,
             evidence="documented",
-            quote=None,
+            quote=ln,
         )
         for ln in lines
     ]
@@ -277,9 +283,8 @@ def score(
     rows: list[dict[str, object]] = []
     downgraded = 0
     for d in duties:
-        evidence = d.evidence
-        if evidence == "said" and not quote_is_grounded(d.quote, employee_words):
-            evidence, downgraded = "suggested", downgraded + 1  # rule R1
+        evidence, _, flag = check_evidence(d.evidence, d.quote, employee_words, p.job_description)
+        downgraded += flag is not None  # rule R1
         rows.append({"title": d.title, "detail": d.detail, "quote": d.quote, "evidence": evidence})
     verdicts = judge(gw, p, duties) if arm != "checklist" else {}
     keys_found: set[str] = set()
@@ -318,18 +323,17 @@ def score(
 
 
 def run_one(
-    gw: Gateway, p: Persona, arm: str, extract_every: int, local_gw: Gateway | None = None
+    gw: Gateway, p: Persona, arm: str, extract_every: int, agent: Gateway
 ) -> dict[str, object]:
+    """gw plays the employee and the judge; agent runs the method, whichever it is."""
     if arm == "checklist":
         turns, duties = run_checklist(p)
     elif arm == "form":
-        turns, duties = run_form(gw, p)
+        turns, duties = run_form(gw, p, agent)
     elif arm == "chatbot":
-        turns, duties = run_chatbot(gw, p)
-    elif arm == "shetu_local":
-        turns, duties = run_shetu(gw, p, extract_every, local_gw)
+        turns, duties = run_chatbot(gw, p, agent)
     else:
-        turns, duties = run_shetu(gw, p, extract_every)
+        turns, duties = run_shetu(gw, p, extract_every, agent)
     return score(gw, p, arm, turns, duties)
 
 
@@ -352,6 +356,40 @@ MODEL_SETTING = {
 
 def active_model(settings: Settings, provider: str) -> str:
     return str(getattr(settings, MODEL_SETTING.get(provider, ""), provider))
+
+
+def arm_name(arm: str, runs: list[dict[str, Any]]) -> str:
+    """Shetu's name carries its question budget. Runs from before --questions asked 12."""
+    if arm != "shetu":
+        return ARM_NAMES[arm]
+    asked = sorted({int(r.get("questions", 12)) for r in runs if r["arm"] == arm})
+    return f"{ARM_NAMES[arm]}, {' or '.join(map(str, asked))} questions"
+
+
+def retrospective(budget: int) -> None:
+    """What the saved interviews had shown by question `budget`, without any model call. A hidden
+    duty counts when a duty matched to it quotes words from the first `budget` answers.
+
+    AI NOTE: an estimate, not a run. The extraction had read the whole conversation, and an
+    interviewer that knew it had fewer questions might have asked others.
+    """
+    by_id = {p.id: p for p in PERSONAS}
+    early = full = total = 0
+    for f in sorted((OUT / "raw").glob("*-shetu-*.json")):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        answers = [t["text"] for t in r["turns"] if t["speaker"] == "employee"]
+        first = "\n".join(answers[:budget])
+        hidden = {h.key for h in by_id[r["persona"]].hidden}
+        found = {d["key"] for d in r["duties"] if d["label"] == "hidden" and d["key"] in hidden}
+        by_then = {
+            d["key"]
+            for d in r["duties"]
+            if d["key"] in found and quote_is_grounded(d["quote"], first)
+        }
+        early, full, total = early + len(by_then), full + len(found), total + len(hidden)
+        late = ", ".join(sorted(found - by_then)) or "none"
+        print(f"{r['persona']:15} {len(by_then)} of {len(hidden)}; found later: {late}")
+    print(f"first {budget} questions: {early} of {total}; whole interview: {full} of {total}")
 
 
 def report() -> None:
@@ -387,14 +425,14 @@ def report() -> None:
             continue
         unsup = [r["not_supported"] / r["duties_found"] if r["duties_found"] else 0.0 for r in rs]
         lines.append(
-            f"| {ARM_NAMES[arm]} | {len(rs)} | {mean_range([r['recall'] for r in rs])} | "
+            f"| {arm_name(arm, runs)} | {len(rs)} | {mean_range([r['recall'] for r in rs])} | "
             f"{mean_range([r['recall_evidenced'] for r in rs])} | "
             f"{statistics.mean(r['duties_found'] for r in rs):.1f} | {mean_range(unsup)} |"
         )
     lines += ["", "## Results by persona (hidden-duty recall)", ""]
     arms_present = [a for a in ALL_ARMS if any(r["arm"] == a for r in runs)]
     lines.append(
-        "| Persona | Hidden duties | " + " | ".join(ARM_NAMES[a] for a in arms_present) + " |"
+        "| Persona | Hidden duties | " + " | ".join(arm_name(a, runs) for a in arms_present) + " |"
     )
     lines.append("| --- | --- | " + " | ".join("---" for _ in arms_present) + " |")
     for p in PERSONAS:
@@ -423,7 +461,13 @@ def report() -> None:
         ),
     ]
     recorded = sorted({str(r["cloud_model"]) for r in runs if r.get("cloud_model")})
-    if recorded:
+    methods = sorted({str(r["method_model"]) for r in runs if r.get("method_model")})
+    if recorded and methods:
+        models_text = (
+            f"The methods (interviewer, chatbot, extractor) ran on {', '.join(methods)}. The "
+            f"simulated employee and the judge ran on {', '.join(recorded)}."
+        )
+    elif recorded:
         models_text = (
             f"Recorded in the run files: {', '.join(f'`{m}`' for m in recorded)}. The simulated "
             "employee, the interviewer, the chatbot, the extractor and the judge all used the "
@@ -470,7 +514,7 @@ def report() -> None:
         "",
     ]
     for r in runs:
-        match_lines.append(f"## {r['persona']} / {ARM_NAMES[r['arm']]}")
+        match_lines.append(f"## {r['persona']} / {arm_name(r['arm'], runs)}")
         match_lines.append("")
         match_lines.append("| Found duty | Evidence | Label | Key | Reason | Correct? |")
         match_lines.append("| --- | --- | --- | --- | --- | --- |")
@@ -545,6 +589,7 @@ def rescore() -> None:
 
 
 def main() -> None:
+    global OUT, HARD, QUESTIONS
     ap = argparse.ArgumentParser()
     ap.add_argument("--personas", default=",".join(p.id for p in PERSONAS))
     ap.add_argument("--arms", default=",".join(ARMS))
@@ -565,16 +610,37 @@ def main() -> None:
         default="",
         help="results folder (default eval/results); use another one to keep runs apart",
     )
+    ap.add_argument(
+        "--questions",
+        type=int,
+        default=QUESTIONS,
+        help="questions Shetu may ask; 8 matches the fixed form",
+    )
+    ap.add_argument(
+        "--method-provider",
+        default="",
+        help="provider that runs every method, without a fallback; the configured one then only "
+        "plays the employee and the judge",
+    )
+    ap.add_argument(
+        "--retrospective",
+        type=int,
+        default=0,
+        metavar="N",
+        help="estimate from saved runs what the first N questions had found; no model calls",
+    )
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--rescore", action="store_true", help="recompute numbers from stored labels")
     ap.add_argument(
         "--rejudge", action="store_true", help="ask the judge again where a verdict is missing"
     )
     args = ap.parse_args()
-    global OUT, HARD
     if args.out:
         OUT = Path(args.out)
-    HARD = args.hard
+    HARD, QUESTIONS = args.hard, args.questions
+    if args.retrospective:
+        retrospective(args.retrospective)
+        return
     (OUT / "raw").mkdir(parents=True, exist_ok=True)
     if args.rejudge:
         settings = get_settings().model_copy(update={"ai_record": False})
@@ -596,6 +662,13 @@ def main() -> None:
                 local_settings = local_settings.model_copy(update={"local_model": args.local_model})
             local_model_name = local_settings.local_model
             local_gw = Gateway(build_provider(local_settings))
+        method_gw, method_model = gw, ""
+        if args.method_provider:
+            ms = settings.model_copy(
+                update={"ai_provider": args.method_provider, "ai_fallback": ""}
+            )
+            method_gw = Gateway(build_provider(ms))
+            method_model = f"{args.method_provider}:{active_model(ms, args.method_provider)}"
         wanted = set(args.personas.split(","))
         for p in (p for p in PERSONAS if p.id in wanted):
             for arm in args.arms.split(","):
@@ -605,7 +678,12 @@ def main() -> None:
                         print(f"skip {path.name} (exists)")
                         continue
                     t0 = time.time()
-                    result = run_one(gw, p, arm, args.extract_every, local_gw)
+                    agent = local_gw if arm == "shetu_local" and local_gw else method_gw
+                    result = run_one(gw, p, arm, args.extract_every, agent)
+                    if arm in ("shetu", "shetu_local"):
+                        result["questions"] = QUESTIONS
+                    if method_model:
+                        result["method_model"] = method_model
                     result["employee_mode"] = "hard" if HARD else "standard"
                     result["cloud_model"] = (
                         f"{settings.ai_provider}:{active_model(settings, settings.ai_provider)}"
