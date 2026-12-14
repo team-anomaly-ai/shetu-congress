@@ -134,25 +134,25 @@ Three roles are always named in the same order: **the employee is the person She
 > Captured on 14 December 2026 from the app running locally. All people, organizations and figures are synthetic. The interview and Role Map show a real AI run.
 
 **Sign in.** Demo accounts, each seeing only what its role allows.
-![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=3)
+![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=4)
 
 **Manager overview.** What needs a decision, the team's leave calendar and every leave's stage.
-![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=2)
+![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=4)
 
 **Interview and Role Map.** A Banglish interview; each duty shows its evidence, and a suggestion waits for the employee's answer.
-![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png?v=2)
+![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png?v=4)
 
 | Cover plan with rule checks | During leave: a change waiting for a decision |
 |---|---|
-| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=2) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=2) |
+| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=4) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=4) |
 
 | At return: while you were away, and the return check | Audit log: who did what, day by day |
 |---|---|
-| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=2) | ![Audit activity grid by employee and date](docs/images/audit.png?v=2) |
+| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=4) | ![Audit activity grid by employee and date](docs/images/audit.png?v=4) |
 
 **Cover link.** A colleague's phone page, with no account: their own duties, the handover and a change report.
 
-<img src="docs/images/cover-link.png?v=2" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
+<img src="docs/images/cover-link.png?v=4" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
 
 ---
 
@@ -538,7 +538,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 14 December 2026 there are 128 API tests and 28 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
+On 14 December 2026 there are 129 API tests and 28 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 

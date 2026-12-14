@@ -51,7 +51,7 @@ const drawings = {
         stroke="#7f1231"
         d="M15 6H58Q68 6 68 15V35Q68 44 58 44H30L14 54 16 44Q6 44 6 35V15Q6 6 15 6Z"
       />
-      <path stroke="#b00d36" strokeWidth="3" d="M17 32Q37 9 57 32M14 33H60" />
+      <path stroke="#770b21" strokeWidth="3" d="M17 32Q37 9 57 32M14 33H60" />
     </>
   ),
   away: (

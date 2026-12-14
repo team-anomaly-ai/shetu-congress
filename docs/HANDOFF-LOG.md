@@ -360,3 +360,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The local Groq key was at its daily limit again after a short real interview for one screenshot. If the live app uses the same Groq account, it falls back to Gemini or Claude until the limit refills.
 - **Next person, start here:** Open the live app and watch the bridge on a leave page, on a phone and a laptop.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : one red everywhere, and a slow first click fixed
+
+- **Did:** Replaced the bright crimson with the sidebar's `#770B21` across the web app, the API pages, the logo files and the design notes (decision 21); retook every README screenshot. Fixed a long wait on the first AI-related action after a restart: the model libraries are now loaded at API startup (`main.py` lifespan). The interview language switch now shows the choice at once and says "Saving" when there is no question to ask again. 129 API tests and 28 browser tests passed locally.
+- **Left unfinished:** The video and the deck still use the old colours. On a phone the leave calendar opens at April.
+- **Stubbed or fake:** The interview screenshot re-enters the earlier real AI conversation into a local database; no new model call was made.
+- **Broken or risky:** Nothing known.
+- **Next person, start here:** Check the new red on a phone and on a projector.
+- **Setup to refresh:** none.

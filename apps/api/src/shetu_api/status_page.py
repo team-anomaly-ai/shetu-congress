@@ -19,7 +19,7 @@ PROVIDER_LABEL = {
 
 ICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<rect width="64" height="64" rx="14" fill="#BF092F"/><g transform="translate(0 -4)">'
+    '<rect width="64" height="64" rx="14" fill="#770B21"/><g transform="translate(0 -4)">'
     '<path d="M24 31.5V40M32 29V40M40 31.5V40" stroke="#E58C9D" stroke-width="2.6"/>'
     '<path d="M13 40 Q32 10 51 40" fill="none" stroke="#FFFFFF" stroke-width="5.5" '
     'stroke-linecap="round"/>'
@@ -31,15 +31,15 @@ FAVICON = "data:image/svg+xml," + urllib.parse.quote(ICON_SVG)
 LOGO_SVG = (
     '<svg viewBox="0 0 132 52" aria-hidden="true">'
     '<path d="M44 34V22M58 34V14M72 34V14M86 34V22" stroke="#F2B8C3" stroke-width="3"/>'
-    '<path d="M18 36 Q66 -10 116 36" fill="none" stroke="#BF092F" stroke-width="5.5" '
+    '<path d="M18 36 Q66 -10 116 36" fill="none" stroke="#770B21" stroke-width="5.5" '
     'stroke-linecap="round"/>'
     '<path d="M6 38H118" stroke="#222023" stroke-width="5" stroke-linecap="round"/>'
-    '<circle cx="121" cy="38" r="6" fill="#BF092F"/></svg>'
+    '<circle cx="121" cy="38" r="6" fill="#770B21"/></svg>'
 )
 
 CSS = """
 :root{color-scheme:light;--paper:#F8F4EC;--card:#fff;--line:#E7DFD2;--ink:#222023;
---muted:#6F676A;--crimson:#BF092F;--crimson-ink:#A10727;--blush:#FBE6EA;--leaf:#1F7A48;--leaf-soft:#E1F3E7}
+--muted:#6F676A;--crimson:#770B21;--crimson-ink:#770B21;--blush:#FBE6EA;--leaf:#1F7A48;--leaf-soft:#E1F3E7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);
 font:14px/1.6 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -187,10 +187,10 @@ def render_health(*, payload_json: str, checks: list[Check], uptime: int) -> str
 
 
 DOCS_CSS = """
-.light-mode{--scalar-color-accent:#BF092F;--scalar-background-1:#FFFFFF;--scalar-background-2:#F8F4EC;
+.light-mode{--scalar-color-accent:#770B21;--scalar-background-1:#FFFFFF;--scalar-background-2:#F8F4EC;
 --scalar-background-3:#F1E9DC;--scalar-border-color:#E7DFD2;--scalar-color-1:#222023;
 --scalar-color-2:#4A4448;--scalar-color-3:#6F676A;
 --scalar-font:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
 .light-mode .t-doc__sidebar{--scalar-sidebar-background-1:#FBF8F2;
---scalar-sidebar-item-active-background:#F1E9DC;--scalar-sidebar-color-active:#BF092F}
+--scalar-sidebar-item-active-background:#F1E9DC;--scalar-sidebar-color-active:#770B21}
 """

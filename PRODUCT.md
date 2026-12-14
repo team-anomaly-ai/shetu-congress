@@ -35,7 +35,7 @@ The leave lifecycle: before leave (interview and Role Map), cover plan (proposal
 ## Brand Commitments
 
 - Name: Shetu (সেতু, "bridge"). Logo: a crimson arch over an ink deck with rose hangers and a crimson pier (apps/web/public/shetu-logo.svg).
-- Colours from the team's prototype and deck: crimson #BF092F, deep crimson #8C0622, pale pink #FBE6EA, rose #F2B8C3, gold #D99A1E, paper #F8F4EC, ink #222023, green #2E9E5B.
+- Colours from the team's prototype and deck: crimson #770B21, deep crimson #5C0819, pale pink #FBE6EA, rose #F2B8C3, gold #D99A1E, paper #F8F4EC, ink #222023, green #2E9E5B.
 - Fonts: Plus Jakarta Sans; Bangla in a matching Bengali face.
 - Light theme only.
 - No decorative emoji anywhere.

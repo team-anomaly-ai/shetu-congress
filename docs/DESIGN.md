@@ -4,7 +4,7 @@ These rules apply to every Shetu project: the Software Engineering Lab app, the 
 
 ## Brand
 
-- Colours: crimson `#BF092F` (accent), paper `#F8F4EC` (ground), ink `#222023` (text), rose `#F2B8C3` (pale tint), white surfaces. Status colours: green `#2F7A4D` on `#E2F0E6`, amber `#8A5D0E` on `#FBF0D9`, crimson on `#FBE7EB`.
+- Colours: crimson `#770B21` (accent), paper `#F8F4EC` (ground), ink `#222023` (text), rose `#F2B8C3` (pale tint), white surfaces. Status colours: green `#2F7A4D` on `#E2F0E6`, amber `#8A5D0E` on `#FBF0D9`, crimson on `#FBE7EB`.
 - Type: Plus Jakarta Sans for everything; Hind Siliguri only for Bangla text. No third face, no monospace outside real code.
 - Light theme only. No emoji anywhere.
 - The mark is the arch (the bridge, সেতু). Use the drawn mark, never a letter in a box.

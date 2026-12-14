@@ -6,7 +6,7 @@ export function ArchLogo({
   className?: string;
   onDark?: boolean;
 }) {
-  const arch = onDark ? "#FFFFFF" : "#BF092F";
+  const arch = onDark ? "#FFFFFF" : "#770B21";
   const deck = onDark ? "#F9DFE4" : "#222023";
   const hanger = onDark ? "#E58C9D" : "#F2B8C3";
   return (
@@ -23,7 +23,7 @@ export function ArchLogo({
 export function AppBadge({ className = "size-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="14" fill="#BF092F" />
+      <rect width="64" height="64" rx="14" fill="#770B21" />
       <g transform="translate(0 -4)">
         <path d="M24 31.5V40M32 29V40M40 31.5V40" stroke="#E58C9D" strokeWidth="2.6" />
         <path d="M13 40 Q32 10 51 40" fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" />

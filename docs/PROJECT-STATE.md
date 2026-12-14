@@ -35,7 +35,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return: "While you were away" from the records, the return check and a lighter start (R11); the leave cannot close until it fits.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 128 API tests and 28 browser tests passed locally on 14 Dec. CI runs on every push.
+- Quality: 129 API tests and 28 browser tests passed locally on 14 Dec. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
