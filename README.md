@@ -199,7 +199,7 @@ Every rule is a pure Python function in [`apps/api/src/shetu_api/domain/rules.py
 
 | Rule | Name | Checks |
 |---|---|---|
-| **R1** | Quote check | A duty marked "said" quotes words that really appear in the interview (after Unicode normalization). Otherwise it is downgraded to "suggested" and flagged |
+| **R1** | Quote check | A duty marked "said" quotes the interview and one marked "documented" quotes the job description, word for word (after Unicode normalization). Otherwise it is downgraded to "suggested" and flagged, so the employee is asked |
 | **R2** | Employee confirmation | Suggested duties count only after the employee confirms them |
 | **R3** | Full coverage | Every confirmed duty has an approved owner for every day of the leave; gaps are reported by date |
 | **R4** | Capacity | No cover person carries more weekly hours than they said they can spare in total. Approved cover and phased returns on other leaves count first, compared day by day |
@@ -231,7 +231,7 @@ The model does seven narrow jobs, called by ordinary code rather than an agent f
 **Retrieval for Ask the handover.** Code, not the model, finds the passages: BM25 keyword search over the leave's Role Map, interview, job description and cover plan, helped by the context lines above (Contextual Retrieval). For signed-in users a small knowledge graph, built in memory from the leave's own records, adds who covers each duty. A meaning search with embeddings can be switched on; it is off by default. There is no vector or graph database.
 
 - **Schema-constrained output.** Every reply must validate against a Pydantic model in [`ai/schemas.py`](apps/api/src/shetu_api/ai/schemas.py). An invalid reply moves to the next model in the chain, and the call is retried once; after that it returns a clear error, never bad data.
-- **Grounding.** "Said" duties must carry the employee's exact words, and R1 verifies them against the transcript.
+- **Grounding.** "Said" duties must carry the employee's exact words and "documented" duties the line of the job description. R1 verifies that the words exist; whether they describe the duty is for the people who see them side by side.
 - **Cited or refused.** A handover answer must cite a passage that was really retrieved, or it is refused and recorded for the manager.
 - **References, not free text.** The planner refers to duties by short refs and to people by known ids; unknown ids are discarded.
 - **Automatic fallback.** If the main provider is overloaded, rate-limited or down, the gateway retries on the next one in `SHETU_AI_FALLBACK`, so a live demo survives an outage.
@@ -484,7 +484,7 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `POST` | `/leaves/{id}/cover/propose` | manager | AI cover proposal |
 | `PUT` | `/leaves/{id}/availability/{person}` | manager | Record spare hours |
 | `PATCH` | `/assignments/{id}` | manager | Change who holds a duty |
-| `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve; `409` with failing rules if any rule fails |
+| `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve the plan that was read (`plan_version`); `409` if it changed since, or with the failing rules |
 | `GET` | `/leaves/{id}/outbox` | manager, HR | The messages cover colleagues would be sent, with their links |
 | `POST` | `/leaves/{id}/ask` | participants, HR | Ask the handover |
 | `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change |

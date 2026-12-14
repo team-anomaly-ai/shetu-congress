@@ -1,5 +1,7 @@
 """Use cases. Each function loads data, calls the AI where needed, runs the rules and saves."""
 
+import hashlib
+import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -263,6 +265,23 @@ def plan_maker_id(session: Session, leave: Leave) -> str | None:
     )
 
 
+def plan_version(leave: Leave) -> str:
+    """A short fingerprint of what an approver reads: dates, duties and who covers them when."""
+    plan = [
+        [leave.starts_on, leave.ends_on, leave.handback_days],
+        sorted(
+            [d.id, d.title, d.detail, d.frequency, d.hours_per_week, d.signing_needed, d.confirmed]
+            for d in leave.duties
+        ),
+        sorted(
+            [a.id, a.cover_person_id, a.starts_on, a.ends_on, a.status]
+            for d in leave.duties
+            for a in d.assignments
+        ),
+    ]
+    return hashlib.sha256(json.dumps(plan, default=str).encode()).hexdigest()[:16]
+
+
 def plan_findings(
     session: Session, leave: Leave, approver_id: str | None = None
 ) -> list[rules.Finding]:
@@ -380,6 +399,7 @@ def leave_detail(session: Session, leave: Leave) -> LeaveDetail:
             "interview_done": asked >= MAX_QUESTIONS,
             "plan_maker": PersonOut.model_validate(maker) if maker else None,
             "fit": fit_evidence(session, leave),
+            "plan_version": plan_version(leave),
         }
     )
 
@@ -488,17 +508,29 @@ def set_interview_language(
 
 
 def start_interview(session: Session, gw: Gateway, leave: Leave) -> None:
+    """Ask the first question, or pick up after an answer that the AI step failed on."""
     if not leave.turns:
         ask_next(session, gw, leave)
+    elif leave.turns[-1].speaker == Speaker.EMPLOYEE:
+        _continue(session, gw, leave)
     session.commit()
 
 
 def reply_interview(session: Session, gw: Gateway, leave: Leave, text: str) -> None:
-    _add_turn(session, leave, Speaker.EMPLOYEE, text)
+    """Keep the answer first: if the AI step fails, the employee's words are not lost, and sending
+    the same answer again carries on from there."""
+    last = leave.turns[-1] if leave.turns else None
+    if last is None or (last.speaker, last.text) != (Speaker.EMPLOYEE, text):
+        _add_turn(session, leave, Speaker.EMPLOYEE, text)
+        session.commit()
+    _continue(session, gw, leave)
+    session.commit()
+
+
+def _continue(session: Session, gw: Gateway, leave: Leave) -> None:
     refresh_duties(session, gw, leave)
     if sum(1 for t in leave.turns if t.speaker == Speaker.SHETU) < MAX_QUESTIONS:
         ask_next(session, gw, leave)
-    session.commit()
 
 
 def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
@@ -517,13 +549,11 @@ def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
     for e in extracted.duties:
         if rules.normalize(e.title) in kept:
             continue
-        evidence, quote, flag = Evidence(e.evidence), e.quote, None
-        if evidence == Evidence.SAID and not rules.quote_is_grounded(quote, employee_words):  # R1
-            evidence, flag = Evidence.SUGGESTED, "Quote not found in the interview (R1)."
-            quote = None
-        source = (
-            DutySource.INTERVIEW if evidence != Evidence.DOCUMENTED else DutySource.JOB_DESCRIPTION
+        label, quote, flag = rules.check_evidence(  # R1
+            e.evidence, e.quote, employee_words, leave.job_description
         )
+        evidence = Evidence(label)
+        written = label == "documented" or (label == "suggested" and e.evidence == "documented")
         session.add(
             Duty(
                 leave_id=leave.id,
@@ -534,7 +564,7 @@ def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
                 hours_per_week=e.hours_per_week,
                 evidence=evidence,
                 quote=quote,
-                source=source,
+                source=DutySource.JOB_DESCRIPTION if written else DutySource.INTERVIEW,
                 confirmed=False,
                 flag=flag,
                 signing_needed=e.signs_up_to_bdt or None,
@@ -631,8 +661,16 @@ def set_availability(
     session.commit()
 
 
-def approve_plan(session: Session, leave: Leave, actor: Person) -> list[rules.Finding]:
+class PlanChangedError(Exception):
+    """The plan is not the one that the approver was looking at."""
+
+
+def approve_plan(
+    session: Session, leave: Leave, actor: Person, version: str
+) -> list[rules.Finding]:
     session.refresh(leave, with_for_update=True)  # one approval or edit of a plan at a time
+    if plan_version(leave) != version:
+        raise PlanChangedError("The plan changed since you opened it. Read it again, then approve.")
     lock_people(session, (a.cover_person_id for d in leave.duties for a in d.assignments))
     if not rules.duties_in_plan(duty_facts(leave)):
         return [

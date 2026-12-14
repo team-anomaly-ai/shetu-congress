@@ -30,7 +30,7 @@ const RULES = [
   [
     "R1",
     "Quote check",
-    'A duty marked "said" must quote words that really appear in the interview; otherwise it becomes a suggestion.',
+    'A duty marked "said" must quote the interview, and one marked "documented" the job description, word for word; otherwise it becomes a suggestion.',
   ],
   ["R2", "Employee confirmation", "Suggested duties count only after the employee confirms them."],
   ["R3", "Full coverage", "Every confirmed duty has an approved owner for every day of the leave."],
@@ -49,7 +49,7 @@ const RULES = [
   [
     "R8",
     "Return guard",
-    "A duty that stays with a colleague without the employee's agreement, or with no return decision, blocks the leave from closing.",
+    "A duty that stays with a colleague, changed or comes back later blocks the leave from closing until the employee agrees. So does a duty with no return decision.",
   ],
   [
     "R9",

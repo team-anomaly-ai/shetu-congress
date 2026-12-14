@@ -2,6 +2,8 @@
 
 from datetime import date, timedelta
 
+import pytest
+
 from shetu_api.domain import rules
 from shetu_api.domain.rules import (
     AssignmentFact,
@@ -40,12 +42,39 @@ def test_r1_quote_found_ignoring_case_spacing_and_quotes() -> None:
     assert rules.quote_is_grounded("“protimash er 10 tarikh er AGE donor a”", transcript)
 
 
-def test_r1_invented_quote_fails() -> None:
-    finding = rules.check_quotes(
-        [duty("d1", quote="I approve all payments")], "EMPLOYEE: I do the payroll."
-    )
-    assert finding[0].ok is False
-    assert finding[0].rule == rules.Rule.R1_QUOTE
+JD = """Lecturer, CSE
+- Hold weekly office hours.
+- শিক্ষার্থীদের থিসিস তত্ত্বাবধান করা।
+- Approve payments up to Tk 2,00,000 \u2013 and keep records.
+- Payroll"""
+
+
+@pytest.mark.parametrize(
+    ("claimed", "quote", "evidence"),
+    [
+        ("said", "ami payroll check kori", "said"),
+        ("said", "I approve all payments", "suggested"),  # invented
+        ("said", None, "suggested"),
+        ("documented", "Hold weekly office hours", "documented"),
+        ("documented", "শিক্ষার্থীদের থিসিস তত্ত্বাবধান করা", "documented"),
+        ("documented", "up to Tk 2,00,000 - and keep records", "documented"),  # another dash
+        ("documented", "Payroll", "documented"),  # one word, but the whole line
+        ("documented", "Supervise student theses", "suggested"),  # a translation is not a quote
+        ("documented", "office", "suggested"),  # one word out of a line proves nothing
+        ("documented", "old weekly office", "suggested"),  # starts inside a word
+        ("documented", "", "suggested"),
+        ("documented", "ami payroll check kori", "said"),  # real words, wrong source
+        ("said", "Hold weekly office hours", "documented"),
+        ("suggested", "Hold weekly office hours", "suggested"),  # the model is not sure: ask
+    ],
+)
+def test_r1_evidence_is_labelled_by_where_the_words_are(
+    claimed: str, quote: str | None, evidence: str
+) -> None:
+    label, kept, flag = rules.check_evidence(claimed, quote, "Ami payroll check kori.", JD)
+    assert label == evidence
+    assert kept == (quote if evidence != "suggested" else None)
+    assert (flag is not None) == (evidence == "suggested" and claimed != "suggested")
 
 
 def test_r1_bangla_quote_matches_after_unicode_normalization() -> None:

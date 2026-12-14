@@ -45,5 +45,7 @@ export function useLeaveAction<V>(
       void qc.invalidateQueries({ queryKey: ["changes", id] });
       void qc.invalidateQueries({ queryKey: ["overview"] });
     },
+    // A refused step often means that someone else changed the leave: show what it says now.
+    onError: () => void qc.invalidateQueries({ queryKey: ["leave", id] }),
   });
 }

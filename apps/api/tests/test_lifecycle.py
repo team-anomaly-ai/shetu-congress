@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from shetu_api.db import get_sessionmaker
 from shetu_api.models import Leave, ReturnItem
-from tests.conftest import as_
+from tests.conftest import approve, as_
 
 API = "/api/v1/leaves"
 NUSRAT = f"{API}/leave-nusrat"
@@ -30,7 +30,7 @@ def _proposed(client: TestClient, karim_hours: float = 40) -> dict[str, Any]:
 
 def _approved(client: TestClient) -> dict[str, Any]:
     _proposed(client)
-    r = client.post(f"{NUSRAT}/cover/approve", headers=as_("farzana"))
+    r = approve(client, f"{NUSRAT}", as_("farzana"))
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -123,7 +123,7 @@ def test_another_answer_after_cover_is_proposed_does_not_copy_the_role_map(
 
 
 def test_an_empty_plan_cannot_be_approved(client: TestClient) -> None:
-    r = client.post(f"{API}/leave-arif/cover/approve", headers=as_("nasrin"))
+    r = approve(client, f"{API}/leave-arif", as_("nasrin"))
     assert r.status_code == 409 and "Role Map" in r.json()["detail"][0]["message"]
 
 
@@ -136,7 +136,7 @@ def test_someone_away_at_the_same_time_cannot_be_given_cover(client: TestClient)
     )
     r5 = next(f for f in r.json()["findings"] if f["rule"] == "R5")
     assert not r5["ok"] and "Farhana" in r5["message"]
-    assert client.post(f"{NUSRAT}/cover/approve", headers=as_("farzana")).status_code == 409
+    assert approve(client, f"{NUSRAT}", as_("farzana")).status_code == 409
 
 
 def test_a_colleague_back_before_the_cover_starts_is_not_blocked(client: TestClient) -> None:
@@ -152,3 +152,19 @@ def test_a_colleague_back_before_the_cover_starts_is_not_blocked(client: TestCli
         json={"cover_person_id": "farhana"},
     )
     assert next(f for f in r.json()["findings"] if f["rule"] == "R5")["ok"]
+
+
+def test_an_approval_is_for_the_plan_that_was_read(client: TestClient) -> None:
+    _proposed(client)
+    hr = as_("farzana")
+    seen = client.get(NUSRAT, headers=hr).json()
+    assert client.get(NUSRAT, headers=hr).json()["plan_version"] == seen["plan_version"]
+
+    body = {"hours_per_week": seen["duties"][0]["hours_per_week"] + 1}
+    client.patch(f"/api/v1/duties/{seen['duties'][0]['id']}", headers=as_("nusrat"), json=body)
+    old = {"plan_version": seen["plan_version"]}
+    r = client.post(f"{NUSRAT}/cover/approve", headers=hr, json=old)
+    assert r.status_code == 409 and "changed since you opened it" in r.json()["detail"]
+    assert _status(client, NUSRAT) == "planning"
+    assert client.post(f"{NUSRAT}/cover/approve", headers=hr).status_code == 422
+    assert approve(client, NUSRAT, hr).status_code == 200

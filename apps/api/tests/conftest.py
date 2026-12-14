@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,3 +44,10 @@ def as_(persona: str) -> dict[str, str]:
     from shetu_api.auth import issue_token
 
     return {"Authorization": f"Bearer {issue_token(persona)}"}
+
+
+def approve(client: TestClient, leave: str, who: dict[str, str]) -> Any:
+    """Approve a leave's plan as it stands now. Someone who may not read it sends a made-up one."""
+    seen = client.get(leave, headers=who).json()
+    body = {"plan_version": seen.get("plan_version", "unknown")}
+    return client.post(f"{leave}/cover/approve", headers=who, json=body)

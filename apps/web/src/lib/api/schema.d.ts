@@ -651,6 +651,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ApproveIn
+         * @description Approval is for the plan the approver read, not for whatever it has become since.
+         */
+        ApproveIn: {
+            /** Plan Version */
+            plan_version: string;
+        };
         /** AssignmentOut */
         AssignmentOut: {
             /** Id */
@@ -1088,6 +1096,11 @@ export interface components {
             /** Capacity */
             capacity: components["schemas"]["CapacityOut"][];
             plan_maker?: components["schemas"]["PersonOut"] | null;
+            /**
+             * Plan Version
+             * @description Changes with the plan. Send it back to approve.
+             */
+            plan_version: string;
         };
         /**
          * LeaveIn
@@ -1986,7 +1999,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

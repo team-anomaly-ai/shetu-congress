@@ -28,7 +28,7 @@ Seven narrow tasks, called by code rather than an agent framework:
 | Return | `explain_return` | `ReturnExplanation` |
 | Ask the handover | `answer_handover`, `contextualize` | see `ai/schemas.py` |
 
-- **Grounding.** A duty marked "said" must carry the employee's exact words. R1 checks the quote against the transcript after Unicode normalization; a quote that is not found downgrades the duty to "suggested" and flags it.
+- **Grounding.** A duty marked "said" must carry the employee's exact words. A duty marked "documented" must carry words of the job description. R1 checks the quote against its source after Unicode normalization; a quote that is not found downgrades the duty to "suggested" and flags it.
 - **References, not free text.** The planner refers to duties by short refs (D1, D2) and to people by known ids. Unknown ids are discarded, never trusted.
 - **Validation and retry.** Every reply is parsed into a Pydantic model. An invalid reply moves to the next provider in the chain and the call is retried once; after that it returns a clear 502 instead of bad data.
 - **Providers.** Groq, Gemini, Claude, OpenRouter and a local server sit behind one gateway, tried in the order set by `SHETU_AI_PROVIDER` and `SHETU_AI_FALLBACK`; each is asked for schema-constrained output. Replay serves recorded replies so tests and demos run without a network; Record saves live replies for later replay.
@@ -48,7 +48,7 @@ Seven narrow tasks, called by code rather than an agent framework:
 
 | Rule | Checks | Where |
 |---|---|---|
-| R1 | Quotes exist in the transcript | `check_quotes`, applied during extraction |
+| R1 | Quotes exist in the interview or the job description | `check_evidence`, applied during extraction |
 | R2 | Suggested duties are confirmed before they count | `check_confirmation`, `duties_in_plan` |
 | R3 | Every duty has an owner every day of the leave | `check_coverage` |
 | R4 | No one exceeds their total spare hours on any day, counting cover on other leaves | `check_capacity` |

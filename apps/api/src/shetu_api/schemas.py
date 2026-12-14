@@ -139,6 +139,13 @@ class LeaveDetail(LeaveSummary):
     fit: list[FitOut]
     capacity: list[CapacityOut]
     plan_maker: PersonOut | None = None
+    plan_version: str = Field(description="Changes with the plan. Send it back to approve.")
+
+
+class ApproveIn(BaseModel):
+    """Approval is for the plan the approver read, not for whatever it has become since."""
+
+    plan_version: str
 
 
 class ChangeOut(ORM):

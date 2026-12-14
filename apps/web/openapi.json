@@ -992,6 +992,16 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveIn"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -2199,6 +2209,20 @@
  },
  "components": {
   "schemas": {
+   "ApproveIn": {
+    "properties": {
+     "plan_version": {
+      "type": "string",
+      "title": "Plan Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan_version"
+    ],
+    "title": "ApproveIn",
+    "description": "Approval is for the plan the approver read, not for whatever it has become since."
+   },
    "AssignmentOut": {
     "properties": {
      "id": {
@@ -3285,6 +3309,11 @@
         "type": "null"
        }
       ]
+     },
+     "plan_version": {
+      "type": "string",
+      "title": "Plan Version",
+      "description": "Changes with the plan. Send it back to approve."
      }
     },
     "type": "object",
@@ -3307,7 +3336,8 @@
      "can_approve",
      "interview_done",
      "fit",
-     "capacity"
+     "capacity",
+     "plan_version"
     ],
     "title": "LeaveDetail"
    },

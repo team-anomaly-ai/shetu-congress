@@ -100,35 +100,67 @@ class ReturnFact:
 # --- R1 ------------------------------------------------------------------------------------------
 
 _WS = re.compile(r"\s+")
+_SAME = {
+    **dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2212"), "-"),
+    **dict.fromkeys(map(ord, "\u201c\u201d"), '"'),
+    **dict.fromkeys(map(ord, "\u2018\u2019"), "'"),
+    **dict.fromkeys(map(ord, "\u200b\u200c\u200d\ufeff")),
+}
 QUOTE_MARKS = "\"'\u201c\u201d\u2018\u2019"  # straight and curly quotes
 
 
 def normalize(text: str) -> str:
-    """Normalize for quote matching: Unicode NFKC, case-folded, whitespace collapsed."""
-    folded = unicodedata.normalize("NFKC", text).casefold()
+    """Normalize for quote matching: Unicode NFKC, case-folded, whitespace collapsed, one kind of
+    dash and quote mark, no invisible characters (Bangla text often carries joiners)."""
+    folded = unicodedata.normalize("NFKC", text).casefold().translate(_SAME)
     return _WS.sub(" ", folded).strip().strip(QUOTE_MARKS)
 
 
-def quote_is_grounded(quote: str | None, transcript: str) -> bool:
-    if not quote or not quote.strip():
+def quote_is_grounded(quote: str | None, source: str) -> bool:
+    """The quote's words stand in the source, in that order. One word alone is no evidence, unless
+    it is a whole line of the source."""
+    words = normalize(quote or "").rstrip(".,;:।")
+    if not words:
         return False
-    return normalize(quote) in normalize(transcript)
+    if " " not in words:
+        return words in {normalize(ln).strip(" -•.") for ln in source.splitlines()}
+    # Whole words only. The regex \w misses Bangla vowel signs, so a letter or a mark counts as a word.
+    text = f" {normalize(source)} "
+    at = text.find(words)
+    while at != -1:
+        if not (_in_word(text[at - 1]) or _in_word(text[at + len(words)])):
+            return True
+        at = text.find(words, at + 1)
+    return False
 
 
-def check_quotes(duties: Iterable[DutyFact], transcript: str) -> list[Finding]:
-    """R1: a duty marked 'said' must quote words that really appear in the transcript."""
-    findings = []
-    for d in duties:
-        if d.evidence != "said":
-            continue
-        ok = quote_is_grounded(d.quote, transcript)
-        msg = (
-            f"Quote for “{d.title}” found in the interview."
-            if ok
-            else f"Quote for “{d.title}” is not in the interview. Downgraded to suggested."
-        )
-        findings.append(Finding(Rule.R1_QUOTE, ok, msg, (d.id,)))
-    return findings
+def _in_word(char: str) -> bool:
+    return unicodedata.category(char)[0] in "LMN"
+
+
+def check_evidence(
+    claimed: str, quote: str | None, transcript: str, job_description: str
+) -> tuple[str, str | None, str | None]:
+    """R1: (evidence, quote, flag) for a duty the model extracted. "said" needs the employee's
+    words and "documented" a line of the job description. Words found in the other source only are
+    labelled by where they really are. Words found nowhere make the duty a suggestion, which the
+    employee has to answer (R2).
+
+    This proves that the words exist, not that they describe the duty: the words are shown next to
+    it so that a person can judge that.
+    """
+    if claimed == "suggested":
+        return "suggested", None, None
+    said = quote_is_grounded(quote, transcript)
+    written = quote_is_grounded(quote, job_description)
+    if claimed == "said" and said:
+        return "said", quote, None
+    if written:
+        return "documented", quote, None
+    if said:
+        return "said", quote, None
+    where = "interview" if claimed == "said" else "job description"
+    return "suggested", None, f"Quote not found in the {where} (R1)."
 
 
 # --- R2 ------------------------------------------------------------------------------------------

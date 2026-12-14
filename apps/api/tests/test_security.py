@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.conftest import as_
+from tests.conftest import approve, as_
 
 NGO_LEAVE = "/api/v1/leaves/leave-nusrat"
 UNI_LEAVE = "/api/v1/leaves/leave-arif"
@@ -23,7 +23,7 @@ def test_hr_of_another_organization_cannot_see_or_approve(client: TestClient) ->
     assert client.get(UNI_LEAVE, headers=as_("farzana")).status_code == 403
     assert client.get(NGO_LEAVE, headers=as_("nasrin")).status_code == 403
     assert client.get(UNI_LEAVE, headers=as_("nasrin")).status_code == 200
-    assert client.post(f"{UNI_LEAVE}/cover/approve", headers=as_("farzana")).status_code == 403
+    assert approve(client, f"{UNI_LEAVE}", as_("farzana")).status_code == 403
     assert client.get(f"{UNI_LEAVE}/audit", headers=as_("farzana")).status_code == 403
     assert client.get(f"{UNI_LEAVE}/outbox", headers=as_("farzana")).status_code == 403
 
@@ -85,7 +85,7 @@ def test_the_role_map_is_closed_once_the_leave_is_active(client: TestClient) -> 
 def test_a_closed_leave_cannot_be_approved_again(client: TestClient) -> None:
     leaves = client.get("/api/v1/leaves", headers=as_("farzana")).json()
     closed = next(lv for lv in leaves if lv["status"] == "closed")
-    r = client.post(f"/api/v1/leaves/{closed['id']}/cover/approve", headers=as_("farzana"))
+    r = approve(client, f"/api/v1/leaves/{closed['id']}", as_("farzana"))
     assert r.status_code == 409
 
 
@@ -186,7 +186,7 @@ def test_the_cover_brief_names_the_real_approver(client: TestClient) -> None:
         detail = client.get("/api/v1/leaves/leave-mahmud", headers=as_("farzana")).json()
         holder = next(a["cover_person_id"] for a in detail["assignments"] if a["cover_person_id"])
         token = issue_cover_token(leave, holder)
-    approved = client.post("/api/v1/leaves/leave-mahmud/cover/approve", headers=as_("farzana"))
+    approved = approve(client, "/api/v1/leaves/leave-mahmud", as_("farzana"))
     assert approved.status_code == 200, approved.text
     brief = client.get(f"/api/v1/cover/{token}").json()
     assert brief["approved_by_name"] == "Farzana Haque"

@@ -33,6 +33,7 @@ from shetu_api.models import (
 from shetu_api.quota import check_ai_quota
 from shetu_api.retrieval import search
 from shetu_api.schemas import (
+    ApproveIn,
     AssignmentPatch,
     AuditOut,
     AvailabilityIn,
@@ -437,11 +438,14 @@ def patch_assignment(
     responses={409: {"model": list[FindingOut]}},
     tags=["Cover plan"],
 )
-def cover_approve(leave_id: str, session: SessionDep, me: Me) -> LeaveDetail:
+def cover_approve(leave_id: str, body: ApproveIn, session: SessionDep, me: Me) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _approver(leave, me)
     _plan_open(leave)
-    failing = services.approve_plan(session, leave, me)
+    try:
+        failing = services.approve_plan(session, leave, me, body.plan_version)
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     if failing:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

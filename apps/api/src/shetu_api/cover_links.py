@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from shetu_api.auth import _sign
 from shetu_api.domain.rules import taka
-from shetu_api.models import AssignmentStatus, AuditEvent, Leave, Person
+from shetu_api.models import AssignmentStatus, AuditEvent, Evidence, Leave, Person
 from shetu_api.schemas import CoverBrief, CoverDutyOut, OutboxMessage
 
 
@@ -72,7 +72,7 @@ def held_duties(leave: Leave, person_id: str) -> list[CoverDutyOut]:
                         frequency=d.frequency,
                         hours_per_week=d.hours_per_week,
                         signing_needed=d.signing_needed,
-                        quote=d.quote,
+                        quote=d.quote if d.evidence == Evidence.SAID else None,
                         starts_on=a.starts_on,
                         ends_on=max(a.ends_on, kept.get((d.id, person_id), a.ends_on)),
                     )

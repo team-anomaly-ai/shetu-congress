@@ -26,7 +26,7 @@ from shetu_api.models import (
     LeaveStatus,
     Person,
 )
-from tests.conftest import api_client, as_
+from tests.conftest import api_client, approve, as_
 from tests.test_lifecycle import FARHANA, IMRAN, NUSRAT, _approved, _proposed
 
 MAHMUD = "/api/v1/leaves/leave-mahmud"
@@ -70,7 +70,7 @@ def test_a_plan_that_waits_for_approval_takes_nobodys_hours(client: TestClient) 
     assert (arman["here"], arman["elsewhere"], arman["remaining"]) == (4, 2, 0)
     _proposed(client)
     assert _cap(_get(client, NUSRAT), "arman")["elsewhere"] == 2
-    assert client.post(f"{MAHMUD}/cover/approve", headers=as_(HR)).status_code == 200
+    assert approve(client, f"{MAHMUD}", as_(HR)).status_code == 200
     assert _cap(_get(client, NUSRAT), "arman")["elsewhere"] == 6
 
 
@@ -79,8 +79,8 @@ def test_the_second_of_two_approvals_sees_the_first(client: TestClient) -> None:
     client.put(f"{NUSRAT}/availability/sumaiya", headers=as_(BOSS), json={"hours_per_week": 4})
     # Sumaiya: 3 h for Nusrat or 2 h for Mahmud fits in 4 h. Both do not.
     assert _rule(_get(client, MAHMUD), "R4")["ok"] and _rule(_get(client, NUSRAT), "R4")["ok"]
-    assert client.post(f"{NUSRAT}/cover/approve", headers=as_(HR)).status_code == 200
-    r = client.post(f"{MAHMUD}/cover/approve", headers=as_(HR))
+    assert approve(client, f"{NUSRAT}", as_(HR)).status_code == 200
+    r = approve(client, f"{MAHMUD}", as_(HR))
     assert r.status_code == 409 and "Sumaiya" in r.json()["detail"][0]["message"]
 
 
