@@ -103,7 +103,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /**
  * Public page: what Shetu is, its rules, how AI is used, and what it cannot do yet.
  * AI NOTE: keep every claim true. If a feature changes, change this page in the same push.
- * Plain on purpose; the front-end redesign (docs/FRONTEND-BRIEF.md) may restyle it.
+ * Plain on purpose.
  */
 export default function DocsPage() {
   return (

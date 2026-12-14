@@ -423,3 +423,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** `next build` was not run locally, only in CI.
 - **Next person, start here:** Look at the sign-in page, the sidebar and the status page on the demo laptop.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : repository tidy
+
+- **Did:** Removed the built redesign mockup (`docs/prototypes/shetu-redesign.html`) and its brief (`docs/FRONTEND-BRIEF.md`); both stay in git history. Deleted the branches `wip/fixes` (was `405ec7b`) and `wip/redesign` (was `ff1dedf`), which had nothing that is not on `main`. Kept `hr-job-came-back.html`, which the pilot plan links to.
+- **Left unfinished:** nothing.
+- **Stubbed or fake:** nothing.
+- **Broken or risky:** nothing.
+- **Next person, start here:** `docs/PROJECT-STATE.md`.
+- **Setup to refresh:** if you still have the deleted branches locally, run `git fetch --prune`.

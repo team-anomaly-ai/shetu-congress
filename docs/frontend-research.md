@@ -245,7 +245,7 @@ Effort is a planning estimate for an experienced contributor: S = under half a d
 
 ### Protected browser-test contract
 
-Preserve or update the same-push tests for: `Start the interview`, `Why?`, `Change`, `Save`, `Approve plan`, `Set my return needs`, `Approve the phased return`, `Close the leave`, `Reset demo data`, `Start the leave`, `Start leave`, `Ask`; headings `Mandatory leave` and `covering for <name>`; and the exact tested preparation, maker restriction, signing-authority, never-asks-why and inactive-link phrases in [FRONTEND-BRIEF](FRONTEND-BRIEF.md). The public docs test also checks its main heading, rule cells and the statement that AI never approves. New wording and accessibility semantics must change their tests together when selectors legitimately change.
+Preserve or update the same-push tests for: `Start the interview`, `Why?`, `Change`, `Save`, `Approve plan`, `Set my return needs`, `Approve the phased return`, `Close the leave`, `Reset demo data`, `Start the leave`, `Start leave`, `Ask`; headings `Mandatory leave` and `covering for <name>`; and the exact tested preparation, maker restriction, signing-authority, never-asks-why and inactive-link phrases in the front-end brief (removed once the redesign was built; see git history). The public docs test also checks its main heading, rule cells and the statement that AI never approves. New wording and accessibility semantics must change their tests together when selectors legitimately change.
 
 ## Proposed public docs page
 
