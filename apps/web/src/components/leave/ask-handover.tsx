@@ -36,9 +36,11 @@ export function AskPanel({
   employeeName,
   ask: askFn,
   sources = "Role Map, interview and job description",
+  example = "Payroll kobe run korte hoy?",
 }: {
   employeeName: string;
   sources?: string;
+  example?: string;
   ask: (question: string) => Promise<Schemas["HandoverReply"]>;
 }) {
   const [question, setQuestion] = useState("");
@@ -68,7 +70,7 @@ export function AskPanel({
             rows={3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="e.g. Payroll kobe run korte hoy?"
+            placeholder={`e.g. ${example}`}
             className="min-w-0 resize-y rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
           />
           <Button type="submit" busy={ask.isPending} disabled={question.trim().length < 3}>

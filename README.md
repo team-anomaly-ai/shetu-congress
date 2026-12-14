@@ -152,7 +152,7 @@ Three roles are always named in the same order: **the employee is the person She
 
 **Cover link.** A colleague's phone page, with no account: their own duties, the handover and a change report.
 
-<img src="docs/images/cover-link.png?v=10" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
+<img src="docs/images/cover-link.png?v=11" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
 
 ---
 
