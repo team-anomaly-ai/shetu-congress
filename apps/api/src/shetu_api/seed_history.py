@@ -133,6 +133,8 @@ def _leave(
     ]
     for i, (speaker, text) in enumerate(turns):
         session.add(TranscriptTurn(leave_id=lid, seq=i, speaker=speaker, text=text))
+    # Karim last answered before Farhana's leave, so Shetu asks him again for Nusrat's plan (R7).
+    answered = {pid: 60 if pid == "karim" else 6 for pid in availability}
     for pid, hours in availability.items():
         session.add(
             Availability(
@@ -140,7 +142,8 @@ def _leave(
                 person_id=pid,
                 hours_per_week=hours,
                 answered_by_id="rafiq",
-                answered_on=today - timedelta(days=6),
+                answered_on=today - timedelta(days=answered[pid]),
+                answered_at=datetime.now(UTC) - timedelta(days=answered[pid]),
             )
         )
     rows = []
@@ -215,7 +218,7 @@ def seed_history(session: Session) -> None:
         weeks=24,
         status=LeaveStatus.ACTIVE,
         approved=True,
-        availability={"nabila": 6, "karim": 4, "arman": 3},
+        availability={"nabila": 6, "karim": 4, "arman": 6},
         duties=[
             D(
                 "Monthly payroll run",
@@ -273,7 +276,7 @@ def seed_history(session: Session) -> None:
         weeks=12,
         status=LeaveStatus.RETURNING,
         approved=True,
-        availability={"jannat": 6, "arman": 4},
+        availability={"jannat": 6, "arman": 6},
         duties=[
             D(
                 "Quarterly grant budget review",
@@ -349,7 +352,7 @@ def seed_history(session: Session) -> None:
         weeks=6,
         status=LeaveStatus.PLANNING,
         approved=False,
-        availability={"arman": 6, "sumaiya": 4},
+        availability={"arman": 6, "sumaiya": 5},
         duties=[
             D(
                 "Vendor quotation comparisons",

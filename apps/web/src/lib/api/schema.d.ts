@@ -473,7 +473,8 @@ export interface paths {
         put?: never;
         /**
          * Approve Phasing
-         * @description The manager approves the phased return (rule R9). R11 must already pass.
+         * @description The manager approves the phased return (R9). It must fit the employee (R11) and the
+         *     colleagues who keep a duty longer (R4).
          */
         post: operations["approve_phasing_api_v1_leaves__leave_id__return_phase_approve_post"];
         delete?: never;
@@ -700,6 +701,43 @@ export interface components {
             by: string | null;
             status: components["schemas"]["ChangeStatus"] | null;
         };
+        /**
+         * CapacityOut
+         * @description One colleague's hours during this leave. Facts about time, never a rating.
+         */
+        CapacityOut: {
+            /** Person Id */
+            person_id: string;
+            /**
+             * Total
+             * @description All the weekly hours they can spare, for every leave together. Null: not asked.
+             */
+            total: number | null;
+            /** Answered On */
+            answered_on: string | null;
+            /**
+             * Ask Again
+             * @description No answer yet, or it is too old to approve a plan on.
+             */
+            ask_again: boolean;
+            /**
+             * Here
+             * @description Hours in this plan, on their busiest day.
+             */
+            here: number;
+            /**
+             * Elsewhere
+             * @description Hours already held on other leaves, on that same day.
+             */
+            elsewhere: number;
+            /**
+             * Remaining
+             * @description total - here - elsewhere; below zero is too much.
+             */
+            remaining: number | null;
+            /** Commitments */
+            commitments: components["schemas"]["CommitmentOut"][];
+        };
         /** ChangeDecision */
         ChangeDecision: {
             /** Approve */
@@ -734,6 +772,26 @@ export interface components {
          * @enum {string}
          */
         ChangeStatus: "proposed" | "approved" | "rejected";
+        /**
+         * CommitmentOut
+         * @description Cover a colleague already holds on another leave.
+         */
+        CommitmentOut: {
+            /** Employee Name */
+            employee_name: string;
+            /** Hours Per Week */
+            hours_per_week: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
         /**
          * CoverBrief
          * @description What a cover colleague sees through their signed link. No account needed.
@@ -875,6 +933,8 @@ export interface components {
             skills_matched: string[];
             /** Hours This Leave */
             hours_this_leave: number;
+            /** Hours Elsewhere */
+            hours_elsewhere: number;
             /** Spare Hours */
             spare_hours: number | null;
             /** Signing Needed */
@@ -984,6 +1044,8 @@ export interface components {
             interview_done: boolean;
             /** Fit */
             fit: components["schemas"]["FitOut"][];
+            /** Capacity */
+            capacity: components["schemas"]["CapacityOut"][];
             plan_maker?: components["schemas"]["PersonOut"] | null;
         };
         /**

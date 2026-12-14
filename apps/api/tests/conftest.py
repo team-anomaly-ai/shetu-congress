@@ -1,14 +1,16 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 
-@pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+@contextmanager
+def api_client(url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """The API on a fresh, seeded database, with recorded AI replies."""
     monkeypatch.setenv("SHETU_ENVIRONMENT", "test")
-    monkeypatch.setenv("SHETU_DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("SHETU_DATABASE_URL", url)
     monkeypatch.setenv("SHETU_AI_PROVIDER", "replay")
     monkeypatch.setenv("SHETU_AI_RECORD", "false")
 
@@ -29,6 +31,12 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     db.get_engine().dispose()
     for cached in (config.get_settings, db.get_engine, db.get_sessionmaker, gateway.get_gateway):
         cached.cache_clear()
+
+
+@pytest.fixture
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    with api_client(f"sqlite:///{tmp_path / 'test.db'}", monkeypatch) as c:
+        yield c
 
 
 def as_(persona: str) -> dict[str, str]:

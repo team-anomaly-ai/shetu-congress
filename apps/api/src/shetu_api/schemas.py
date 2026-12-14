@@ -64,6 +64,30 @@ class AvailabilityOut(ORM):
     answered_on: date
 
 
+class CommitmentOut(BaseModel):
+    """Cover a colleague already holds on another leave."""
+
+    employee_name: str
+    hours_per_week: float
+    starts_on: date
+    ends_on: date
+
+
+class CapacityOut(BaseModel):
+    """One colleague's hours during this leave. Facts about time, never a rating."""
+
+    person_id: str
+    total: float | None = Field(
+        description="All the weekly hours they can spare, for every leave together. Null: not asked."
+    )
+    answered_on: date | None
+    ask_again: bool = Field(description="No answer yet, or it is too old to approve a plan on.")
+    here: float = Field(description="Hours in this plan, on their busiest day.")
+    elsewhere: float = Field(description="Hours already held on other leaves, on that same day.")
+    remaining: float | None = Field(description="total - here - elsewhere; below zero is too much.")
+    commitments: list[CommitmentOut]
+
+
 class TurnOut(ORM):
     speaker: Speaker
     text: str
@@ -93,6 +117,7 @@ class FitOut(BaseModel):
     person_id: str
     skills_matched: list[str]
     hours_this_leave: float
+    hours_elsewhere: float
     spare_hours: float | None
     signing_needed: int | None
     signing_limit: int
@@ -111,6 +136,7 @@ class LeaveDetail(LeaveSummary):
     can_approve: bool
     interview_done: bool
     fit: list[FitOut]
+    capacity: list[CapacityOut]
     plan_maker: PersonOut | None = None
 
 

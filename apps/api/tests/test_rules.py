@@ -6,6 +6,7 @@ from shetu_api.domain import rules
 from shetu_api.domain.rules import (
     AssignmentFact,
     AvailabilityFact,
+    Commitment,
     DutyFact,
     LeaveWindow,
     ReturnFact,
@@ -123,7 +124,7 @@ def test_r4_overload_reports_hours_and_weeks() -> None:
         names={"karim": "Karim"},
     )
     assert not f.ok
-    assert "Karim: 9 h a week needed, 6 h available, weeks 1 to 8" in f.message
+    assert "Karim: up to 9 h a week needed, 6 h available, weeks 1 to 8" in f.message
 
 
 def test_r4_missing_availability_fails() -> None:
@@ -280,3 +281,70 @@ def test_r7_ignores_an_old_answer_from_someone_not_in_the_plan() -> None:
         LEAVE.starts_on,
     )
     assert next(f for f in found if f.rule == rules.Rule.R7_STALE_FACT).ok
+
+
+# R4 across leaves -------------------------------------------------------------------------------
+
+CAP_8 = [AvailabilityFact("karim", 8, START)]
+PLAN = [assign("d1", "karim")]  # 5 h a week for the whole leave
+
+
+def held(hours: float, start: date, end: date, duty_id: str = "x1") -> Commitment:
+    return Commitment("karim", duty_id, hours, start, end)
+
+
+def capacity(*commitments: Commitment, plan: list[AssignmentFact] | None = None) -> rules.Finding:
+    return rules.check_capacity(
+        LEAVE, [duty("d1", hours=5)], plan or PLAN, CAP_8, commitments=commitments
+    )
+
+
+def test_r4_counts_cover_already_held_on_another_leave() -> None:
+    assert capacity(held(3, LEAVE.starts_on, LEAVE.ends_on)).ok  # 5 + 3 is exactly 8
+    f = capacity(held(4, LEAVE.starts_on, LEAVE.ends_on))
+    assert not f.ok and "9 h a week needed (5 h here, 4 h already covering" in f.message
+
+
+def test_r4_ignores_cover_that_ends_before_or_starts_after() -> None:
+    day = timedelta(days=1)
+    before = held(8, LEAVE.starts_on - 30 * day, LEAVE.starts_on - day)
+    after = held(8, LEAVE.ends_on + day, LEAVE.ends_on + 30 * day, "x2")
+    assert capacity(before, after).ok
+    assert not capacity(held(8, LEAVE.starts_on - 30 * day, LEAVE.starts_on)).ok  # one shared day
+
+
+def test_r4_names_only_the_weeks_that_overlap() -> None:
+    last = LEAVE.starts_on + timedelta(days=16)  # a Wednesday, in week 3
+    assert "weeks 1 to 3." in capacity(held(4, LEAVE.starts_on, last)).message
+
+
+def test_r4_two_commitments_that_follow_each_other_are_not_added_up() -> None:
+    cut = LEAVE.starts_on + timedelta(days=9)  # mid-week
+    first = held(3, LEAVE.starts_on, cut)
+    second = held(3, cut + timedelta(days=1), LEAVE.ends_on, "x2")
+    assert capacity(first, second).ok
+    assert not capacity(first, held(3, cut, LEAVE.ends_on, "x2")).ok  # both on the same day
+
+
+def test_r4_counts_one_duty_once_however_many_records_name_it() -> None:
+    same = held(3, LEAVE.starts_on, LEAVE.ends_on)
+    assert capacity(same, same).ok
+
+
+def test_r4_includes_hand_over_days_after_the_leave() -> None:
+    late = [assign("d1", "karim", end=LEAVE.latest_assignment_end)]
+    busy = held(4, LEAVE.ends_on + timedelta(days=1), LEAVE.latest_assignment_end)
+    assert not capacity(busy, plan=late).ok
+    assert capacity(busy).ok
+
+
+def test_r4_does_not_blame_this_plan_for_weeks_it_does_not_use() -> None:
+    half = [assign("d1", "karim", end=LEAVE.starts_on + timedelta(days=6))]
+    assert capacity(held(9, LEAVE.starts_on + timedelta(days=14), LEAVE.ends_on), plan=half).ok
+
+
+def test_r7_an_approved_plan_does_not_go_stale() -> None:
+    old = [AvailabilityFact("karim", 40, START - timedelta(days=60))]
+    for pending, ok in ((set(), True), ({"karim"}, False)):
+        found = rules.evaluate_plan(LEAVE, [duty("d1")], PLAN, old, START, pending=pending)
+        assert next(f for f in found if f.rule == rules.Rule.R7_STALE_FACT).ok is ok

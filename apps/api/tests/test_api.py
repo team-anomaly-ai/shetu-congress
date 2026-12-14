@@ -47,19 +47,24 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
         r = client.patch(f"/api/v1/duties/{d['id']}", headers=me, json={"confirmed": True})
     assert r.status_code == 200
 
-    # Cover: the replay planner gives Karim 9 h a week. Karim has no availability yet.
+    # Cover: the replay planner gives Karim 9 h a week. He already covers 3 h for Farhana, and
+    # his last answer is too old to rely on (R7).
     detail = client.post(f"{NUSRAT}/cover/propose", headers=boss).json()
     r4 = next(f for f in detail["findings"] if f["rule"] == "R4")
-    assert not r4["ok"] and "Karim Hossain: no availability answer" in r4["message"]
+    assert not r4["ok"] and "Karim Hossain: up to 12 h a week needed" in r4["message"]
+    r7 = next(f for f in detail["findings"] if f["rule"] == "R7")
+    assert not r7["ok"] and "Karim Hossain" in r7["message"]
     assert client.post(f"{NUSRAT}/cover/approve", headers=boss).status_code == 409
 
     detail = client.put(
-        f"{NUSRAT}/availability/karim", headers=boss, json={"hours_per_week": 6}
+        f"{NUSRAT}/availability/karim", headers=boss, json={"hours_per_week": 8}
     ).json()
     r4 = next(f for f in detail["findings"] if f["rule"] == "R4")
-    assert not r4["ok"] and "9 h a week needed, 6 h available" in r4["message"]
+    assert not r4["ok"]
+    assert "12 h a week needed (9 h here, 3 h already covering other leave)" in r4["message"]
+    assert next(f for f in detail["findings"] if f["rule"] == "R7")["ok"]
 
-    # The manager moves the donor reconciliation (4 h) to Tanvir: Karim 5/6, Tanvir 5/6.
+    # The manager moves the donor reconciliation (4 h) to Tanvir: Karim 5 + 3 of 8, Tanvir 5 of 6.
     recon = next(d for d in detail["duties"] if d["title"].startswith("Monthly donor"))
     a = next(x for x in detail["assignments"] if x["duty_id"] == recon["id"])
     client.patch(f"/api/v1/assignments/{a['id']}", headers=boss, json={"cover_person_id": "tanvir"})
@@ -344,7 +349,7 @@ def test_signing_authority_rule_and_why_evidence(client):
     po = next(d for d in leave["duties"] if d["signing_needed"])
     fit = next(f for f in leave["fit"] if f["duty_id"] == po["id"])
     assert fit["person_id"] == "sumaiya" and fit["signing_limit"] == 50_000
-    assert fit["spare_hours"] == 4 and fit["hours_this_leave"] == 2
+    assert fit["spare_hours"] == 5 and fit["hours_this_leave"] == 2
 
     # Raise the amount above Sumaiya's limit: R10 fails and approval locks.
     patch = {"signing_needed": 80_000}

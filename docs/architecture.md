@@ -51,7 +51,7 @@ Seven narrow tasks, called by code rather than an agent framework:
 | R1 | Quotes exist in the transcript | `check_quotes`, applied during extraction |
 | R2 | Suggested duties are confirmed before they count | `check_confirmation`, `duties_in_plan` |
 | R3 | Every duty has an owner every day of the leave | `check_coverage` |
-| R4 | No one exceeds their stated spare hours in any week | `check_capacity` |
+| R4 | No one exceeds their total spare hours on any day, counting cover on other leaves | `check_capacity` |
 | R5 | Nothing is assigned to the person on leave | `check_no_work_to_absent` |
 | R6 | Every assignment ends by return plus the handback window | `check_assignments_end` |
 | R7 | Availability older than 30 days is asked again | `check_stale` |

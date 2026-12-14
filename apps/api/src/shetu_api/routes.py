@@ -384,7 +384,8 @@ def put_availability(
 ) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    _plan_open(leave)
+    if leave.status == LeaveStatus.CLOSED:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This leave is closed.")
     require(person_id != leave.employee_id, "The person on leave has no spare hours to give.")
     if person_id not in {p.id for p in services.team(session, leave)}:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose someone from this team.")
@@ -403,6 +404,8 @@ def patch_assignment(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assignment not found.")
     leave = a.duty.leave
     _manager(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
+    session.refresh(a)
     _plan_open(leave)
     if body.cover_person_id is not None and body.cover_person_id not in {
         p.id for p in services.team(session, leave)
@@ -570,15 +573,14 @@ def accept_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 
 @router.post("/leaves/{leave_id}/return/phase/approve", response_model=ReturnView, tags=["Return"])
 def approve_phasing(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
-    """The manager approves the phased return (rule R9). R11 must already pass."""
+    """The manager approves the phased return (R9). It must fit the employee (R11) and the
+    colleagues who keep a duty longer (R4)."""
     leave = _returning(session, leave_id)
     _manager(leave, me)
-    view = services.return_view(leave)
-    if not view.fit.ok:
-        raise HTTPException(status.HTTP_409_CONFLICT, view.fit.model_dump())
-    leave.return_phase_approved = True
-    services.audit(session, me, "return.phasing_approved", leave)
-    session.commit()
+    if problem := services.approve_phasing(session, leave, me):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, services.findings_out([problem])[0].model_dump()
+        )
     session.refresh(leave)
     return services.return_view(leave)
 
