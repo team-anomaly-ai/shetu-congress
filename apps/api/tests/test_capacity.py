@@ -219,6 +219,13 @@ def test_migration_keeps_every_answer(tmp_path: Path, monkeypatch: pytest.Monkey
         assert [(k.id, k.hours_per_week, k.answered_at.date()) for k in kept] == [
             (i, h, date.fromisoformat(d)) for i, d, h in rows
         ]
+    with engine.begin() as c:  # the previous version of the app, after a rollback
+        c.execute(
+            text(
+                "insert into availability (id, leave_id, person_id, hours_per_week,"
+                " answered_by_id, answered_on) values ('c', 'l', 'p', 5, 'm', '2026-12-14')"
+            )
+        )
     engine.dispose()
     config.get_settings.cache_clear()
 
