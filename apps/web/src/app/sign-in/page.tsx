@@ -70,7 +70,7 @@ function SignIn() {
 
   return (
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-crimson-deep p-10 text-white lg:flex lg:h-dvh">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-white lg:flex lg:h-dvh">
         <div className="flex items-center gap-3">
           <ArchLogo onDark className="h-7 w-auto" />
           <span className="text-lg font-semibold">

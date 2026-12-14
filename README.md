@@ -134,7 +134,7 @@ Three roles are always named in the same order: **the employee is the person She
 > Captured on 14 December 2026 from the app running locally. All people, organizations and figures are synthetic. The interview and Role Map show a real AI run.
 
 **Sign in.** Demo accounts, each seeing only what its role allows.
-![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=2)
+![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=3)
 
 **Manager overview.** What needs a decision, the team's leave calendar and every leave's stage.
 ![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=2)
