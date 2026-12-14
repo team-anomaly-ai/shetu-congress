@@ -22,7 +22,7 @@ import {
 import { usePersona } from "@/lib/persona";
 
 import { AccountSwitcher } from "./account-switcher";
-import { ArchLogo } from "./arch-logo";
+import { ArchMark } from "./arch-logo";
 
 import { Illustration } from "./illustration";
 const NAV: { href: string; label: string; icon: typeof Users; roles?: string[] }[] = [
@@ -77,19 +77,21 @@ export function AppSidebar() {
       <SidebarHeader className="pt-4 pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/" onNavigate={() => setOpenMobile(false)} aria-label="Shetu overview">
-                <span className="wordmark flex items-center gap-2 text-2xl font-extrabold tracking-tight text-white">
-                  <ArchLogo className="h-auto! w-12! group-data-[collapsible=icon]:w-5!" onDark />
-                  <span className="group-data-[collapsible=icon]:hidden">
-                    Shetu{" "}
-                    <span lang="bn" className="font-bangla opacity-80">
-                      সেতু
-                    </span>
-                  </span>
+            {/* A plain link, not a menu button: the menu's hover box does not belong on the logo. */}
+            <Link
+              href="/"
+              onNavigate={() => setOpenMobile(false)}
+              aria-label="Shetu overview"
+              className="wordmark flex h-12 items-center gap-2.5 rounded-md px-2 text-2xl font-extrabold tracking-tight text-white group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+            >
+              <ArchMark className="h-auto w-12 shrink-0 group-data-[collapsible=icon]:w-7" />
+              <span className="whitespace-nowrap group-data-[collapsible=icon]:hidden">
+                Shetu{" "}
+                <span lang="bn" className="font-bangla opacity-90">
+                  সেতু
                 </span>
-              </Link>
-            </SidebarMenuButton>
+              </span>
+            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
