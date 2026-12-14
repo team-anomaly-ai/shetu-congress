@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Suspense } from "react";
 
 import { ArchLogo } from "@/components/arch-logo";
+import { CoverReport } from "@/components/cover-report";
 import { AskPanel } from "@/components/leave/ask-handover";
 import { Button, Panel, PanelHeader } from "@/components/shared";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -136,9 +137,12 @@ function CoverView() {
               }
             />
 
+            <CoverReport token={token} managerName={b.manager_name} />
+
             <p className="text-xs leading-relaxed text-muted-foreground">
               Please do not contact {employee} about work while they are away. Questions the handover cannot
-              answer go to {b.manager_name}. This page always shows the current plan. Synthetic demo data.
+              answer are recorded for {b.manager_name}. This page always shows the current plan. Synthetic
+              demo data.
             </p>
           </>
         )}

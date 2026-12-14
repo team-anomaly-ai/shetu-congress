@@ -270,3 +270,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing new.
 - **Next person, start here:** Merge `origin/main` into any branch that touches `apps/web`.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : report a change from a cover link; "while you were away"
+
+- **Did:** On `wip/fixes`: a cover colleague can report a change from the signed link (`POST /cover/{token}/changes`, D15), and at return the employee, manager or HR see reported changes and unanswered questions (`GET /leaves/{id}/away`, D16). The parser is now told who wrote the sentence, uses "they", and reads a date without a year as the next one. 123 API tests and 19 browser tests passed locally.
+- **Left unfinished:** The pull request waits for the team leader to merge it.
+- **Stubbed or fake:** Imran's change and unanswered question are sample data in `seed_history.py`.
+- **Broken or risky:** The live model once returned an empty reading of a report (about 1 in 20 tries); the person sees an error and can send again. It sometimes misses the date in a sentence, and an approval then starts from today; the date is not shown on the change card.
+- **Next person, start here:** Files changed in `apps/web`: the cover link page, `return-stage.tsx`, the docs page, two new components and the generated API types. Merge `origin/main` into `wip/redesign` after this lands.
+- **Setup to refresh:** none. On the live app, HR must reset the demo data to show the new sample entries.

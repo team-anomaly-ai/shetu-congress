@@ -32,6 +32,7 @@ from shetu_api.models import (
     TranscriptTurn,
 )
 from shetu_api.schemas import (
+    AwayItemOut,
     FindingOut,
     FitOut,
     LeaveDetail,
@@ -510,18 +511,41 @@ def approve_plan(session: Session, leave: Leave, actor: Person) -> list[rules.Fi
 
 
 def report_change(
-    session: Session, gw: Gateway, leave: Leave, text: str, actor: Person
+    session: Session,
+    gw: Gateway,
+    leave: Leave,
+    text: str,
+    actor: Person,
+    own_only: bool = False,
 ) -> ChangeRequest:
+    """own_only: the report can be about the actor's own duties and nobody else's (a cover link)."""
     refs = _refs(leave)
+    people = team(session, leave)
+    if own_only:
+        refs = {
+            r: d
+            for r, d in refs.items()
+            if any(
+                a.cover_person_id == actor.id and a.status == AssignmentStatus.APPROVED
+                for a in d.assignments
+            )
+        }
+        people = [actor]
     parsed = tasks.parse_change(
         gw,
-        text=text,
+        text=f"(written by {actor.name}) {text}",  # so "ami" or "I" has a name
         today=today(),
         duties=[{"ref": r, "title": d.title} for r, d in refs.items()],
-        people=[{"id": p.id, "name": p.name} for p in team(session, leave)],
+        people=[{"id": p.id, "name": p.name} for p in people],
     )
     data = parsed.model_dump(mode="json")
     duty = refs.get(parsed.duty_ref or "")
+    if own_only:
+        # SECURITY: whatever the model read into the sentence, approving this can only take work
+        # from the person who sent it.
+        data["person_id"] = actor.id
+        if duty is None and len(refs) == 1 and parsed.kind == "cover_unavailable":
+            duty = next(iter(refs.values()))
     data["duty_id"] = duty.id if duty else None
     data["duty_title"] = duty.title if duty else None
     change = ChangeRequest(leave_id=leave.id, raw_text=text, parsed=data, created_by_id=actor.id)
@@ -529,6 +553,34 @@ def report_change(
     audit(session, actor, "change.reported", leave, kind=parsed.kind, summary=parsed.summary)
     session.commit()
     return change
+
+
+def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
+    """What the employee missed, from the records: reported changes and unanswered questions.
+    Written by code, so it cannot claim anything that did not happen."""
+    who = {p.id: p.name for p in session.scalars(select(Person))}
+    items = [
+        AwayItemOut(
+            at=c.created_at,
+            kind="change",
+            text=str(c.parsed.get("summary") or c.raw_text),
+            by=who.get(c.created_by_id),
+            status=c.status,
+        )
+        for c in leave.changes
+    ]
+    asked: set[str] = set()
+    events = session.scalars(
+        select(AuditEvent)
+        .where(AuditEvent.leave_id == leave.id, AuditEvent.action == "handover_question_escalated")
+        .order_by(AuditEvent.at)
+    )
+    for e in events:
+        question = str(e.detail.get("question", "")).strip()
+        if question and question.lower() not in asked:
+            asked.add(question.lower())
+            items.append(AwayItemOut(at=e.at, kind="question", text=question, by=None, status=None))
+    return sorted(items, key=lambda i: i.at.replace(tzinfo=None))
 
 
 def decide_change(session: Session, change: ChangeRequest, approve: bool, actor: Person) -> None:
