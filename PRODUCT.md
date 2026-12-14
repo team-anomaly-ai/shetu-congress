@@ -10,7 +10,7 @@ web
 
 - **Primary: line managers and HR (people operations)** in organizations such as NGOs, banks, telecoms and universities. They plan cover when an employee takes a planned leave of two weeks or more, approve cover plans and changes, and close the leave at return. They work on laptops, among other HR tools.
 - **The employee taking leave** (maternity first). Describes their job in an interview, confirms their Role Map, and decides at return whether anything stays with a colleague. May use a phone.
-- **Covering colleagues.** See the duties they hold and report changes.
+- **Covering colleagues.** See the duties they hold, ask the handover and report changes, from a signed link with no account.
 - **Evaluators:** competition judges who watch a 3-minute video and open the live demo.
 
 ## Product Purpose
@@ -28,8 +28,8 @@ The leave lifecycle: before leave (interview and Role Map), cover plan (proposal
 ## Capabilities and Constraints
 
 - Next.js 16 web app over a FastAPI API with a generated, typed client.
-- Demo sign-in by persona; real authentication is undecided.
-- Rules R1 to R9 as defined in docs/architecture.md.
+- Demo sign-in by persona with a shared demo password; a real deployment would use the organization's identity provider (not built).
+- Rules R1 to R12 as defined in docs/architecture.md.
 - No field for the reason for leave, health, pregnancy or family. No scoring or ranking of people.
 
 ## Brand Commitments

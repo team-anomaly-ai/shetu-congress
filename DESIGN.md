@@ -19,10 +19,14 @@ colors:
   panel: "#ffffff"
   sunk: "#f3ede2"
   line: "#e7dfd2"
-  line-strong: "#d6cbb9"
+  line-strong: "#c6b8a8"
   ink: "#222023"
   ink-2: "#4a4448"
-  muted: "#6f676a"
+  muted: "#62595d"
+  mist: "#e1effc"
+  navy: "#294e78"
+  petal: "#f1d6d8"
+  wine: "#6f2031"
 typography:
   headline:
     fontFamily: "Plus Jakarta Sans, Segoe UI, system-ui, sans-serif"
@@ -155,12 +159,12 @@ components:
 
 **Creative North Star: "The Bridge With Four Piers"**
 
-Shetu (সেতু) means bridge, and the product is built around one: a leave is a span with four piers (map, cover, during, return), and the interface shows where the leave stands on that span before it shows any table. Everything else is a calm, dense operations tool that stays out of the way: paper ground, white panels drawn with hairlines, ink type at product density, and a deep crimson rail anchoring navigation.
+Shetu (সেতু) means bridge, and the product is built around one: a leave is a span with four piers (map, cover, during, return), and the interface shows where the leave stands on that span before it shows any table. Around it is a calm, dense operations tool: paper ground, panels drawn with 1px edges and a tinted header that says what kind of panel it is, ink type at product density, and a deep crimson sidebar anchoring navigation.
 
 Colour is state, not decoration. Crimson means "act here" or "this is blocked"; leaf green means a rule passes; gold means something waits for a person's decision. Surfaces are flat and quiet so that those three signals carry. The system is light only and carries no emoji; icons are Lucide line icons at 16px.
 
 **Key Characteristics:**
-- Paper ground, white hairline panels, deep crimson rail.
+- Paper ground, bordered panels with tinted headers, deep crimson sidebar.
 - Product density: 13px body, 11 to 15px UI, tabular figures everywhere.
 - Crimson, leaf and gold are state colours with fixed meanings.
 - The arch is a working control (the stage tabs), not an illustration.
@@ -184,6 +188,12 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 - **Leaf** (leaf) on **Leaf Mist** (leaf-soft): passing rules, confirmed duties, approved changes, closed leaves, within-capacity bars.
 - **Harvest Gold** (gold) with **Gold Wash** (gold-soft) and **Gold Ink** (gold-ink): pending decisions, open change reports (rows stay washed gold until acknowledged), the "Synthetic demo data" chip, the planning status.
 
+### Panel Tints
+- **Messages** (mist `#e1effc` header, navy `#294e78` title): the interview, Report a change, Ask the handover.
+- **Decisions** (petal `#f1d6d8` header, wine `#6f2031` title): the Role Map, cover plan, changes waiting.
+- **Rules** (`#dff2e6` header, `#22563a` title): the rules check.
+- **Jobs:** each job title has one of six tints and its own icon (`data-job` in `globals.css`), used on names, cover groups and the audit grid. It identifies the job; it never ranks the person.
+
 ### Neutral
 - **Paper** (paper): page ground and the translucent top bar.
 - **Panel White** (panel): panels, inputs, secondary buttons.
@@ -205,8 +215,8 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 **Character:** A friendly geometric grotesque held at product sizes; weight, not size, carries hierarchy. Hind Siliguri sits beside it for the সেতু wordmark and Bangla summaries.
 
 ### Hierarchy
-- **Headline** (800, 24px, 1.25, -0.02em, balanced): page titles only, one per page.
-- **Title** (700, 15px, 24px): panel headers. Smaller panel and inspector headers use 13px bold.
+- **Headline** (800, 26px, 1.25, -0.02em, balanced): page titles only, one per page.
+- **Title** (700, 18px, 24px): panel headers. Smaller headers inside panels use 13px bold.
 - **Body** (400, 13px, 1.5): nearly all UI text, table cells, inputs, chat bubbles. The document root is 14px.
 - **Label** (600, 12px): button-sm text, stage notes, secondary metadata.
 - **Micro** (600, 11px, 16px): badges, table column heads (muted, sentence case), rail footer.
@@ -219,9 +229,9 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 
 ## Layout
 
-Desktop-first app shell: a fixed 240px crimson rail (from 1024px), a 56px sticky top bar on translucent paper with a backdrop blur, and main content capped at 1320px with 16px gutters (32px from 640px) and 24 to 32px top padding. Below 1024px the rail becomes a horizontal tab strip under the top bar with a 2px crimson underline on the current item.
+Desktop-first app shell from shadcn/ui's sidebar: a fixed deep-crimson sidebar with the wordmark, navigation, a drawn bridge scene, the "How Shetu decides" note and the account switcher; a top bar with the organization and the synthetic-data notice; main content beside it. On a phone the sidebar opens from the top bar button.
 
-Spacing rhythm is 4px-based: 6 and 8px inside controls, 12px between inline groups, 20px panel padding and between panels (gap-5), 32px page gutters. The leave workspace stacks header, full-width bridge, then a two-column split of stage work (left) and rules inspector (right).
+Spacing rhythm is 4px-based: 6 and 8px inside controls, 12px between inline groups, 20px panel padding and between panels, 32px page gutters. The leave workspace stacks header, full-width bridge, then the stage's panels in one or two columns.
 
 ## Elevation & Depth
 
@@ -265,20 +275,21 @@ Compact and solid.
 - **Error:** ErrorNote, a blush panel with crimson-ink text and a 16px alert icon, role alert.
 
 ### Navigation
-- **Rail:** rail crimson, logo plus Shetu wordmark and সেতু in Hind Siliguri, 36px items at 13px semibold with 16px icons. Hover rail-hover with white text; active item is a white pill with crimson-ink text. The footer carries the persona and the synthetic-data line.
-- **Top bar:** gold synthetic-data chip and persona select at the right.
-- **Mobile:** tab strip, muted labels, current item in ink with a crimson 2px bottom border.
+- **Sidebar:** 36px items at 13px semibold with 16px icons. Hover is rail-hover with white text; the current page has a cream highlight (`#fff9ef`) with deep crimson text.
+- **Top bar:** sidebar button, organization name, synthetic-data notice.
+- **Mobile:** the sidebar opens as a sheet.
 
 ### Rule Inspector
 Each rule row has a 20px round marker: leaf-soft with leaf check when passing, solid crimson with white cross when failing. The header states "All passing" in leaf or "N failing" in crimson-ink.
 
 ### The Bridge (signature)
-A full-width SVG arch over an ink deck in a panel, four piers sitting over four equal-width stage tabs so they align at every width.
-- **Progress:** the crimson arch draws from the start to the current pier (to the end when closed) over 1s on the expo ease; hangers behind progress turn rose, those ahead stay hairline.
-- **Pier states:** done is solid crimson; active is a white pier with a crimson ring; blocked is solid crimson with a 30% crimson halo and a crimson-ink note naming the blocking rule; waiting is a white pier with a strong-hairline ring.
-- **Tabs:** the piers' labels are a real tablist (arrow keys move between stages). Selected tab gets a sunk fill and a 40px crimson underline; tab icons mirror pier states (crimson check disc, crimson alert triangle, crimson ring, hairline ring).
+An arch over an ink deck in a panel, drawn at the panel's real width so circles stay round and lines keep one weight (`components/leave/bridge.tsx`). The arch springs from the first stage and lands on the last; four piers stand on the centres of four equal stage tabs, and the deck runs from edge to edge.
+- **Progress:** the crimson arch is built from the first stage to the current one, with a marker on the arch and a post down to the current pier. Hangers behind it are rose, those ahead hairline.
+- **Motion:** the arch and hangers are built when the page opens; a ring goes out from the current pier every two seconds. Both stop for people who ask for reduced motion.
+- **Pier states:** done and blocked are solid crimson (the tab's note names the blocking rule); active is a white pier with a crimson ring; waiting is a white pier with a strong-hairline ring.
+- **Tabs:** a real tablist (arrow keys move between stages); the pier above the selected tab is larger and its post turns crimson. Clicking a pier opens its stage.
 - **Mobile:** the arch hides and the tabs become a 2 by 2 grid.
-- **Stage Dots:** the compact form for tables, 10px dots joined by 20px connectors that turn crimson after a done stage; blocked adds a 4px crimson ring at 20%.
+- **List size:** the same bridge at a fixed 172 by 40 drawing, still.
 
 ### Change Rows
 Reported changes during leave sit on a gold-soft wash with a gold "Waiting for decision" badge until acknowledged, then return to white with a leaf or neutral badge.

@@ -174,7 +174,7 @@ export default function DocsPage() {
               reply is checked against a typed schema before it is used.
             </li>
             <li>
-              Every model call goes through one gateway. Groq (Qwen) is tried first with Gemini as a fallback;
+              Every model call goes through one gateway. Groq (Qwen) is tried first, then Gemini, then Claude;
               OpenRouter and a local model running on the organization&rsquo;s own machine are supported too.
             </li>
             <li>
@@ -212,10 +212,10 @@ export default function DocsPage() {
               contacted.
             </li>
             <li>
-              Where the AI runs: in this demo, on cloud models (Groq, with Gemini as a fallback), so interview
-              text is sent to them. All demo data is invented. For real data, an organization can run a local
-              model on its own machine so nothing leaves it. We ran one on a laptop; it is weaker, especially
-              in Banglish, and we say so rather than hide it.
+              Where the AI runs: in this demo, on cloud models (Groq, with Gemini and Claude as fallbacks), so
+              interview text is sent to them. All demo data is invented. For real data, an organization can
+              run a local model on its own machine so nothing leaves it. We ran one on a laptop; it is weaker,
+              especially in Banglish, and we say so rather than hide it.
             </li>
           </ul>
         </Section>
@@ -340,8 +340,8 @@ export default function DocsPage() {
               until the employee confirms them, and work the simulated employee mentioned beyond the key.
             </li>
             <li>
-              The product&rsquo;s own models are Groq and Gemini, so these tables measure the method, not the
-              live model. Each cell is one run on invented employees.
+              The live app tries Groq first, so these tables measure the method, not the live model. Each cell
+              is one run on invented employees.
             </li>
             <li>
               Local models, cooperative employee, Claude as the simulated employee and judge, one run per

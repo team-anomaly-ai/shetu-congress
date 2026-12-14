@@ -4,9 +4,9 @@
 
 ```
 Browser (Next.js client components)
-  │  typed calls via openapi-fetch; persona sent as X-Shetu-Persona
+  │  typed calls via openapi-fetch; signed session token as Authorization: Bearer
   ▼
-FastAPI route (routes.py)  ── permission check (R9)
+FastAPI route (routes.py)  ── permission check
   ▼
 Service (services.py)
   ├─ loads ORM objects (SQLAlchemy 2)
@@ -19,18 +19,26 @@ PostgreSQL (SQLite locally and in tests)
 
 ## AI design
 
-Two roles, coordinated by code rather than an agent framework:
+Seven narrow tasks, called by code rather than an agent framework:
 
-| Role | Tasks | Output schema |
+| Used for | Tasks | Output schema |
 |---|---|---|
-| Interviewer | `next_question`, `extract_duties` | `NextQuestion`, `ExtractedDuties` |
-| Planner | `propose_cover`, `parse_change`, `explain_return` | `CoverProposal`, `ParsedChange`, `ReturnExplanation` |
+| Interview | `next_question`, `extract_duties` | `NextQuestion`, `ExtractedDuties` |
+| Cover plan and changes | `propose_cover`, `parse_change` | `CoverProposal`, `ParsedChange` |
+| Return | `explain_return` | `ReturnExplanation` |
+| Ask the handover | `answer_handover`, `contextualize` | see `ai/schemas.py` |
 
 - **Grounding.** A duty marked "said" must carry the employee's exact words. R1 checks the quote against the transcript after Unicode normalization; a quote that is not found downgrades the duty to "suggested" and flags it.
 - **References, not free text.** The planner refers to duties by short refs (D1, D2) and to people by known ids. Unknown ids are discarded, never trusted.
-- **Validation and retry.** Every reply is parsed into a Pydantic model. An invalid reply is retried once; a second failure returns a clear 502 instead of bad data.
-- **Providers.** Gemini and Claude use their schema-constrained output features. Replay serves recorded replies so tests and demos run without a network; Record saves live replies for later replay.
+- **Validation and retry.** Every reply is parsed into a Pydantic model. An invalid reply moves to the next provider in the chain and the call is retried once; after that it returns a clear 502 instead of bad data.
+- **Providers.** Groq, Gemini, Claude, OpenRouter and a local server sit behind one gateway, tried in the order set by `SHETU_AI_PROVIDER` and `SHETU_AI_FALLBACK`; each is asked for schema-constrained output. Replay serves recorded replies so tests and demos run without a network; Record saves live replies for later replay.
 - **What the model never does.** It does not compute dates or hours, decide feasibility, approve anything, or see a reason for leave.
+
+## Ask the handover
+
+1. `retrieval.py` cuts the leave's Role Map, interview, job description and cover plan into passages and ranks them with BM25. Once per leave the model writes a line of context for each passage, which search reads with it (`SHETU_CONTEXTUAL_RETRIEVAL`). A meaning search with embeddings can run next to it and is off by default.
+2. For signed-in viewers `handover_graph.py` builds a small graph in memory (person, assignment, duty, evidence) and adds who covers what.
+3. The model answers from those passages only. An answer without a valid citation is refused, and the question is written to the audit log for the manager. There is no vector or graph database.
 
 ## Data model
 
@@ -48,10 +56,11 @@ Two roles, coordinated by code rather than an agent framework:
 | R6 | Every assignment ends by return plus the handback window | `check_assignments_end` |
 | R7 | Availability older than 30 days is asked again | `check_stale` |
 | R8 | Nothing stays with cover for good without the employee's agreement | `check_return` |
-| R9 | Only the manager approves; every approval is logged | `routes.py`, `auth.py` |
+| R9 | Only the manager (or HR, for a plan) approves; every approval is logged | `routes.py`, `auth.py` |
 | R10 | A signing duty goes only to someone allowed to sign that amount | `check_signing` |
 | R11 | What returns on day one fits the employee's return needs | `check_return_fit`, `suggest_phasing` |
+| R12 | The person who prepared a plan cannot approve it | `services.py`, `routes.py` |
 
 ## Authentication
 
-The demo uses persona selection: the client sends `X-Shetu-Persona`, and every permission is checked on the server. Replacing `auth.current_person` with an OIDC provider changes no route or service.
+The demo signs a visitor in as a synthetic persona with one shared demo password. `POST /api/v1/session` returns a token signed with HMAC-SHA256, every other request carries it as `Authorization: Bearer`, and every permission is checked on the server. Cover colleagues use a signed link instead. Replacing `auth.py` with an OIDC provider changes no service.

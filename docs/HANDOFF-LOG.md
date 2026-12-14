@@ -351,3 +351,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing known.
 - **Next person, start here:** The temporary redesign rule in `AGENTS.md` has ended, as it says it does on merge. `apps/web` is open to everyone again. Start from `main`.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : documents brought up to date, the bridge rebuilt
+
+- **Did:** README, the files in `docs/`, `PRODUCT.md`, `DESIGN.md` and `AGENTS.md` now describe the redesigned app, the sign-in token, seven AI tasks and the Groq, Gemini, Claude chain. New screenshots in `docs/images`. The stage bridge is drawn at real width and animated (D21). The API status and health pages match the redesign (D22). A second wording of Groq's 400 can no longer switch the schema off (D20). Fixed "1 duties need". 128 API tests and 28 browser tests passed locally.
+- **Left unfinished:** On a phone the leave calendar opens at April. D13 is open. No check yet on a real phone, Safari or a projector. The video shows the old design.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** The local Groq key was at its daily limit again after a short real interview for one screenshot. If the live app uses the same Groq account, it falls back to Gemini or Claude until the limit refills.
+- **Next person, start here:** Open the live app and watch the bridge on a leave page, on a phone and a laptop.
+- **Setup to refresh:** none.

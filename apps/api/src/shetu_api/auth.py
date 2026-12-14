@@ -1,7 +1,7 @@
 """Demo authentication with signed session tokens.
 
-The demo lets a visitor sign in as one of the synthetic personas (no passwords, so judges can try
-every role). Signing in returns a token signed with HMAC-SHA256; every request must carry it as
+The demo lets a visitor sign in as one of the synthetic personas with one shared demo password,
+shown on the sign-in page so judges can try every role. Signing in returns a token signed with HMAC-SHA256; every request must carry it as
 `Authorization: Bearer <token>`. The server verifies the signature and expiry, so a request cannot
 simply claim to be someone. Permission checks stay here on the server (rule R9), and swapping this
 module for a real identity provider (OIDC) does not change any route.

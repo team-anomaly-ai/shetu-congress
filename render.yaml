@@ -20,7 +20,7 @@ services:
       - key: SHETU_AI_PROVIDER
         value: groq
       - key: SHETU_AI_FALLBACK
-        value: gemini
+        value: gemini,anthropic
       - key: SHETU_GROQ_API_KEY
         sync: false
       - key: SHETU_GROQ_MODEL

@@ -9,6 +9,16 @@ These rules apply to every Shetu project: the Software Engineering Lab app, the 
 - Light theme only. No emoji anywhere.
 - The mark is the arch (the bridge, সেতু). Use the drawn mark, never a letter in a box.
 
+## What the 14 December redesign changed in the Shetu app
+
+The team chose these for the app. Where they differ from the table below, they win, for the app only:
+
+- Panels may carry a tinted header (blue for messages, rose for decisions, green for rules).
+- The overview's summary figures and the sidebar use drawn illustrations from the team's prototype.
+- The current page in the sidebar has a cream highlight.
+
+Everything else in the table still holds.
+
 ## Banned (these read as AI-made)
 
 | Do not | Do instead |

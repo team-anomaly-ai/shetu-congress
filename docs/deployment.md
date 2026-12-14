@@ -34,17 +34,18 @@ The schema is created by Alembic when the API starts; nothing needs to be run in
    | Instance type | Free |
    | Health Check Path (Advanced) | `/healthz` |
 
-3. Environment variables (exactly these eight; do not paste a local `.env`, which sets `SHETU_ENVIRONMENT=local`):
+3. Environment variables (do not paste a local `.env`, which sets `SHETU_ENVIRONMENT=local`; the Docker image already sets production):
 
    ```
    SHETU_DATABASE_URL=<Neon connection string>
    SHETU_CORS_ORIGINS=["https://shetu-congress.vercel.app","https://shetu-delta.vercel.app","http://localhost:3000"]
    SHETU_AI_PROVIDER=groq
-   SHETU_AI_FALLBACK=gemini
+   SHETU_AI_FALLBACK=gemini,anthropic
    SHETU_GROQ_API_KEY=<Groq key>
    SHETU_GROQ_MODEL=qwen/qwen3.8-27b
    SHETU_GEMINI_API_KEY=<Gemini key>
    SHETU_GEMINI_MODEL=gemini-3.5-flash
+   SHETU_ANTHROPIC_API_KEY=<Anthropic key>
    ```
 
 4. Deploy. A healthy first start logs `Running upgrade -> …, initial schema`, `seed.inserted` and `startup environment=production provider=groq`.
@@ -80,9 +81,13 @@ cd apps/api
 uv run python -c "from shetu_api.config import Settings; from google import genai; s=Settings(); print([m.name for m in genai.Client(api_key=s.gemini_api_key).models.list()])"
 ```
 
-`SHETU_AI_FALLBACK` lets the API retry on the next provider if the main one is overloaded or down.
+`SHETU_AI_FALLBACK` lets the API try the next provider if the main one is overloaded, out of its daily limit or down. Free tiers have daily limits (Groq counts tokens per day), so do not run evaluations on the same keys just before a demo.
 
 ## Resetting the demo data
+
+Sign in as HR (Farzana Haque), open **Leaves** and press **Reset demo data**.
+
+If the app cannot be used:
 
 1. In the Neon **SQL Editor**:
 

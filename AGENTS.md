@@ -61,7 +61,7 @@ Honesty and style:
 |---|---|
 | API | Python, FastAPI, SQLAlchemy, Alembic, Pydantic. SQLite locally, PostgreSQL (Neon) live |
 | Web | Next.js, React, TypeScript, Tailwind, shadcn/ui, TanStack Query, generated typed client (`openapi-typescript`, `openapi-fetch`) |
-| AI | Groq (Qwen) first, Gemini as fallback, through the gateway. OpenRouter is also supported (`SHETU_AI_PROVIDER=openrouter`). A replay provider serves recorded replies so tests need no keys |
+| AI | Groq (Qwen) first, then Gemini, then Claude, through the gateway. OpenRouter is also supported (`SHETU_AI_PROVIDER=openrouter`). A replay provider serves recorded replies so tests need no keys |
 | Retrieval | BM25 keyword search over the Role Map, interview and job description, plus an optional meaning search (embeddings held in memory, off unless `SHETU_EMBEDDING_PROVIDER` is set). Signed-in questions also get facts from a small in-memory knowledge graph of who covers each duty. No vector or graph database |
 | Tests | pytest, Ruff, strict mypy; Prettier, ESLint, TypeScript; Playwright browser tests |
 | Hosting | Vercel (web), Render (API), Neon (database). An uptime monitor keeps the API awake |
@@ -90,14 +90,6 @@ pnpm exec playwright test       # browser tests: start their own API and web on 
 
 ## How we work
 
-**Temporary rule for the redesign (from 14 Dec 2026 until it is merged). It overrides "Push straight to `main`" below.**
-
-- Do not push code to `main`. Work on your own branch (`wip/redesign` for the front-end redesign, `wip/fixes` for API and other fixes), push there, and open a draft pull request so CI runs.
-- Merge `origin/main` into your branch at least once a day. No rebase of a pushed branch and no force-push.
-- Merge into `main` when CI is green and someone has clicked through the demo. Merge finished parts early.
-- Documentation-only commits (task claims, handoff log, decisions) may still go straight to `main`.
-- While the redesign is open, do not edit `apps/web` outside `wip/redesign` without telling whoever holds it.
-
 - **Everyone can do everything.** Pick any task that is not claimed. If it needs a skill you lack, say so to the member and keep going as far as you honestly can.
 - **Push straight to `main`.** No branch, pull request or review is needed. The live app deploys from `main`, so `main` must always work.
 - **Before every push:** `git pull --rebase origin main`, run the checks for what you changed, then `git push`. Never force-push. Never rewrite history.
@@ -114,7 +106,7 @@ pnpm exec playwright test       # browser tests: start their own API and web on 
 - **Small changes.** Do what the task asks. If you see something else to fix, write it in the handoff log or fix it in a separate commit.
 - **Write tests for the code you write.** Rules need at least two tests each, including a boundary.
 - **Commits.** Conventional Commits (`feat(api): ...`, `fix(web): ...`, `docs: ...`). The human member is the author, under their own GitHub account and email. Do not add an AI as author or co-author, and do not add "generated with" lines. Never commit under someone else's name.
-- **Front-end redesign.** It is researched first (`docs/FRONTEND-BRIEF.md`). Until `docs/frontend-research.md` exists, do not restyle screens. Functional fixes and new functional pages are fine; keep them plain.
+- **Front-end design.** The redesign is merged. Follow `DESIGN.md` and `docs/DESIGN.md`; the research behind it is in `docs/frontend-research.md`.
 - **Freeze.** If `docs/DECISIONS.md` records a feature freeze, follow it: after that date only fixes, text, screenshots and documents.
 
 ## Leave a trail for the next person

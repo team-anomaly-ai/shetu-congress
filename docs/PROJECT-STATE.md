@@ -2,13 +2,13 @@
 
 The first file every person and every AI assistant reads. If it disagrees with the code or with `origin/main`, the code wins: fix this file.
 
-Last updated: 2026-12-14 (Tonni).
+Last updated: 2026-12-14 (Ahmad).
 
 A readable copy of this status for the team lives in the team's shared document. This file is the source of truth for AI assistants; when you change a task here, tell the member so the shared document can follow.
 
 ## In one paragraph
 
-Shetu is live and works end to end. The competition's update window for our submission closes on 14 Dec 2026 (confirmed by the organisers; the portal says 15 Dec). After that the submission cannot change, but we can keep improving the project and the live app until and Congress Day is Saturday 26 Dec 2026. What is left is: the product work that gives judges evidence (an evaluation, real interviews), a few features that set Shetu apart, a better front end in the places judges land first, the portal text, and a 3-minute pitch.
+Shetu is live and works end to end. The competition's update window for our submission closes on 14 Dec 2026 (confirmed by the organisers; the portal says 15 Dec). After that the submission cannot change, but we can keep improving the project and the live app until and Congress Day is Saturday 26 Dec 2026. The evaluation, the portal text and the front-end redesign are done. What is left is: real interviews with HR, managers or people back from leave, a check on real devices, a new video, and the 3-minute pitch.
 
 ## Key dates
 
@@ -30,18 +30,19 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 
 - Interview in Bangla, English or Banglish, with a switch for the language Shetu asks in (Match me, English, Bangla, Banglish; stored per leave). The chat scrolls inside the window and has a full-screen button.
 - Role Map: every duty with its evidence; suggested duties wait for the employee.
-- Cover plan: the AI proposes; rules R1 to R12 decide whether it can be approved, including signing limits (R10) and return fit (R11); a "Why?" with facts and no score on every cover choice.
-- During leave: "Ask the handover" (BM25 retrieval, cited answers or a refusal logged for the manager); changes in plain words; cover colleagues get a signed link and need no account.
-- Return: return check and a lighter start; the leave cannot close until it fits.
+- Cover plan: the AI proposes; rules R1 to R12 decide whether it can be approved, including signing limits (R10) and maker-checker (R12); a "Why this person" with facts and no score on every cover choice.
+- During leave: "Ask the handover" (BM25 with Contextual Retrieval and a small knowledge graph; cited answers or a refusal logged for the manager); changes in plain words; cover colleagues get a signed link, need no account, and can ask and report from it.
+- Return: "While you were away" from the records, the return check and a lighter start (R11); the leave cannot close until it fits.
+- Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 127 API tests and 28 browser tests passed locally on 14 Dec. CI runs on every push.
+- Quality: 128 API tests and 28 browser tests passed locally on 14 Dec. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
 
 Anyone can take any row. Set a row to `In progress` with your name and the date before you start, and to `Done` when it is finished. Status words: `Not started`, `In progress`, `Done`. Task IDs are stable; never reuse one.
 
-Tonni approved the six P0 corrections in U12 to U17 and the visual mockup in U18 for teammate review. Tonni approved sharing U19 on `wip/redesign` for teammate review. The live app is unchanged. See the 12 Dec handoff for the P0 verification limits.
+The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 verification limits.
 
 | ID | Area | Task | Needed by | Status | Claimed by | Notes |
 |---|---|---|---|---|---|---|
@@ -68,6 +69,9 @@ Tonni approved the six P0 corrections in U12 to U17 and the visual mockup in U18
 | D17 | Product | Model gateway: one failed reply must not switch off the main model; try the next model when a reply is unusable | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 25 |
 | D18 | Product | A reported change says what approving it will do, and from which date | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 25 |
 | D19 | Product | Point a first-time visitor to the three screens that show Shetu best | Before 26 Dec | Done | Ahmad, 14 Dec | Merged in pull request 25 |
+| D20 | Product | Gateway: a 400 worded differently must not switch the schema off either | Before 26 Dec | Done | Ahmad, 14 Dec | The schema is now dropped only after plain JSON mode has worked; the server's message is logged |
+| D21 | Front end | Stage bridge: drawn at the card's real width, arch from first stage to last, animated, clickable piers | Before 26 Dec | Done | Ahmad, 14 Dec | It was a stretched picture: ovals for circles and nothing moved |
+| D22 | Front end | API status and health pages in the redesign's style | Before 26 Dec | Done | Ahmad, 14 Dec | The API reference, sign-in, cover link and `/docs` pages already matched |
 | E1 | Evidence | Test the interview in all four language modes and log every failure; this feeds D1 | 10 Dec | In progress | Ahmad, 10 Dec | Done through D1's persona runs in a first pass; a hand test is still welcome |
 | E2 | Evidence | 5 to 8 interviews (HR, managers, people who returned from leave) with consent, no names and no medical details; make one product change because of them | 14 Dec | Not started | | |
 | E3 | Evidence | Confirm the 10-day figure in BRPD Circular 15 from the Bangla PDF before we quote it | 11 Dec | Done | Ahmad, 12 Dec | Confirmed on bb.org.bd (12 Dec): BRPD Circular No. 15, 25 Oct 2018, "Regarding Employee Transfer and Mandatory Annual Leave", Bangla only. A news report says 10 days and a transfer every 3 years. Read in full from the Bangla PDF (12 Dec): 10 days of uninterrupted leave once a year for employees working in branches of every scheduled bank (not only sensitive roles); no mandatory leave that year for anyone who takes recreation leave; the branch reviews that person's previous year of work during the leave; transfer every 3 years for branch and head-office staff (MD, deputy MDs and specialists excepted). It does not say calendar or working days. An earlier 2004 letter had said at least 15 days; the 2018 circular is the current one. Public wording: "Bangladesh Bank requires banks to give branch staff 10 uninterrupted days of mandatory leave a year". Never say "sensitive roles" |
@@ -78,7 +82,7 @@ Tonni approved the six P0 corrections in U12 to U17 and the visual mockup in U18
 | U4 | Front end | Phone top bar: shorten the organisation name and the synthetic-data note so they do not wrap | 12 Dec | Done | Tonni, 14 Dec | Included in U19. The mobile bar keeps the synthetic notice visible and shows the organisation below. |
 | U5 | Front end | Remove the faint resting shadow from the shared Panel component (`DESIGN.md` forbids it) | 12 Dec | Done | Tonni, 14 Dec | Included in U19. Removed the resting shadow from shared panels. |
 | U6 | Front end | Check every demo screen at 1280 by 720 and on a phone, including the cover link page and its Bangla text | 12 Dec | Not started | | |
-| U7 | Front end | Retake the screenshots in `docs/images` (they date from 19 Nov); then make the README match | 13 Dec | Not started | | |
+| U7 | Front end | Retake the screenshots in `docs/images` (they date from 19 Nov); then make the README match | 13 Dec | Done | Ahmad, 14 Dec | Eight pictures of the redesigned app, taken locally on synthetic data; the README says so |
 | U8 | Front end | Rewrite small texts in plain words: empty states, button labels, errors, Bangla strings | 13 Dec | Not started | | |
 | U9 | Front end | Three five-minute sessions with people who have never seen Shetu; note where they hesitate (also evidence for E2) | 14 Dec | Not started | | |
 | U10 | Front end | Device QA: test the interview, cover plan and the cover colleague page on a laptop, a projector size, a tablet and two real phones (Android and iPhone), in Chrome, Edge and Safari; list and fix what breaks | 16 Dec | Not started | | Our mentor asked for this specifically |
@@ -102,9 +106,12 @@ Tonni approved the six P0 corrections in U12 to U17 and the visual mockup in U18
 
 ## Known gaps
 
-- No evaluation numbers and no real interviews yet (D1, E2).
-- The local-model path exists in the gateway but has never been run for the demo (D5).
-- The submission text on the portal dates from 20 Nov (P1, P2).
+- No real interviews yet (E2). The evaluation (D1) is on synthetic employees only, and its matches have not been checked by a person.
+- Local models were measured (D1) and are much weaker than the hosted one; none has been used in the demo (D5).
+- The pitch video shows the old design (S3).
+- Free AI tiers have daily limits: heavy testing on 14 Dec used up the local Groq and Gemini keys. Do not run live evaluations on the demo's keys near Congress Day.
+- On a phone the leave calendar opens at April, so today is off screen.
+- The redesign has not been checked on a real phone, Safari or a projector (U6, U10).
 - Some replay fixtures still say "her" (for example a bank-contact duty). New text uses "the employee" or "they"; fix old text when you touch it.
 - The local development database can be older than the code; delete `apps/api/shetu.db` if the API reports a missing column.
 
@@ -118,5 +125,4 @@ Nobody on the team knows these yet. Write the answer under the question when you
 - Can a remote member take part on Congress Day?
 - Who presents, and in which mix of Bangla and English?
 - Is it fine to run the interview once on a local model, and whose laptop can run it?
-- Which empty portal boxes can honestly be ticked: BM25 keyword retrieval (not a vector database), an open-weight model (Qwen, but hosted on Groq, not local), an overview dashboard and an audit log?
 - What is the feature freeze date? Until one is recorded in `docs/DECISIONS.md`, there is none.

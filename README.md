@@ -114,7 +114,7 @@ Shetu does not manage day-to-day work and is not a workload balancer. It manages
 ```mermaid
 flowchart LR
     A["Before leave<br/><b>Map the job</b><br/>AI interview builds the Role Map"] --> B["Cover plan<br/><b>Hold the role</b><br/>AI proposes, rules check, manager approves"]
-    B --> C["During leave<br/><b>Hold the plan</b><br/>Changes reported in one sentence"]
+    B --> C["During leave<br/><b>Hold the plan</b><br/>Ask the handover; report a change in one sentence"]
     C --> D["At return<br/><b>Guard the return</b><br/>Return check; R8 blocks silent reassignment"]
 ```
 
@@ -122,8 +122,8 @@ flowchart LR
 |---|---|---|---|
 | Before leave | Employee | Asks one question at a time; extracts duties with exact quotes | R1 quote check, R2 employee confirmation |
 | Cover plan | Manager | Proposes a colleague for each duty, with a reason | R3 coverage, R4 capacity, R5 nothing sent during leave, R6 every assignment ends, R7 fresh facts |
-| During leave | Manager, covering colleagues | Turns a one-sentence report into a structured change | Re-checks the plan; the manager approves or rejects |
-| At return | Employee, manager | Explains the comparison in Bangla and English | R8: nothing moves for good without the employee's agreement |
+| During leave | Manager, covering colleagues | Answers handover questions with cited sources; turns a one-sentence report into a structured change | Refuses an answer with no valid citation; re-checks the plan; the manager approves or rejects |
+| At return | Employee, manager | Explains the comparison in Bangla and English | Lists what changed and what went unanswered, from the records; R8 and R11 decide whether the leave can close |
 
 Three roles are always named in the same order: **the employee is the person Shetu protects, the manager is the person who uses it most, and the organization is the customer.**
 
@@ -131,21 +131,28 @@ Three roles are always named in the same order: **the employee is the person She
 
 ## Screenshots
 
-> Captured from the live deployment. All people, organizations and figures are synthetic; the interview and Role Map show a real AI run.
+> Captured on 14 December 2026 from the app running locally. All people, organizations and figures are synthetic. The interview and Role Map show a real AI run.
 
-**Sign in** — demo accounts, each seeing only what its role allows.
+**Sign in.** Demo accounts, each seeing only what its role allows.
 ![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png)
 
-**Manager overview** — team summary, leave calendar, the attention queue and every leave's stage.
-![Overview dashboard with summary numbers, leave calendar and needs-your-attention list](docs/images/overview.png)
+**Manager overview.** What needs a decision, the team's leave calendar and every leave's stage.
+![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png)
 
-| Interview and Role Map (live AI, Banglish) | Cover plan with rule checks |
-|---|---|
-| ![AI interview in Bangla and Banglish building a Role Map with exact quotes](docs/images/interview.png) | ![Cover plan with owner picker, load bars and rules inspector](docs/images/cover-plan.png) |
+**Interview and Role Map.** A Banglish interview; each duty shows its evidence, and a suggestion waits for the employee's answer.
+![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png)
 
-| During leave: a change waiting for a decision | At return: the return check and R8 |
+| Cover plan with rule checks | During leave: a change waiting for a decision |
 |---|---|
-| ![Leave workspace showing the bridge and an open change](docs/images/leave-during.png) | ![Return check showing what returns, what stays and the passing return guard](docs/images/return-check.png) |
+| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png) |
+
+| At return: while you were away, and the return check | Audit log: who did what, day by day |
+|---|---|
+| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png) | ![Audit activity grid by employee and date](docs/images/audit.png) |
+
+**Cover link.** A colleague's phone page, with no account: their own duties, the handover and a change report.
+
+<img src="docs/images/cover-link.png" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
 
 ---
 
@@ -155,8 +162,9 @@ Three roles are always named in the same order: **the employee is the person She
 - Interview in Bangla, English or Banglish; one question at a time, about 15 minutes
 - Role Map where every duty shows its evidence: *said* (with their exact words), *documented* (from the job description) or *suggested* (a question until they answer)
 - Confirms or removes each duty; nothing suggested counts until they say so
-- At return, decides whether a duty stays with a colleague or comes back, with an explanation in both languages
 - Is never contacted during leave
+- At return, sees **While you were away**: reported changes and questions the handover could not answer, built from the records without AI
+- Decides whether a duty stays with a colleague or comes back, with an explanation in both languages, and can ask for a lighter start
 
 **For the manager**
 - Overview with the team's leave calendar, a "needs your attention" queue and every leave's stage
@@ -166,15 +174,20 @@ Three roles are always named in the same order: **the employee is the person She
 - Load bars showing each person's weekly cover hours against their spare hours
 - Changes during leave reported in one sentence and decided in one click
 
+**For cover colleagues**
+- A signed link to a phone page with their own duties and the employee's words about them; no account needed
+- **Ask the handover:** answers that cite their sources, or an honest refusal that goes to the manager, never to the person on leave
+- Report a change to their own duties from the same page
+
 **For HR and the organization**
-- An audit log of every proposal, answer, approval and decision
+- An audit log of every proposal, answer, approval and decision, in plain sentences and as a day-by-day activity grid
 - Mandatory annual leave: who has scheduled one unbroken block of leave this year, who is short, who has none, and whether a cover plan exists. The number of days is a setting (`SHETU_MANDATORY_LEAVE_DAYS`, default 10; banks follow the central bank's circular, so confirm the figure). Counts days only; never why
 - People directory showing cover held, never a score or ranking
 - One engine for every planned leave and every team
 
 **Platform**
 - Role-based access checked on the server for every request
-- Pluggable AI: Gemini, Claude, Groq, or a **local model** so company data never leaves the organization's machines
+- Pluggable AI: Groq, Gemini, Claude, OpenRouter or a **local model** so company data never leaves the organization's machines
 - Replay mode with recorded AI replies, for tests and offline demos
 - Typed end to end: the web client's types are generated from the API's OpenAPI spec
 
@@ -203,20 +216,23 @@ Every rule is a pure Python function in [`apps/api/src/shetu_api/domain/rules.py
 
 ## How the AI is used
 
-Two AI roles, coordinated by ordinary code rather than an agent framework:
+The model does seven narrow jobs, called by ordinary code rather than an agent framework:
 
-| Role | Task | Input | Validated output |
-|---|---|---|---|
-| Interviewer | `next_question` | Transcript, duties so far, job description | One question and the area it covers |
-| Interviewer | `extract_duties` | Transcript, job description | Duties with frequency, hours, evidence and exact quote |
-| Planner | `propose_cover` | Confirmed duties (as D1, D2…), candidates and their spare hours | One cover person per duty, with a reason |
-| Planner | `parse_change` | One sentence in any of the three languages | Kind of change, duty, person, effective date, summary |
-| Planner | `explain_return` | The return comparison computed by code | A summary in English and in Bangla |
+| Task | Input | Validated output |
+|---|---|---|
+| `next_question` | Transcript, duties so far, job description | One question and the area it covers |
+| `extract_duties` | Transcript, job description | Duties with frequency, hours, evidence and exact quote |
+| `propose_cover` | Confirmed duties (as D1, D2…), candidates and their spare hours | One cover person per duty, with a reason |
+| `parse_change` | One sentence in any of the three languages | Kind of change, duty, person, effective date, summary |
+| `explain_return` | The return comparison computed by code | A summary in English and in Bangla |
+| `answer_handover` | A question and the passages search found | An answer with the passages it cites, or "not answerable" |
+| `contextualize` | The leave's passages, once per leave | One line of context per passage, to help search |
 
-Design choices that keep the AI honest:
+**Retrieval for Ask the handover.** Code, not the model, finds the passages: BM25 keyword search over the leave's Role Map, interview, job description and cover plan, helped by the context lines above (Contextual Retrieval). For signed-in users a small knowledge graph, built in memory from the leave's own records, adds who covers each duty. A meaning search with embeddings can be switched on; it is off by default. There is no vector or graph database.
 
-- **Schema-constrained output.** Every reply must validate against a Pydantic model in [`ai/schemas.py`](apps/api/src/shetu_api/ai/schemas.py). An invalid reply is retried once; a second failure returns a clear error, never bad data.
+- **Schema-constrained output.** Every reply must validate against a Pydantic model in [`ai/schemas.py`](apps/api/src/shetu_api/ai/schemas.py). An invalid reply moves to the next model in the chain, and the call is retried once; after that it returns a clear error, never bad data.
 - **Grounding.** "Said" duties must carry the employee's exact words, and R1 verifies them against the transcript.
+- **Cited or refused.** A handover answer must cite a passage that was really retrieved, or it is refused and recorded for the manager.
 - **References, not free text.** The planner refers to duties by short refs and to people by known ids; unknown ids are discarded.
 - **Automatic fallback.** If the main provider is overloaded, rate-limited or down, the gateway retries on the next one in `SHETU_AI_FALLBACK`, so a live demo survives an outage.
 - **One gateway.** [`ai/gateway.py`](apps/api/src/shetu_api/ai/gateway.py) is the only module that talks to a model. Swapping provider is a configuration change.
@@ -234,8 +250,8 @@ flowchart TB
     end
     subgraph API["FastAPI service"]
       R["routes.py<br/>auth and permissions (R9)"]
-      S["services.py<br/>use cases and audit"]
-      D["domain/rules.py<br/>R1 to R8, pure functions"]
+      S["services.py and retrieval.py<br/>use cases, search and audit"]
+      D["domain/rules.py<br/>R1 to R12, pure functions"]
       G["ai/gateway.py<br/>the only model client"]
     end
     DB[("PostgreSQL<br/>SQLite locally")]
@@ -243,6 +259,7 @@ flowchart TB
       GM[Gemini]
       CL[Claude]
       GQ[Groq]
+      OR[OpenRouter]
       LO["Local model<br/>Ollama · LM Studio · vLLM"]
       RP[Replay fixtures]
     end
@@ -251,7 +268,7 @@ flowchart TB
     S --> D
     S --> G
     S --> DB
-    G --> GM & CL & GQ & LO & RP
+    G --> GQ & GM & CL & OR & LO & RP
 ```
 
 A request flows through a route (permission check), a service (load data, call the AI where needed, run the rules, save, write an audit event) and back as a typed response. The rules never touch the database or the network, so they are fast and fully testable. More detail is in [docs/architecture.md](docs/architecture.md), and the stack decision is recorded in [docs/adr/0001-stack.md](docs/adr/0001-stack.md).
@@ -266,8 +283,9 @@ A request flows through a route (permission check), a service (load data, call t
 | API client | `openapi-typescript` types generated from the FastAPI spec, `openapi-fetch` |
 | API | Python 3.12, FastAPI, Pydantic v2, pydantic-settings, structlog |
 | Data | SQLAlchemy 2, Alembic migrations, PostgreSQL in production, SQLite locally and in tests |
-| AI | `google-genai`, `anthropic`, and `openai` (for Groq and local OpenAI-compatible servers) |
-| Tooling | uv, pnpm, Ruff, mypy (strict), pytest, ESLint, Prettier |
+| AI | `google-genai`, `anthropic`, and `openai` (for Groq, OpenRouter and local OpenAI-compatible servers) |
+| Retrieval | BM25 in plain Python, Contextual Retrieval, optional embeddings, in-memory knowledge graph |
+| Tooling | uv, pnpm, Ruff, mypy (strict), pytest, ESLint, Prettier, Playwright |
 | API docs | OpenAPI 3.1, Scalar API reference, branded status and health pages |
 | Delivery | Docker, GitHub Actions CI, Dependabot, Vercel (web), Render (API), Neon (Postgres) |
 
@@ -326,8 +344,8 @@ API settings are environment variables prefixed with `SHETU_`, read from `apps/a
 | `SHETU_DATABASE_URL` | SQLite file | Any PostgreSQL URL; `postgres://` URLs from managed providers are accepted |
 | `SHETU_CORS_ORIGINS` | `["http://localhost:3000"]` | Origins allowed to call the API |
 | `SHETU_MANDATORY_LEAVE_DAYS` | `10` | Days of one unbroken leave each person must take per year (mandatory leave view) |
-| `SHETU_AI_PROVIDER` | `replay` | `gemini`, `anthropic`, `groq`, `local` or `replay` |
-| `SHETU_AI_FALLBACK` | empty | Comma-separated providers to try in order if the main one fails, e.g. `gemini` |
+| `SHETU_AI_PROVIDER` | `replay` | `groq`, `gemini`, `anthropic`, `openrouter`, `local` or `replay` |
+| `SHETU_AI_FALLBACK` | empty | Comma-separated providers to try in order if the main one fails, e.g. `gemini,anthropic` |
 | `SHETU_AI_RECORD` | `false` | Save every live reply under `fixtures/replay` for later replay |
 | `SHETU_GEMINI_API_KEY` / `SHETU_GEMINI_MODEL` | – / `gemini-3.5-flash` | Google Gemini |
 | `SHETU_ANTHROPIC_API_KEY` / `SHETU_ANTHROPIC_MODEL` | – / `claude-sonnet-5-5` | Anthropic Claude |
@@ -335,6 +353,11 @@ API settings are environment variables prefixed with `SHETU_`, read from `apps/a
 | `SHETU_OPENROUTER_API_KEY` / `SHETU_OPENROUTER_MODEL` | – / `google/gemini-3.8-flash` | OpenRouter: one key, many models |
 | `SHETU_LOCAL_BASE_URL` / `SHETU_LOCAL_MODEL` | `http://localhost:11434/v1` / `qwen3:4b` | Any local OpenAI-compatible server |
 | `SHETU_SEED_ON_STARTUP` | `true` | Insert the synthetic demo data into an empty database |
+| `SHETU_CONTEXTUAL_RETRIEVAL` | `true` | Let the model write a context line for each passage, to help search |
+| `SHETU_EMBEDDING_PROVIDER` / `SHETU_EMBEDDING_MIN_COSINE` | `none` / `0.5` | Optional meaning search: `local` or `openrouter` |
+| `SHETU_APP_URL` | the live web app | Linked from the API's status page |
+| `SHETU_SESSION_SECRET` / `SHETU_SESSION_HOURS` | derived / `12` | Signs session tokens and sets how long they last |
+| `SHETU_DEMO_MODE` / `SHETU_DEMO_PASSWORD` | `true` / shown on the sign-in page | Demo accounts and demo actions; turn off for a real deployment |
 
 The web app needs one variable, in `apps/web/.env.local`:
 
@@ -350,9 +373,10 @@ Never commit `.env` files. They are listed in `.gitignore`.
 
 | Provider | Best for | Data leaves the organization? | Setup |
 |---|---|---|---|
-| `gemini` | The demo: strong Bangla and Banglish, free tier | Yes, to Google | Key from [Google AI Studio](https://aistudio.google.com) |
-| `groq` | Very fast responses, free tier | Yes, to Groq | Key from [console.groq.com](https://console.groq.com) |
-| `anthropic` | Highest quality planning and explanations | Yes, to Anthropic | Key from the Anthropic Console |
+| `groq` | Fast replies; first in the live demo | Yes, to Groq | Key from [console.groq.com](https://console.groq.com) |
+| `gemini` | Strong Bangla and Banglish; second in the live demo | Yes, to Google | Key from [Google AI Studio](https://aistudio.google.com) |
+| `anthropic` | Planning and explanations; third in the live demo | Yes, to Anthropic | Key from the Anthropic Console |
+| `openrouter` | One key for many models | Yes, to OpenRouter and the model's host | Key from [openrouter.ai](https://openrouter.ai) |
 | `local` | Organizations that require data to stay on their own machines | **No** | Run a local server (below) |
 | `replay` | Tests, CI and offline demos | No network at all | Nothing |
 
@@ -376,14 +400,15 @@ The app opens on a sign-in page with synthetic demo accounts. Every permission i
 |---|---|---|
 | **Rafiq Ahmed** | Manager, Shapla Development Foundation | Overview, leave calendar and attention queue; approve Mahmud's cover plan; decide the change during Farhana's leave; close Imran's leave |
 | **Nusrat Jahan** | Employee | Start the interview, answer in Banglish, confirm the Role Map |
-| **Karim Hossain**, **Sumaiya Akter**, **Tanvir Rahman** | Cover colleagues | See duties held; report a change during a leave |
-| **Farzana Haque** | HR | Read every leave and the audit log |
+| **Karim Hossain**, **Sumaiya Akter**, **Tanvir Rahman** | Cover colleagues | See duties held; ask the handover; report a change during a leave |
+| **Imran Kabir** | Employee back from leave | While you were away, then the return check |
+| **Farzana Haque** | HR | Read every leave and the audit log; approve a plan the manager prepared; reset the demo |
 | **Dr. Selina Kabir**, **Arif Hasan** | Manager and employee, Meghna University | The same engine on a 6-week study leave |
 
 A suggested walkthrough for the full lifecycle:
 
 1. As **Nusrat**, open her leave and run the interview. Confirm the suggested duties.
-2. As **Rafiq**, open Nusrat's leave, choose **Propose cover**, answer the availability question, and watch the capacity rule (R4) fail. Move one duty to a colleague with spare time, then approve.
+2. As **Rafiq**, open Nusrat's leave, choose **Propose cover**, answer the availability question, and watch the capacity rule (R4) fail. Move one duty to a colleague with spare time. Because Rafiq prepared the plan, R12 asks someone else: approve it as **Farzana**.
 3. As **Karim**, report a change in one sentence, signed in or from the signed cover link. As **Rafiq**, approve it and see the plan re-checked.
 4. As **Rafiq**, open **At return** and jump to the return day (demo). One duty has stayed with a colleague without Nusrat's agreement, so R8 blocks closing.
 5. As **Nusrat**, take the duty back or agree it stays, and read the explanation in Bangla and English. **Imran**, already returning, also sees what changed while they were away. As **Rafiq**, close the leave.
@@ -398,26 +423,34 @@ shetu-congress/
 │   ├── api/                         FastAPI service
 │   │   ├── src/shetu_api/
 │   │   │   ├── ai/
-│   │   │   │   ├── gateway.py       Providers: Gemini, Claude, Groq/local, replay, record
-│   │   │   │   ├── prompts/         Prompt library (one file per AI role)
+│   │   │   │   ├── gateway.py       Providers, fallback chain, replay and record
+│   │   │   │   ├── prompts/         Prompt library (one file per prompt)
 │   │   │   │   ├── schemas.py       Typed outputs for every AI task
-│   │   │   │   └── tasks.py         The five AI tasks
-│   │   │   ├── domain/rules.py      R1 to R11, pure functions
+│   │   │   │   └── tasks.py         The seven AI tasks
+│   │   │   ├── domain/rules.py      R1 to R12, pure functions
 │   │   │   ├── auth.py              Demo sign-in and permission helpers
+│   │   │   ├── cover_links.py       Signed links for cover colleagues
+│   │   │   ├── retrieval.py         Keyword and meaning search for Ask the handover
+│   │   │   ├── handover_graph.py    Who covers what, built in memory
+│   │   │   ├── audit_text.py        Plain sentences for audit events
+│   │   │   ├── quota.py             Limit on AI calls per person
 │   │   │   ├── config.py            Settings from SHETU_* environment variables
 │   │   │   ├── models.py            SQLAlchemy models
-│   │   │   ├── routes.py            HTTP API (v1) and R9
+│   │   │   ├── routes.py            HTTP API (v1) and permissions
 │   │   │   ├── services.py          Use cases
+│   │   │   ├── status_page.py       Status and health pages for browsers
 │   │   │   ├── seed.py              Synthetic people and leaves
 │   │   │   └── seed_history.py      Synthetic history for the manager view
+│   │   ├── eval/                    Evaluation cases and scripts
 │   │   ├── migrations/              Alembic
 │   │   ├── fixtures/replay/         Recorded AI replies
 │   │   ├── tests/                   Rules unit tests and API end-to-end tests
 │   │   └── Dockerfile
 │   └── web/                         Next.js app
-│       ├── src/app/                 Routes: sign-in and the workspace pages
+│       ├── src/app/                 Sign-in, workspace, cover link and docs pages
 │       ├── src/components/          App shell, bridge, stage panels, shadcn/ui
 │       ├── src/lib/api/             Generated API types and typed client
+│       ├── e2e/                     Playwright browser tests
 │       └── openapi.json             The API contract, checked in CI
 ├── docs/                            Architecture, ADRs, deployment, disclosure, images
 ├── .github/                         CI workflow, Dependabot, templates
@@ -432,32 +465,43 @@ shetu-congress/
 
 ## API reference
 
-All routes are under `/api/v1` and require the header `X-Shetu-Persona: <person id>` in the demo. An interactive reference (Scalar) is served at `/docs`, and the raw spec at `/openapi.json`. The root `/` serves a status page.
+All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a persona and the shared demo password) and send the returned signed token as `Authorization: Bearer <token>`. The `/cover/{token}` routes need no account: the signed link is the credential. An interactive reference (Scalar) is served at `/docs`, and the raw spec at `/openapi.json`. The root `/` serves a status page.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| `GET` | `/personas` | anyone | Demo accounts |
+| `GET` | `/personas` | anyone (demo mode) | Demo accounts |
+| `POST` | `/session` | anyone | Sign in; returns a signed token |
 | `GET` | `/leaves` | signed in | Leaves the caller is part of |
+| `POST` | `/leaves` | manager | Start a leave for someone in the team; no reason is asked |
 | `GET` | `/leaves/{id}` | participants, HR | Full leave with duties, assignments and rule findings |
-| `GET` | `/leaves/{id}/audit` | manager, HR | Audit log |
+| `GET` | `/leaves/{id}/audit` | manager, HR | Audit log with a sentence for each event |
 | `GET` | `/compliance/mandatory-leave` | manager, HR | Who has scheduled the year's mandatory leave (`?year=`) |
 | `POST` | `/leaves/{id}/interview/start` | employee | First interview question |
 | `POST` | `/leaves/{id}/interview/reply` | employee | Answer; updates the Role Map and asks the next question |
-| `PATCH` / `DELETE` | `/duties/{id}` | employee | Confirm, edit or remove a duty |
+| `PUT` | `/leaves/{id}/interview/language` | employee | Choose the language Shetu asks in |
+| `PATCH` / `DELETE` | `/duties/{id}` | employee (manager for the signing amount) | Confirm, edit or remove a duty |
 | `POST` | `/leaves/{id}/cover/propose` | manager | AI cover proposal |
 | `PUT` | `/leaves/{id}/availability/{person}` | manager | Record spare hours |
 | `PATCH` | `/assignments/{id}` | manager | Change who holds a duty |
-| `POST` | `/leaves/{id}/cover/approve` | manager | Approve; `409` with failing rules if any rule fails |
-| `GET` / `POST` | `/leaves/{id}/changes` | manager, cover | List or report a change |
+| `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve; `409` with failing rules if any rule fails |
+| `GET` | `/leaves/{id}/outbox` | manager, HR | The messages cover colleagues would be sent, with their links |
+| `POST` | `/leaves/{id}/ask` | participants, HR | Ask the handover |
+| `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change |
 | `POST` | `/changes/{id}/decision` | manager | Approve or reject a change |
-| `GET` | `/leaves/{id}/return` | participants, HR | Return check and R8 result |
-| `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |
 | `GET` | `/leaves/{id}/away` | employee, manager, HR | Changes and unanswered questions, once the leave is over |
-| `POST` | `/cover/{token}/changes` | signed cover link | Report a change to the holder's own duties |
+| `GET` | `/leaves/{id}/return` | participants, HR | Return check, R8 and R11 results |
+| `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |
 | `POST` | `/return-items/{id}/decision` | employee | Agree a duty stays, or take it back |
-| `POST` | `/leaves/{id}/close` | manager | Close; `409` while R8 fails |
-| `POST` | `/leaves/{id}/demo/fast-forward` | manager | Demo only: jump to the return day |
-| `GET` | `/healthz` | anyone | Database and AI checks, version, uptime. HTML for browsers, JSON otherwise (`503` when degraded) |
+| `PUT` | `/leaves/{id}/return/needs` | employee | Hours, weeks and travel for a lighter start |
+| `POST` | `/leaves/{id}/return/phase` | employee | Accept the suggested phased return |
+| `POST` | `/leaves/{id}/return/phase/approve` | manager | Approve the phased return |
+| `POST` | `/leaves/{id}/close` | manager | Close; `409` while the return guard fails |
+| `GET` | `/cover/{token}` | signed cover link | The colleague's own duties |
+| `POST` | `/cover/{token}/ask` | signed cover link | Ask the handover |
+| `POST` | `/cover/{token}/changes` | signed cover link | Report a change to their own duties |
+| `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Jump to the return day |
+| `POST` | `/demo/reset` | HR (demo mode) | Restore the synthetic demo data |
+| `GET` | `/healthz` | anyone, outside `/api/v1` | Database and AI checks, version, uptime. HTML for browsers, JSON otherwise (`503` when degraded) |
 
 ---
 
@@ -492,6 +536,9 @@ Continuous integration runs on every push and pull request:
 
 - **API:** lint, format check, strict type check, unit and end-to-end tests, a clean Alembic migration, and a contract check that fails if `apps/web/openapi.json` no longer matches the API.
 - **Web:** format check, lint, type check and a production build.
+- **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
+
+On 14 December 2026 there are 128 API tests and 28 browser tests. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 
@@ -513,13 +560,14 @@ The live demo runs on three managed services, all on free plans:
 |---|---|
 | `SHETU_DATABASE_URL` | the Neon connection string |
 | `SHETU_CORS_ORIGINS` | `["https://shetu-congress.vercel.app","https://shetu-delta.vercel.app","http://localhost:3000"]` |
-| `SHETU_AI_PROVIDER` / `SHETU_AI_FALLBACK` | `groq` / `gemini` |
+| `SHETU_AI_PROVIDER` / `SHETU_AI_FALLBACK` | `groq` / `gemini,anthropic` |
 | `SHETU_GROQ_API_KEY`, `SHETU_GROQ_MODEL` | key, `qwen/qwen3.8-27b` |
 | `SHETU_GEMINI_API_KEY`, `SHETU_GEMINI_MODEL` | key, `gemini-3.5-flash` |
+| `SHETU_ANTHROPIC_API_KEY` | key |
 
 **Web environment on Vercel:** `NEXT_PUBLIC_API_URL=https://shetu-api.onrender.com`.
 
-**Resetting the demo data.** In the Neon SQL editor run the statement below, then restart the Render service; it reseeds on startup.
+**Resetting the demo data.** Sign in as HR (Farzana Haque), open **Leaves** and press **Reset demo data**. If the app cannot be used, run the statement below in the Neon SQL editor and restart the Render service; it reseeds on startup.
 
 ```sql
 TRUNCATE people, leaves, duties, assignments, availability, transcript_turns,
@@ -547,7 +595,7 @@ Full step-by-step instructions, including first-time setup, are in [docs/deploym
 
 | Horizon | Item |
 |---|---|
-| Final round (Dec 2026) | Deployed demo with live AI; comparison against a plain checklist and a general chatbot on synthetic cases; interviews with managers and HR |
+| Final round (Dec 2026) | Done: deployed demo with live AI, and a comparison against a plain checklist and a general chatbot on synthetic cases. Not yet done: interviews with managers and HR |
 | Next | Real sign-in (OIDC) and organization accounts; email and calendar import for duties; Bangla voice input |
 | Sector packs | Garments (skill-matrix import and maternity-benefit compliance checks), hospitals (rosters), schools (timetables) |
 | Country packs | Leave rules per country, starting with Bangladesh and the ILO baseline |
