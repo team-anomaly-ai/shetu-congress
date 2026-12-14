@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ArchLogo } from "@/components/arch-logo";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -26,18 +28,32 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
     <SidebarProvider key={me.id}>
       <AppSidebar />
       <SidebarInset className="bg-background">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-[#fffdfa] px-4 max-md:bg-rail max-md:text-white sm:px-6">
           <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <span className="text-[13px] text-muted-foreground">
+          <Link href="/" className="flex items-center gap-1 text-lg font-extrabold md:hidden">
+            <ArchLogo className="w-9" onDark />
+            Shetu{" "}
+            <span lang="bn" className="font-bangla text-rail-text">
+              সেতু
+            </span>
+          </Link>
+          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4 max-md:hidden" />
+          <span className="hidden truncate text-[13px] font-semibold md:block">
             {me.organization.replace(" (synthetic)", "")}
           </span>
-          <span className="ml-auto inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold md:text-muted-foreground">
             <span className="size-1.5 rounded-full bg-gold" />
-            Synthetic demo data
+            <span>
+              Synthetic <span className="max-[365px]:sr-only">demo </span>data
+            </span>
           </span>
         </header>
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <p className="mb-3 text-xs text-muted-foreground md:hidden">
+            {me.organization.replace(" (synthetic)", "")}
+          </p>
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );

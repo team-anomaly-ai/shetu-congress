@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { PersonSelect } from "@/components/person-select";
-import { Button, Empty, ErrorNote, PageHeader, Panel, PanelHeader } from "@/components/shared";
+import { Button, Empty, ErrorNote, PageHeader, Panel } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { api, unwrap } from "@/lib/api/client";
 import { usePersona } from "@/lib/persona";
@@ -76,20 +76,19 @@ function NewLeave() {
   return (
     <div className="grid max-w-3xl gap-5 [&>*]:min-w-0">
       <PageHeader
-        title="Start a new leave"
-        description="Who is going, and for how long. Shetu never asks why someone is away."
+        title="New leave"
+        description="Choose the employee and the dates. Shetu never asks why someone is away."
       />
       <Panel>
-        <PanelHeader title="The leave" />
         <form
-          className="grid gap-5 p-5"
+          className="grid gap-5 p-5 [&_button[role=combobox]]:h-10 [&_button[role=combobox]]:w-full [&_input]:h-10"
           onSubmit={(e) => {
             e.preventDefault();
             if (employee && datesOk) create.mutate();
           }}
         >
           <div className="grid gap-1.5">
-            <span className="text-xs font-semibold text-ink-2">Who is going on leave</span>
+            <span className="text-[13px] font-semibold text-ink-2">Who is going on leave</span>
             <PersonSelect
               value={employee}
               people={team}
@@ -106,11 +105,11 @@ function NewLeave() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-ink-2">First day away</span>
+              <span className="text-[13px] font-semibold text-ink-2">First day away</span>
               <Input type="date" value={start} min={isoIn(0)} onChange={(e) => setStart(e.target.value)} />
             </label>
             <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-ink-2">Last day away</span>
+              <span className="text-[13px] font-semibold text-ink-2">Last day away</span>
               <Input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
             </label>
           </div>
@@ -121,9 +120,9 @@ function NewLeave() {
           </p>
 
           <label className="grid gap-1.5">
-            <span className="text-xs font-semibold text-ink-2">Job description (optional)</span>
+            <span className="text-[13px] font-semibold text-ink-2">Job description (optional)</span>
             <textarea
-              rows={6}
+              rows={4}
               value={jd}
               maxLength={4000}
               onChange={(e) => setJd(e.target.value)}
@@ -139,9 +138,12 @@ function NewLeave() {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
             <Button type="submit" busy={create.isPending} disabled={!employee || !datesOk}>
-              Start the leave
+              Create leave
             </Button>
-            <Link href="/leaves" className="text-[13px] font-medium text-muted-foreground hover:text-ink">
+            <Link
+              href="/leaves"
+              className="text-[13px] font-semibold text-crimson-ink underline underline-offset-4"
+            >
               Cancel
             </Link>
             <span className="text-xs text-muted-foreground">

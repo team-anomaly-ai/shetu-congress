@@ -1,14 +1,24 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronDown, RefreshCw, Wand2 } from "lucide-react";
+import {
+  ChevronDown,
+  RefreshCw,
+  Wand2,
+  LockKeyhole,
+  Check,
+  MessageSquareText,
+  ShieldCheck,
+  Clock3,
+} from "lucide-react";
 import { useState } from "react";
 
-import { Avatar, Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
-import { api, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
+import { Avatar, Button, Empty, ErrorNote, Panel } from "@/components/shared";
+import { api, type LeaveDetail, type Person, type ChangeRequest, unwrap } from "@/lib/api/client";
 import { formatTaka, weeksBetween } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
+import { jobCategory, JobTitle } from "@/components/job-title";
 import { PersonSelect } from "@/components/person-select";
 
 import { Outbox } from "./outbox";
@@ -17,7 +27,17 @@ import { RulesInspector } from "./rules-inspector";
 const HOURS = [0, 2, 4, 6, 8];
 const COVER_RULES = ["R2", "R3", "R4", "R5", "R6", "R7", "R10", "R12"];
 
-export function CoverStage({ leave, me }: { leave: LeaveDetail; me: Person }) {
+export function CoverStage({
+  leave,
+  me,
+  changes,
+  onReview,
+}: {
+  leave: LeaveDetail;
+  me: Person;
+  changes: ChangeRequest[];
+  onReview: () => void;
+}) {
   const isManager = me.id === leave.manager.id;
   // R9 and R12: the manager or HR approves, never the person who prepared the plan.
   const canApprove = isManager || me.role === "hr";
@@ -81,252 +101,324 @@ export function CoverStage({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const pending = leave.assignments.some((a) => a.status === "proposed");
   const findings = leave.findings.filter((f) => COVER_RULES.includes(f.rule));
   const hasPlan = leave.assignments.length > 0;
+  const approved = hasPlan && !pending;
+  const locked = !leave.can_approve || !pending || isMaker;
+  const open = changes.filter((c) => c.status === "proposed");
+  const assigned = leave.assignments.filter((a) => a.cover_person_id);
+  const groups = [...coverPeople, ...(assigned.length < leave.assignments.length ? [null] : [])];
+  const reason = approved
+    ? approvedAt
+      ? `Approved at ${approvedAt} and written to the audit log.`
+      : `Every assignment ends by the return date plus ${leave.handback_days} days.`
+    : !hasPlan
+      ? !leave.duties.length
+        ? "The employee needs to map a duty before cover can be proposed."
+        : "Propose cover before approval."
+      : isMaker
+        ? "You prepared this plan, so someone else approves it (R12). Ask HR."
+        : !canApprove
+          ? `Only ${leave.manager.name} or HR can approve this plan, and never the person who prepared it.`
+          : !leave.can_approve
+            ? (findings.find((f) => !f.ok)?.message ?? "Approval unlocks when every rule passes.")
+            : "Every rule passes.";
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
-      <div className="grid content-start gap-5">
-        <Panel>
-          <PanelHeader
-            title="Cover plan"
-            description={`One owner for every duty, every day of the ${weeks}-week leave. The AI proposes; the rules decide whether it can be approved.`}
-            actions={
-              isManager && (
-                <Button
-                  variant={hasPlan ? "secondary" : "primary"}
-                  onClick={() => propose.mutate(undefined)}
-                  busy={propose.isPending}
-                  disabled={!leave.duties.length}
-                >
-                  {hasPlan ? (
-                    <RefreshCw className="size-3.5" aria-hidden />
+    <div className="cover-layout grid gap-4">
+      <section className="rounded-xl border border-[var(--petal-line)] bg-[var(--petal)] p-4 text-[var(--wine)] sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="grid gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <h2 className="text-xl font-extrabold tracking-tight">Cover plan</h2>
+              {hasPlan && (
+                <span className="flex items-center gap-1 text-[13px] font-semibold">
+                  {approved ? (
+                    <Check className="size-4" aria-hidden />
                   ) : (
-                    <Wand2 className="size-3.5" aria-hidden />
+                    <Clock3 className="size-4" aria-hidden />
                   )}
-                  {hasPlan ? "Propose again" : "Propose cover"}
-                </Button>
-              )
-            }
-          />
-          {!leave.duties.length ? (
-            <Empty title="Waiting for the Role Map">
-              {leave.employee.name.split(" ")[0]} maps the job first. Then Shetu can propose cover.
-            </Empty>
-          ) : !hasPlan ? (
-            <Empty title="No plan yet">
-              {isManager
-                ? "Propose cover and Shetu suggests a colleague for each duty, with a reason. You stay in control of every assignment."
-                : `${leave.manager.name} has not proposed a plan yet.`}
-            </Empty>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-[13px]">
-                <thead>
-                  <tr className="border-b border-line text-left text-2xs font-semibold text-muted-foreground">
-                    <th className="px-5 py-2.5 font-semibold">Duty</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">h/wk</th>
-                    <th className="px-3 py-2.5 font-semibold">Held by</th>
-                    <th className="px-5 py-2.5 font-semibold">Why this person</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {leave.assignments.map((a) => {
-                    const duty = duties.get(a.duty_id);
-                    const over =
-                      a.cover_person_id !== null &&
-                      avail.has(a.cover_person_id) &&
-                      (load.get(a.cover_person_id) ?? 0) > (avail.get(a.cover_person_id) ?? 0);
-                    const f = fit.get(a.duty_id);
-                    const cannotSign = f?.signing_needed != null && f.signing_limit < f.signing_needed;
-                    return (
-                      <tr key={a.id} className={clsx("align-top", !a.cover_person_id && "bg-blush/50")}>
-                        <td className="px-5 py-3">
-                          <span className="font-semibold">{duty?.title}</span>
-                          {duty && (
-                            <SigningAmount
-                              amount={duty.signing_needed}
-                              editable={isManager && leave.status === "planning"}
-                              busy={setSigning.isPending}
-                              onSave={(amount) => setSigning.mutate({ duty: duty.id, amount })}
+                  {approved
+                    ? "Approved"
+                    : leave.can_approve
+                      ? isMaker
+                        ? "Awaiting HR approval"
+                        : "Awaiting approval"
+                      : "Needs attention"}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+              <b>
+                {new Set(assigned.map((a) => a.duty_id)).size} of {leave.duties.length} duties covered
+              </b>
+              <span className="border-l border-current/30 pl-3">
+                {coverPeople.length} {coverPeople.length === 1 ? "colleague" : "colleagues"}
+              </span>
+              <span className="border-l border-current/30 pl-3">
+                {[...load.values()].reduce((a, b) => a + b, 0)} h/wk
+              </span>
+              <span className="border-l border-current/30 pl-3">{weeks} weeks</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {isManager && (
+              <Button
+                variant={hasPlan ? "secondary" : "primary"}
+                onClick={() => propose.mutate(undefined)}
+                busy={propose.isPending}
+                disabled={!leave.duties.length}
+                aria-describedby="plan-reason"
+              >
+                {hasPlan ? (
+                  <RefreshCw className="size-3.5" aria-hidden />
+                ) : !leave.duties.length ? (
+                  <LockKeyhole aria-hidden />
+                ) : (
+                  <Wand2 className="size-3.5" aria-hidden />
+                )}
+                {hasPlan ? "Propose again" : "Propose cover"}
+              </Button>
+            )}
+            {canApprove && (
+              <Button
+                className="plan-approval"
+                aria-describedby="plan-reason"
+                disabled={locked}
+                busy={approve.isPending}
+                onClick={() =>
+                  approve.mutate(undefined, {
+                    onSuccess: () =>
+                      setApprovedAt(
+                        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                      ),
+                  })
+                }
+              >
+                {approved ? <Check aria-hidden /> : locked ? <LockKeyhole aria-hidden /> : null}
+                {approved ? "Plan approved" : `Approve plan as ${me.name.split(" ")[0]}`}
+              </Button>
+            )}
+          </div>
+        </div>
+        <p
+          id="plan-reason"
+          className={clsx(
+            "mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]",
+            pending && "border-t border-[var(--petal-line)] pt-3",
+          )}
+        >
+          {pending && leave.plan_maker && (
+            <strong className="inline-flex items-center gap-1">
+              <ShieldCheck className="size-4" aria-hidden />
+              Prepared by {leave.plan_maker.name}
+            </strong>
+          )}
+          {reason}
+        </p>
+        <ErrorNote
+          message={
+            (propose.error ?? approve.error ?? reassign.error ?? answer.error ?? setSigning.error)?.message
+          }
+        />
+      </section>
+      {open.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gold/40 bg-gold-soft px-4 py-3 text-[13px] text-gold-ink">
+          <MessageSquareText className="size-4" aria-hidden />
+          <b>{open.length === 1 ? "1 change waiting" : `${open.length} changes waiting`}</b>
+          {open.length === 1 && <span>{(open[0].parsed as { duty_title?: string }).duty_title}</span>}
+          <button
+            type="button"
+            onClick={onReview}
+            className="ml-auto font-bold text-crimson-ink underline underline-offset-4"
+          >
+            {open.length === 1 ? "Review change" : "Review changes"}
+          </button>
+        </div>
+      )}
+      {isManager && toAsk.length > 0 && (
+        <Panel className="border-gold/60">
+          <header className="border-b border-line bg-gold-soft/60 px-4 py-3">
+            <h2 className="text-[13px] font-bold text-gold-ink">
+              {toAsk.length === 1 ? "One question" : `${toAsk.length} questions`} before approval
+            </h2>
+          </header>
+          <div className="grid gap-4 p-4 md:grid-cols-2">
+            {toAsk.map((pid) => (
+              <fieldset key={pid}>
+                <legend className="text-[13px] font-semibold">
+                  How many hours a week can {people.get(pid)?.name} spare for {weeks} weeks?
+                </legend>
+                <div className="mt-2 grid grid-cols-5 gap-1.5">
+                  {HOURS.map((h) => (
+                    <Button
+                      key={h}
+                      size="sm"
+                      variant="secondary"
+                      disabled={answer.isPending}
+                      onClick={() => answer.mutate({ person: pid, hours: h })}
+                    >
+                      {h === 8 ? "8+" : h} h
+                    </Button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        </Panel>
+      )}
+
+      {!leave.duties.length ? (
+        <Empty title="Waiting for the Role Map">
+          {leave.employee.name.split(" ")[0]} maps the job first. Then Shetu can propose cover.
+        </Empty>
+      ) : !hasPlan ? (
+        <Empty title="No plan yet">
+          {isManager
+            ? "Propose cover and Shetu suggests a colleague for each duty, with a reason. You stay in control of every assignment."
+            : `${leave.manager.name} has not proposed a plan yet.`}
+        </Empty>
+      ) : (
+        <div className="cover-groups">
+          {groups.map((pid) => {
+            const person = pid ? people.get(pid) : undefined;
+            const name = person?.name ?? pid ?? "No owner";
+            const used = pid ? (load.get(pid) ?? 0) : 0;
+            const cap = pid ? avail.get(pid) : undefined;
+            const over = cap !== undefined && used > cap;
+            const units = Math.max(cap ?? 0, used, 1);
+            return (
+              <section
+                aria-label={name}
+                key={pid ?? "unassigned"}
+                data-job={pid ? jobCategory(person?.job_title ?? "").tone : "rose"}
+                className="cover-group"
+              >
+                <header>
+                  <div className="flex items-center gap-3">
+                    {pid && <Avatar name={name} size="lg" />}
+                    <div>
+                      <h3 className="text-lg font-bold tracking-tight">{name}</h3>
+                      {person && <JobTitle title={person.job_title} />}
+                    </div>
+                  </div>
+                  {pid && (
+                    <>
+                      <p className="mt-4 flex flex-wrap items-baseline justify-between gap-1 text-[13px] font-semibold">
+                        <span>
+                          <b className="text-base">{used}</b> / {cap ?? "?"} h per week
+                        </span>
+                        <span className={over ? "text-crimson-deep" : "text-ink-2"}>
+                          {cap === undefined
+                            ? "Availability needed"
+                            : over
+                              ? `${used - cap} h over`
+                              : cap === used
+                                ? "Fully allocated"
+                                : `${cap - used} h spare`}
+                        </span>
+                      </p>
+                      <div aria-hidden className="mt-2 flex gap-1">
+                        {Array.from({ length: Math.min(units, 20) }, (_, i) => (
+                          <span key={i} className="h-2 flex-1 overflow-hidden rounded-xs bg-black/10">
+                            <span
+                              className={clsx(
+                                "block h-full",
+                                over
+                                  ? "bg-crimson"
+                                  : cap === undefined || cap === used
+                                    ? "bg-ink-2"
+                                    : "bg-leaf",
+                              )}
+                              style={{
+                                width: `${100 * Math.min(1, Math.max(0, (used / units) * Math.min(units, 20) - i))}%`,
+                              }}
                             />
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-right">{duty?.hours_per_week}</td>
-                        <td className="px-3 py-2.5">
-                          {isManager ? (
-                            <PersonSelect
-                              label={`Cover for ${duty?.title}`}
-                              value={a.cover_person_id}
-                              people={leave.team}
-                              invalid={!a.cover_person_id || over || cannotSign}
-                              hours={hoursMap}
-                              onChange={(person) => reassign.mutate({ id: a.id, person })}
-                            />
-                          ) : (
-                            <span className="font-semibold">
-                              {people.get(a.cover_person_id ?? "")?.name ?? "No owner"}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3 text-xs leading-relaxed text-muted-foreground">
-                          {a.rationale}
-                          {f && (
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </header>
+                <ul className="divide-y divide-line">
+                  {leave.assignments
+                    .filter((a) => a.cover_person_id === pid)
+                    .map((a) => {
+                      const duty = duties.get(a.duty_id);
+                      const f = fit.get(a.duty_id);
+                      const cannotSign = f?.signing_needed != null && f.signing_limit < f.signing_needed;
+                      const waiting = open.some(
+                        (c) => duty && (c.parsed as { duty_title?: string }).duty_title === duty.title,
+                      );
+                      return (
+                        <li key={a.id} className="grid min-w-0 gap-2 p-4 text-[13px] sm:p-5">
+                          <div>
+                            <h4 className="text-[15px] font-bold">{duty?.title ?? "Duty"}</h4>
+                            <p className="mt-1 text-ink-2 first-letter:uppercase">
+                              {duty?.frequency} · {duty?.hours_per_week} h/wk
+                            </p>
+                            {duty && (
+                              <SigningAmount
+                                amount={duty.signing_needed}
+                                editable={isManager && leave.status === "planning"}
+                                busy={setSigning.isPending}
+                                onSave={(amount) => setSigning.mutate({ duty: duty.id, amount })}
+                              />
+                            )}
+                          </div>
+                          {cannotSign && <b className="text-crimson-ink">Signing limit exceeded</b>}
+                          {waiting && (
                             <button
                               type="button"
-                              aria-expanded={why === a.id}
-                              onClick={() => setWhy(why === a.id ? null : a.id)}
-                              className="mt-1 flex items-center gap-1 font-semibold text-crimson hover:underline"
+                              className="justify-self-start font-semibold text-gold-ink underline"
+                              onClick={onReview}
                             >
-                              Why?
-                              <ChevronDown
-                                className={clsx("size-3 transition-transform", why === a.id && "rotate-180")}
-                                aria-hidden
-                              />
+                              Change waiting
                             </button>
                           )}
+                          {a.rationale && <p className="text-ink-2">{a.rationale}</p>}
+                          <div className="flex flex-wrap items-center justify-between gap-1 font-semibold">
+                            {f && (
+                              <button
+                                type="button"
+                                aria-expanded={why === a.id}
+                                onClick={() => setWhy(why === a.id ? null : a.id)}
+                                className="flex items-center gap-1 font-semibold text-crimson underline underline-offset-4"
+                              >
+                                Why this person
+                                <ChevronDown
+                                  className={clsx(
+                                    "size-3 transition-transform",
+                                    why === a.id && "rotate-180",
+                                  )}
+                                  aria-hidden
+                                />
+                              </button>
+                            )}
+                            {isManager && (
+                              <PersonSelect
+                                compact
+                                label={`Cover for ${duty?.title}`}
+                                value={a.cover_person_id}
+                                people={leave.team}
+                                invalid={!a.cover_person_id || over || cannotSign}
+                                hours={hoursMap}
+                                onChange={(person) => reassign.mutate({ id: a.id, person })}
+                              />
+                            )}
+                          </div>
                           {f && why === a.id && (
                             <FitEvidence fit={f} name={people.get(f.person_id)?.name ?? f.person_id} />
                           )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
-
-        {coverPeople.length > 0 && (
-          <Panel>
-            <PanelHeader
-              title="Load against spare hours"
-              description="Each person's weekly cover hours, checked every week of the leave (R4)."
-            />
-            <ul className="divide-y divide-line">
-              {coverPeople.map((pid) => {
-                const used = load.get(pid) ?? 0;
-                const cap = avail.get(pid);
-                const over = cap !== undefined && used > cap;
-                const scale = Math.max(cap ?? 0, used, 8);
-                return (
-                  <li
-                    key={pid}
-                    className="grid grid-cols-[minmax(9rem,12rem)_minmax(0,1fr)_5.5rem] items-center gap-4 px-5 py-3"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Avatar name={people.get(pid)?.name ?? pid} size="sm" />
-                      <span className="truncate text-[13px] font-semibold">{people.get(pid)?.name}</span>
-                    </span>
-                    <span className="relative h-2.5 rounded-full bg-sunk" aria-hidden>
-                      <span
-                        className={clsx(
-                          "absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out-expo",
-                          over ? "bg-crimson" : "bg-leaf",
-                        )}
-                        style={{ width: `${(used / scale) * 100}%` }}
-                      />
-                      {cap !== undefined && (
-                        <span
-                          className="absolute -inset-y-1 w-0.5 rounded bg-ink"
-                          style={{ left: `calc(${(cap / scale) * 100}% - 1px)` }}
-                        />
-                      )}
-                    </span>
-                    <span
-                      className={clsx(
-                        "text-right text-[13px]",
-                        over ? "font-bold text-crimson-ink" : "text-ink-2",
-                      )}
-                    >
-                      {used} / {cap ?? "?"} h
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Panel>
-        )}
-
-        {(isManager || me.role === "hr") && <Outbox leave={leave} personaId={me.id} />}
-      </div>
-
-      <div className="grid content-start gap-5">
-        {isManager && toAsk.length > 0 && (
-          <Panel className="border-gold/60">
-            <header className="border-b border-line bg-gold-soft/60 px-4 py-3">
-              <h2 className="text-[13px] font-bold text-gold-ink">
-                {toAsk.length === 1 ? "One question" : `${toAsk.length} questions`} before you approve
-              </h2>
-            </header>
-            <div className="grid gap-4 p-4">
-              {toAsk.map((pid) => (
-                <fieldset key={pid}>
-                  <legend className="text-[13px] font-semibold">
-                    How many hours a week can {people.get(pid)?.name} spare for {weeks} weeks?
-                  </legend>
-                  <div className="mt-2 grid grid-cols-5 gap-1.5">
-                    {HOURS.map((h) => (
-                      <Button
-                        key={h}
-                        size="sm"
-                        variant="secondary"
-                        disabled={answer.isPending}
-                        onClick={() => answer.mutate({ person: pid, hours: h })}
-                      >
-                        {h === 8 ? "8+" : h} h
-                      </Button>
-                    ))}
-                  </div>
-                </fieldset>
-              ))}
-            </div>
-          </Panel>
-        )}
-
-        <RulesInspector
-          findings={hasPlan ? findings : findings.filter((f) => f.rule === "R2")}
-          footer={
-            canApprove ? (
-              <div className="grid gap-2">
-                <Button
-                  className="w-full"
-                  disabled={!leave.can_approve || !pending || isMaker}
-                  busy={approve.isPending}
-                  onClick={() =>
-                    approve.mutate(undefined, {
-                      onSuccess: () =>
-                        setApprovedAt(
-                          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-                        ),
-                    })
-                  }
-                >
-                  {hasPlan && !pending ? "Plan approved" : `Approve plan as ${me.name.split(" ")[0]}`}
-                </Button>
-                <p className="text-center text-2xs text-muted-foreground">
-                  {approvedAt
-                    ? `Approved at ${approvedAt} and written to the audit log.`
-                    : isMaker && pending
-                      ? "You prepared this plan, so someone else approves it (R12). Ask HR."
-                      : leave.can_approve
-                        ? "Every rule passes."
-                        : "Approval unlocks when every rule passes."}
-                </p>
-                <ErrorNote
-                  message={(propose.error ?? approve.error ?? reassign.error ?? answer.error)?.message}
-                />
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Only {leave.manager.name} or HR can approve this plan, and never the person who prepared it.
-              </p>
-            )
-          }
-        />
-        {hasPlan && !pending && (
-          <Badge tone="leaf">Every assignment ends by the return date plus {leave.handback_days} days</Badge>
-        )}
-      </div>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {canApprove && <Outbox leave={leave} personaId={me.id} />}
+      <RulesInspector wide findings={hasPlan ? findings : findings.filter((f) => f.rule === "R2")} />
     </div>
   );
 }
@@ -394,7 +486,7 @@ function SigningAmount({
   if (editing) {
     return (
       <form
-        className="mt-1.5 flex items-center gap-1.5"
+        className="mt-1.5 flex flex-wrap items-center gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
           onSave(Number(value) || 0);
@@ -430,12 +522,9 @@ function SigningAmount({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className={clsx(
-            "font-medium text-muted-foreground underline-offset-2 hover:text-crimson hover:underline",
-            amount && "ml-2",
-          )}
+          className={clsx("font-semibold text-crimson-ink underline underline-offset-2", amount && "ml-2")}
         >
-          {amount ? "Change" : "Needs a signature?"}
+          {amount ? "Change signing limit" : "Needs a signature?"}
         </button>
       )}
     </span>

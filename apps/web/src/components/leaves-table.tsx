@@ -1,88 +1,115 @@
-import { ChevronRight } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarClock,
+  CalendarRange,
+  ChevronRight,
+  CircleCheck,
+  Clock3,
+  CornerUpLeft,
+  MessageSquareText,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
-
 import { formatDate, weeksBetween } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/labels";
 import type { LeaveRow } from "@/lib/overview";
 import { currentStageIndex } from "@/lib/stages";
-
-import { StageDots } from "./stage-dots";
+import { JobTitle } from "./job-title";
 import { Avatar, Badge } from "./shared";
+import { StageDots } from "./stage-dots";
 
-export function LeavesTable({ rows }: { rows: LeaveRow[] }) {
+const statusStyle = {
+  planning: ["gold", CalendarClock],
+  active: ["crimson", CalendarRange],
+  returning: ["neutral", CornerUpLeft],
+  closed: ["leaf", CircleCheck],
+} as const;
+
+export function LeaveStatus({ status }: { status: LeaveRow["leave"]["status"] }) {
+  const [tone, Icon] = statusStyle[status];
   return (
-    <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[52rem] text-[13px]">
-        <thead>
-          <tr className="border-b border-line text-left text-2xs font-semibold text-muted-foreground">
-            <th className="px-5 py-2.5 font-semibold">Employee</th>
-            <th className="px-3 py-2.5 font-semibold">Leave</th>
-            <th className="px-3 py-2.5 font-semibold">Progress</th>
-            <th className="px-3 py-2.5 font-semibold">Now</th>
-            <th className="px-3 py-2.5 font-semibold">Manager</th>
-            <th className="w-10 px-3 py-2.5">
-              <span className="sr-only">Open</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {rows.map(({ leave: l, stages }) => {
-            const now = stages[currentStageIndex(stages)];
-            return (
-              <tr key={l.id} className="group relative hover:bg-sunk/60">
-                <td className="px-5 py-3">
-                  <Link
-                    href={`/leaves/${l.id}`}
-                    className="flex items-center gap-3 after:absolute after:inset-0"
-                  >
-                    <Avatar name={l.employee.name} />
-                    <span className="min-w-0">
-                      <span className="block font-bold text-ink">{l.employee.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {l.employee.job_title}
-                      </span>
-                    </span>
-                  </Link>
-                </td>
-                <td className="px-3 py-3">
-                  <span className="block font-semibold">
-                    {formatDate(l.starts_on)} – {formatDate(l.ends_on)}
+    <Badge tone={tone}>
+      <Icon aria-hidden className="size-3.5" />
+      {STATUS_LABEL[status]}
+    </Badge>
+  );
+}
+export function LeaveCards({ rows }: { rows: LeaveRow[] }) {
+  return (
+    <ul className="grid gap-4 min-[1130px]:grid-cols-2">
+      {rows.map(({ leave: l, stages }) => {
+        const now = stages[currentStageIndex(stages)];
+        const Icon =
+          now.state === "done"
+            ? CircleCheck
+            : now.state === "blocked"
+              ? TriangleAlert
+              : now.id === "map"
+                ? MessageSquareText
+                : Clock3;
+        return (
+          <li
+            key={l.id}
+            className="group relative grid min-w-0 content-between gap-4 rounded-xl border bg-white p-4 focus-within:border-crimson hover:border-rose sm:p-5"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-1 basis-44 items-center gap-3">
+                <Avatar size="lg" name={l.employee.name} />
+                <div className="min-w-0">
+                  <h3 className="mb-1 text-base font-bold">{l.employee.name}</h3>
+                  <JobTitle title={l.employee.job_title} />
+                </div>
+              </div>
+              <LeaveStatus status={l.status} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <CalendarDays className="size-4 text-ink-2" aria-hidden />
+              <span className="font-medium">
+                {formatDate(l.starts_on)} – {formatDate(l.ends_on)}
+              </span>
+              <span className="border-l border-line-strong pl-2">
+                {weeksBetween(l.starts_on, l.ends_on)} weeks
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-[#faf7f1] px-3 py-2.5">
+              <div>
+                <b>{now.label}</b>
+                <p
+                  className={
+                    now.state === "done"
+                      ? "text-leaf"
+                      : now.state === "blocked" || now.id === "cover"
+                        ? "text-gold-ink"
+                        : "text-ink-2"
+                  }
+                >
+                  <span className="mt-1 flex items-center gap-1.5 text-xs font-medium">
+                    <Icon className="size-3.5 shrink-0" aria-hidden />
+                    {now.note}
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {weeksBetween(l.starts_on, l.ends_on)} weeks
-                  </span>
-                </td>
-                <td className="px-3 py-3">
-                  <StageDots stages={stages} />
-                </td>
-                <td className="px-3 py-3">
-                  <span className="flex items-center gap-2">
-                    <Badge
-                      tone={now.state === "blocked" ? "crimson" : l.status === "closed" ? "leaf" : "neutral"}
-                    >
-                      {l.status === "closed" ? STATUS_LABEL.closed : now.label}
-                    </Badge>
-                    <span
-                      className={
-                        now.state === "blocked" ? "font-semibold text-crimson-ink" : "text-muted-foreground"
-                      }
-                    >
-                      {now.note}
-                    </span>
-                  </span>
-                </td>
-                <td className="px-3 py-3 text-ink-2">{l.manager.name}</td>
-                <td className="px-3 py-3 text-muted-foreground">
-                  <ChevronRight
-                    className="size-4 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                </p>
+              </div>
+              <StageDots stages={stages} />
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 text-[13px]">
+              <span>
+                <span className="mr-1 text-muted-foreground">Manager</span> {l.manager.name}
+              </span>
+              <Link
+                aria-label={`Open leave for ${l.employee.name}, ${formatDate(l.starts_on)}`}
+                href={`/leaves/${l.id}`}
+                className="flex items-center gap-1 font-bold text-crimson-ink underline underline-offset-4 after:absolute after:inset-0 after:rounded-xl"
+              >
+                Open leave
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

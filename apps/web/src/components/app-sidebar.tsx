@@ -11,19 +11,20 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import { usePersona } from "@/lib/persona";
 
 import { AccountSwitcher } from "./account-switcher";
-import { AppBadge } from "./arch-logo";
+import { ArchLogo } from "./arch-logo";
 
+import { Illustration } from "./illustration";
 const NAV: { href: string; label: string; icon: typeof Users; roles?: string[] }[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/leaves", label: "Leaves", icon: CalendarRange },
@@ -39,17 +40,22 @@ function isActive(pathname: string | null, href: string) {
 
 function Nav({ pathname }: { pathname: string | null }) {
   const { me } = usePersona();
+  const { setOpenMobile } = useSidebar();
   return (
-    <SidebarMenu>
+    <SidebarMenu className="gap-1">
       {NAV.filter((n) => !n.roles || (me && n.roles.includes(me.role))).map(({ href, label, icon: Icon }) => (
         <SidebarMenuItem key={href}>
           <SidebarMenuButton
             asChild
             isActive={isActive(pathname, href)}
             tooltip={label}
-            className="data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-foreground [&[data-active=true]>svg]:text-crimson"
+            className="h-11 gap-3 px-3 text-[15px] font-semibold data-[active=true]:font-bold [&>svg]:size-[18px]"
           >
-            <Link href={href}>
+            <Link
+              href={href}
+              onNavigate={() => setOpenMobile(false)}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+            >
               <Icon />
               <span>{label}</span>
             </Link>
@@ -65,22 +71,22 @@ function CurrentNav() {
 }
 
 export function AppSidebar() {
-  const { me } = usePersona();
-  const org = me?.organization.replace(" (synthetic)", "") ?? "";
+  const { setOpenMobile } = useSidebar();
   return (
     <Sidebar collapsible="icon" role="complementary" aria-label="Shetu sidebar">
-      <SidebarHeader>
+      <SidebarHeader className="pt-4 pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/">
-                {/* size-8! beats the menu button's rule that shrinks every icon to 16px. */}
-                <AppBadge className="size-8!" />
-                <span className="grid leading-tight">
-                  <span className="text-[14px] font-semibold text-foreground">
-                    Shetu <span className="font-bangla font-semibold text-crimson">সেতু</span>
+              <Link href="/" onNavigate={() => setOpenMobile(false)} aria-label="Shetu overview">
+                <span className="wordmark flex items-center gap-2 text-2xl font-extrabold tracking-tight text-white">
+                  <ArchLogo className="h-auto! w-12! group-data-[collapsible=icon]:w-5!" onDark />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    Shetu{" "}
+                    <span lang="bn" className="font-bangla opacity-80">
+                      সেতু
+                    </span>
                   </span>
-                  <span className="truncate text-2xs text-muted-foreground">{org}</span>
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -89,17 +95,17 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground">Workspace</SidebarGroupLabel>
           <SidebarGroupContent role="navigation" aria-label="Workspace">
             <Suspense fallback={<Nav pathname={null} />}>
               <CurrentNav />
             </Suspense>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup className="mt-auto group-data-[collapsible=icon]:hidden">
-          <div className="rounded-lg border bg-card p-3 text-xs leading-relaxed text-muted-foreground">
-            <p className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
-              <ShieldCheck className="size-3.5 text-leaf" />
+        <SidebarGroup className="mt-auto px-0 group-data-[collapsible=icon]:hidden">
+          <Illustration name="bridge" className="mb-3 w-full" />
+          <div className="px-4 py-2 text-[13px] leading-relaxed text-rail-text">
+            <p className="mb-1 flex items-center gap-1.5 font-bold text-white">
+              <ShieldCheck className="size-4 text-white" />
               How Shetu decides
             </p>
             AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks
@@ -107,7 +113,7 @@ export function AppSidebar() {
           </div>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border bg-black/10">
         <SidebarMenu>
           <SidebarMenuItem>
             <AccountSwitcher />

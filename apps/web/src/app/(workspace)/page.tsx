@@ -1,11 +1,12 @@
 "use client";
 
+import { Illustration } from "@/components/illustration";
 import clsx from "clsx";
-import { AlertTriangle, ArrowRight, CircleDot } from "lucide-react";
+import { AlertTriangle, ArrowRight, MessageSquareText, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { LeaveCalendar } from "@/components/leave-calendar";
-import { LeavesTable } from "@/components/leaves-table";
+import { LeaveCards } from "@/components/leaves-table";
 import { Empty, PageHeader, Panel, PanelHeader } from "@/components/shared";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +14,7 @@ import { ROLE_LABEL } from "@/lib/labels";
 import { tasksFor, useWorkspace } from "@/lib/overview";
 import { usePersona } from "@/lib/persona";
 
+const metricArt = ["away", "calendar", "waiting", "folder"] as const;
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -54,62 +56,23 @@ export default function Overview() {
   return (
     <div className="grid gap-6 [&>*]:min-w-0">
       <PageHeader
-        title={`${greeting()}, ${me.name.replace(/^Dr\.\s*/, "").split(" ")[0]}`}
-        description={`${ROLE_LABEL[me.role]} · ${me.job_title}`}
+        title="Overview"
+        description={`${greeting()}, ${me.name.replace(/^Dr\.\s*/, "").split(" ")[0]} · ${ROLE_LABEL[me.role]} · ${me.job_title}`}
         actions={
           me.role === "manager" ? (
             <Link href="/leaves/new" className={buttonVariants({ size: "lg" })}>
-              Start a new leave
+              <Plus aria-hidden /> New leave
             </Link>
           ) : undefined
         }
       />
 
-      {isOperator && (
-        <Panel>
-          <dl className="grid grid-cols-2 divide-y md:grid-cols-4 md:divide-x md:divide-y-0">
-            {stats.map((s) => (
-              <div key={s.label} className="px-5 py-4">
-                <dt className="text-xs text-muted-foreground">{s.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-                  {loading ? <Skeleton className="h-7 w-8" /> : s.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      )}
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] [&>*]:min-w-0">
-        <Panel>
-          <PanelHeader
-            title={isOperator ? "Leave calendar" : "Your leave"}
-            description={isOperator ? "Every planned leave in your team on one timeline." : undefined}
-            actions={
-              <Link href="/leaves" className="text-xs font-medium text-crimson hover:underline">
-                All leaves
-              </Link>
-            }
-          />
-          {loading && !rows.length ? (
-            <div className="grid gap-3 p-5">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-8" />
-              ))}
-            </div>
-          ) : rows.length ? (
-            isOperator ? (
-              <LeaveCalendar rows={rows} />
-            ) : (
-              <LeavesTable rows={rows} />
-            )
-          ) : (
-            <Empty title="No leaves yet">Leaves you manage, take or cover appear here.</Empty>
-          )}
-        </Panel>
-
-        <Panel className="xl:self-start">
-          <PanelHeader title="Needs your attention" />
+      <div className={clsx("grid gap-5 [&>*]:min-w-0", isOperator && "lg:grid-cols-[1.18fr_1fr]")}>
+        <Panel className="overflow-hidden border-[#edd09b] bg-[#fffdf8]">
+          <header className="flex items-center justify-between bg-[#ffebb7] px-5 text-[#492b06]">
+            <h2 className="text-lg font-bold tracking-tight">Needs your attention</h2>
+            <Illustration name="attention" className="w-24" />
+          </header>
           {loading && !tasks.length ? (
             <div className="grid gap-3 p-5">
               <Skeleton className="h-10" />
@@ -120,46 +83,107 @@ export default function Overview() {
               New tasks appear here when a plan, change or return needs you.
             </Empty>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-[#eedfc3] xl:[&>li:only-child>a]:min-h-[132px]">
               {tasks.map((t) => (
                 <li key={t.id}>
                   <Link
-                    href={`/leaves/${t.leaveId}`}
-                    className="group flex gap-3 px-5 py-3.5 hover:bg-accent"
+                    href={`/leaves/${t.leaveId}?stage=${t.stage}`}
+                    className="group flex flex-wrap items-center gap-3 px-5 py-5 hover:bg-gold-soft/50"
                   >
                     {t.tone === "crimson" ? (
                       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-crimson" aria-hidden />
                     ) : (
-                      <CircleDot className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
+                      <MessageSquareText className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
                     )}
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 basis-52">
                       <span
                         className={clsx(
-                          "block text-[13px] font-medium",
+                          "block text-base font-bold",
                           t.tone === "crimson" && "text-crimson-ink",
                         )}
                       >
                         {t.title}
                       </span>
-                      <span className="line-clamp-2 block text-xs text-muted-foreground">{t.detail}</span>
+                      <span className="mt-1 block text-[13px] text-muted-foreground">{t.detail}</span>
                     </span>
-                    <ArrowRight
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
+                    <span className="ml-auto flex items-center gap-1 text-[13px] font-semibold text-crimson-ink underline underline-offset-4">
+                      Open leave
+                      <ArrowRight
+                        className="mt-0.5 size-4 shrink-0 text-crimson-ink transition-transform group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
         </Panel>
+        {isOperator && (
+          <dl className="grid grid-cols-2 gap-3">
+            {stats.map((s, i) => (
+              <div
+                key={s.label}
+                className={clsx(
+                  "relative flex flex-col justify-between gap-3 rounded-xl border p-3 sm:p-4",
+                  [
+                    "border-transparent bg-[#f9e1e4] text-[var(--wine)]",
+                    "bg-[#fffdfa] text-[#524239]",
+                    "border-transparent bg-[#ffedc6] text-[#63430c]",
+                    "border-transparent bg-[#ede5d7] text-[#453c32]",
+                  ][i],
+                )}
+              >
+                <dt className="text-[13px] font-semibold">{s.label}</dt>
+                <dd className="text-3xl font-extrabold tracking-[-0.02em]">
+                  {loading ? <Skeleton className="h-7 w-8" /> : s.value}
+                </dd>
+                <Illustration name={metricArt[i]} className="absolute right-3 bottom-3 w-12 opacity-80" />
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
+      <section
+        className={
+          isOperator ? "rounded-xl border bg-white" : "grid gap-3 [&>header]:border-0 [&>header]:p-0"
+        }
+      >
+        <PanelHeader
+          title={isOperator ? "Leave calendar" : "Your leave"}
+          description={isOperator ? "Select a name or date bar to open the leave." : undefined}
+          actions={
+            <Link
+              href="/leaves"
+              className="text-[13px] font-semibold text-crimson-ink underline underline-offset-4"
+            >
+              View all leaves
+            </Link>
+          }
+        />
+        {loading && !rows.length ? (
+          <div className="grid gap-3 p-5">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-8" />
+            ))}
+          </div>
+        ) : rows.length ? (
+          isOperator ? (
+            <LeaveCalendar rows={rows} />
+          ) : (
+            <LeaveCards rows={rows} />
+          )
+        ) : (
+          <Empty title="No leaves yet">Leaves you manage, take or cover appear here.</Empty>
+        )}
+      </section>
 
       {isOperator && rows.length > 0 && (
-        <Panel>
-          <PanelHeader title="Leaves" description="Where each leave stands on its bridge." />
-          <LeavesTable rows={rows} />
-        </Panel>
+        <section>
+          <h2 className="text-lg font-bold">Leaves</h2>
+          <p className="mb-4 text-[13px] text-muted-foreground">Open a leave to see its current stage.</p>
+          <LeaveCards rows={rows} />
+        </section>
       )}
 
       {held.length > 0 && (

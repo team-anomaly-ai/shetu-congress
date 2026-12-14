@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { FileText, Maximize2, MessageSquareQuote, Minimize2, SendHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Illustration } from "@/components/illustration";
 import { Badge, Button, Empty, ErrorNote, Panel, PanelHeader, type Tone } from "@/components/shared";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { api, type Duty, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
@@ -12,7 +13,7 @@ import { useLeaveAction } from "@/lib/leave";
 
 export function MapStage({ leave, me }: { leave: LeaveDetail; me: Person }) {
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] [&>*]:min-w-0">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] [&>*]:min-w-0">
       <Interview leave={leave} me={me} />
       <RoleMap leave={leave} me={me} />
     </div>
@@ -55,10 +56,12 @@ function LanguageSwitch({
               key={l.id}
               title={l.hint}
               className={clsx(
-                "border-r border-line-strong px-2.5 py-1 text-xs last:border-r-0 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-crimson",
+                "border-r border-line-strong px-1.5 py-2 text-xs last:border-r-0 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-crimson sm:px-2.5",
                 busy ? "cursor-wait" : "cursor-pointer",
                 l.id === "bangla" && "font-bangla",
-                on ? "bg-sunk font-semibold text-ink" : "bg-panel text-muted-foreground hover:text-ink",
+                on
+                  ? "bg-[#b4d5f5] font-semibold text-[#173e62]"
+                  : "bg-panel text-muted-foreground hover:text-ink",
               )}
             >
               <input
@@ -115,8 +118,10 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const panel = (
     <Panel
       className={clsx(
-        "flex flex-col",
-        max ? "mx-auto h-full w-full max-w-4xl" : "h-[clamp(28rem,calc(100dvh-13rem),46rem)]",
+        "message-panel flex flex-col",
+        max
+          ? "mx-auto h-full w-full max-w-4xl"
+          : leave.turns.length > 0 && "h-[clamp(28rem,calc(100dvh-13rem),46rem)]",
       )}
     >
       <PanelHeader
@@ -157,23 +162,26 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
         role="region"
         aria-label="Interview transcript"
         tabIndex={0}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-sunk/50 px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-crimson"
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-crimson"
       >
         {leave.turns.length === 0 && (
-          <Empty title={isEmployee ? "Ready when you are" : "Not started yet"}>
-            {isEmployee
-              ? "About 15 minutes. Answer in your own words; Shetu asks follow-up questions to find work that is not written down."
-              : `${first} has not started the interview.`}
-          </Empty>
+          <div>
+            <Illustration name="chat" className="mx-auto mt-5 w-20" />
+            <Empty title={isEmployee ? "Ready when you are" : "Not started yet"}>
+              {isEmployee
+                ? "About 15 minutes. Answer in your own words; Shetu asks follow-up questions to find work that is not written down."
+                : `${first} has not started the interview.`}
+            </Empty>
+          </div>
         )}
         {leave.turns.map((t, i) => (
           <div
             key={i}
             className={clsx(
-              "max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap",
+              "max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap",
               t.speaker === "shetu"
-                ? "self-start rounded-tl-sm border border-line bg-panel text-ink"
-                : "self-end rounded-tr-sm bg-ink text-white",
+                ? "self-start rounded-tl-sm border border-line bg-[#f1f6fb] text-ink"
+                : "self-end rounded-tr-sm bg-[#fae7eb] text-ink",
             )}
           >
             {t.text}
@@ -290,7 +298,7 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const pending = leave.duties.filter((d) => d.evidence === "suggested" && !d.confirmed).length;
 
   return (
-    <Panel>
+    <Panel className="decision-panel">
       <PanelHeader
         title="Role Map"
         description={`Every duty carries its evidence: ${isEmployee ? "your" : `${leave.employee.name.split(" ")[0]}'s`} exact words, the job description, or a suggestion ${isEmployee ? "you" : "they"} must confirm.`}
@@ -317,7 +325,10 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
         </p>
       )}
       {leave.duties.length === 0 ? (
-        <Empty title="No duties yet">Duties appear here while the interview runs.</Empty>
+        <div>
+          <Illustration name="folder" className="mx-auto mt-5 w-20" />
+          <Empty title="No duties yet">Duties appear here while the interview runs.</Empty>
+        </div>
       ) : (
         <ul className="divide-y divide-line">
           {leave.duties.map((d) => {

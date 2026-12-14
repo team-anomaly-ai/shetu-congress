@@ -55,7 +55,7 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
   const items = view?.items ?? [];
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.95fr)_minmax(18rem,1fr)] [&>*]:min-w-0">
       <div className="grid content-start gap-5">
         <WhileAway leave={leave} me={me} />
 
@@ -88,7 +88,7 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
                 return (
                   <li key={i.id} className={clsx("grid gap-2 px-5 py-4", blocked && "bg-blush/60")}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="min-w-0 flex-1 text-[13px] font-bold">{i.duty_title}</p>
+                      <p className="min-w-0 basis-full text-[14px] font-bold sm:flex-1">{i.duty_title}</p>
                       {i.holder_id && (
                         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Avatar name={names.get(i.holder_id) ?? "?"} size="sm" />

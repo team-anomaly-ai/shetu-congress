@@ -27,7 +27,8 @@ test("sign-in rejects a wrong password and accepts the demo password", async ({ 
   await expect(page.getByText("Wrong username or password.")).toBeVisible();
 
   await signIn(page, "rafiq");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Rafiq");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
+  await expect(page.getByRole("button", { name: /Rafiq Ahmed.*Manager/ })).toBeVisible();
   const sidebar = page.getByRole("complementary", { name: "Shetu sidebar" });
   await expect(sidebar.getByRole("navigation", { name: "Workspace" })).toBeVisible();
 });
@@ -146,7 +147,7 @@ for (const username of ["rafiq", "nusrat", "farzana"]) {
     for (const path of ["/", "/leaves"]) {
       if (path !== "/") await page.goto(path);
       await expect(page.getByRole("main")).toHaveCount(1);
-      const employee = page.getByRole("cell", { name: /Nusrat Jahan/ }).first();
+      const employee = page.getByRole("link", { name: /Open leave for Nusrat Jahan/ }).first();
       await expect(employee).toBeVisible();
       for (const width of [768, 390, 360, 320]) {
         await page.setViewportSize({ width, height: 844 });
@@ -163,11 +164,11 @@ for (const username of ["rafiq", "nusrat", "farzana"]) {
 
 test("a manager starts a new leave without giving a reason", async ({ page }) => {
   await signIn(page, "rafiq");
-  await page.getByRole("link", { name: "Start a new leave" }).first().click();
+  await page.getByRole("link", { name: "New leave" }).first().click();
   await expect(page.getByText("Shetu never asks why someone is away.")).toBeVisible();
   await page.getByRole("combobox", { name: "Who is going on leave" }).click();
   await page.getByRole("option", { name: /Karim Hossain/ }).click();
-  await page.getByRole("button", { name: "Start the leave" }).click();
+  await page.getByRole("button", { name: "Create leave" }).click();
   await expect(page).toHaveURL(/\/leaves\/(?!new)/);
   await expect(page.getByRole("heading", { name: "Karim Hossain" })).toBeVisible();
 
@@ -175,7 +176,7 @@ test("a manager starts a new leave without giving a reason", async ({ page }) =>
   await page.goto("/leaves/new");
   await page.getByRole("combobox", { name: "Who is going on leave" }).click();
   await page.getByRole("option", { name: /Karim Hossain/ }).click();
-  await page.getByRole("button", { name: "Start the leave" }).click();
+  await page.getByRole("button", { name: "Create leave" }).click();
   await expect(page.getByText(/already has a leave/)).toBeVisible();
 });
 
@@ -185,11 +186,14 @@ test("maker-checker (R12): the person who prepared a plan cannot approve it, HR 
 }) => {
   await signIn(page, "rafiq");
   const approval = /Approve Mahmud's cover plan/;
-  await expect(page.getByRole("cell", { name: /Mahmud/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open leave for Mahmud/ }).first()).toBeVisible();
   await expect(
-    page.getByRole("row", { name: /Mahmud/ }).getByRole("img", {
-      name: /Before leave: .+, Cover plan: .+, During leave: .+, At return: /,
-    }),
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: /Open leave for Mahmud/ }) })
+      .getByRole("img", {
+        name: /Before leave: .+, Cover plan: .+, During leave: .+, At return: /,
+      }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: approval })).toHaveCount(0);
   await page.goto("/leaves/leave-mahmud");
@@ -201,19 +205,22 @@ test("maker-checker (R12): the person who prepared a plan cannot approve it, HR 
   const hrPage = await hr.newPage();
   await signIn(hrPage, "farzana");
   await hrPage.getByRole("link", { name: approval }).click();
-  await expect(hrPage).toHaveURL(/\/leaves\/leave-mahmud$/);
-  await hrPage.getByRole("tab", { name: /Cover plan/ }).click();
-  await expect(hrPage.getByText(/Prepared by Rafiq Ahmed/)).toBeVisible();
+  await expect(hrPage).toHaveURL(/\/leaves\/leave-mahmud\?stage=cover$/);
+  await expect(hrPage.getByRole("tab", { name: /Cover plan/ })).toHaveAttribute("aria-selected", "true");
+  await expect(hrPage.getByText("Prepared by Rafiq Ahmed", { exact: true })).toBeVisible();
+  await expect(
+    hrPage.getByRole("list", { name: "Rules check" }).getByText(/Prepared by Rafiq Ahmed/),
+  ).toBeVisible();
   await expect(hrPage.getByRole("button", { name: /Approve plan as Farzana/ })).toBeEnabled();
   await hrPage.getByRole("button", { name: /Approve plan as Farzana/ }).click();
   await expect(hrPage.getByRole("button", { name: "Plan approved" })).toBeVisible();
   await hrPage.goto("/");
-  await expect(hrPage.getByRole("cell", { name: /Mahmud/ }).first()).toBeVisible();
+  await expect(hrPage.getByRole("link", { name: /Open leave for Mahmud/ }).first()).toBeVisible();
   await expect(hrPage.getByRole("link", { name: approval })).toHaveCount(0);
   await hr.close();
 });
 
-test("signing authority (R10) blocks approval and 'Why?' shows the evidence", async ({ page }) => {
+test("signing authority (R10) blocks approval and 'Why this person' shows the evidence", async ({ page }) => {
   await signIn(page, "rafiq");
   await page.goto("/leaves/leave-mahmud");
   await page.getByText("Cover plan", { exact: true }).first().click();
@@ -221,7 +228,10 @@ test("signing authority (R10) blocks approval and 'Why?' shows the evidence", as
     page.getByText("Everyone holding a signing duty is allowed to sign that amount."),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Why?" }).nth(1).click();
+  await page
+    .getByRole("region", { name: "Sumaiya Akter" })
+    .getByRole("button", { name: "Why this person" })
+    .click();
   await expect(page.getByText("2 of 4 spare h/wk")).toBeVisible();
 
   await page.getByRole("button", { name: "Change" }).first().click();
@@ -280,7 +290,7 @@ test("a cover colleague opens their signed link with no account and asks the han
 test("HR sees every leave and can reset the demo", async ({ page }) => {
   await signIn(page, "farzana");
   await page.goto("/leaves");
-  await expect(page.getByRole("cell", { name: /Nusrat Jahan/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open leave for Nusrat Jahan/ }).first()).toBeVisible();
   await page.getByRole("button", { name: "Reset demo data" }).click();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reset demo data" })).toBeVisible();
@@ -328,7 +338,7 @@ test("mandatory leave: HR sees who has scheduled it, a manager can start a leave
   await expect(page.getByRole("heading", { name: "Mandatory leave" })).toBeVisible();
   await expect(page.getByText(/one unbroken block of 10 days/)).toBeVisible();
   await expect(page.getByText("Nusrat Jahan")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start leave" })).toHaveCount(0); // HR cannot start leaves
+  await expect(page.getByRole("link", { name: "New leave" })).toHaveCount(0); // HR cannot start leaves
   await expect(page.getByRole("columnheader")).toHaveCount(4);
 
   const mgr = await browser.newContext();
@@ -336,9 +346,137 @@ test("mandatory leave: HR sees who has scheduled it, a manager can start a leave
   await signIn(mgrPage, "rafiq");
   await mgrPage.goto("/compliance");
   await expect(mgrPage.getByRole("columnheader", { name: "Action" })).toBeAttached();
-  await mgrPage.getByRole("link", { name: "Start leave" }).first().click();
+  await mgrPage.getByRole("link", { name: "New leave" }).first().click();
   await expect(mgrPage).toHaveURL(/\/leaves\/new\?employee=.+&days=10/);
   await mgr.close();
+});
+
+test("leave cards open the right record and the cover alert leads to both editable forms", async ({
+  page,
+}) => {
+  await signIn(page, "rafiq");
+  await page.getByRole("link", { name: /Open leave for Farhana Islam/ }).click();
+  await expect(page).toHaveURL(/leave-farhana$/);
+  await page.getByRole("tab", { name: /Cover plan/ }).click();
+  const colleague = page.getByRole("region", { name: "Nabila Rahman" });
+  await expect(colleague.getByText("Monthly payroll run")).toBeVisible();
+  await expect(colleague.getByText("Provident fund statement")).toBeVisible();
+  await page.getByRole("button", { name: "Review change" }).click();
+  await expect(page.getByRole("tab", { name: /During leave/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByLabel("What changed?").fill("The deadline moved to Friday.");
+  await page.getByLabel("Your question").fill("When is payroll due?");
+  await expect(page.getByRole("button", { name: "Report a change" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeEnabled();
+});
+
+test("an explicit stage link overrides the default until the viewer changes tabs", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-nusrat?stage=cover");
+  await expect(page.getByRole("tab", { name: /Cover plan/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Propose cover" })).toBeDisabled();
+  await page.getByRole("tab", { name: /Before leave/ }).click();
+  await expect(page.getByRole("tab", { name: /Before leave/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("hovering another sidebar link keeps only the current page highlighted", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/audit");
+  const nav = page.getByRole("navigation", { name: "Workspace" });
+  const audit = nav.getByRole("link", { name: "Audit log" });
+  const mandatory = nav.getByRole("link", { name: "Mandatory leave" });
+  await expect(audit).toHaveAttribute("aria-current", "page");
+  const selected = await audit.evaluate((link) => getComputedStyle(link).backgroundColor);
+  await mandatory.hover();
+  await expect(mandatory).not.toHaveCSS("background-color", selected);
+  await expect(audit).toHaveCSS("background-color", selected);
+  await mandatory.click();
+  await expect(mandatory).toHaveAttribute("aria-current", "page");
+  await expect(mandatory).toHaveCSS("background-color", selected);
+  await expect(audit).not.toHaveCSS("background-color", selected);
+});
+
+test("phone navigation reveals the selected workspace page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "rafiq");
+  await page.getByRole("button", { name: /Toggle Sidebar/i }).click();
+  const drawer = page.getByRole("dialog");
+  await drawer.getByRole("link", { name: "People", exact: true }).click();
+  await expect(page).toHaveURL(/people$/);
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Manager", exact: true }).first()).toBeVisible();
+  for (const path of ["/people", "/compliance"]) {
+    if (path === "/compliance") await page.goto(path);
+    const table = page.getByRole("table");
+    await expect(table).toBeVisible();
+    const bounds = await table.boundingBox();
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+  }
+});
+
+test("an uncovered duty remains visible and can be reassigned from its own card", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-mahmud");
+  await page.getByRole("tab", { name: /Cover plan/ }).click();
+  const assignment = page.getByRole("combobox", { name: /Vendor quotation comparisons/ });
+  await assignment.click();
+  await page.getByRole("option", { name: "No owner" }).click();
+  const orphan = page.getByRole("region", { name: "No owner" });
+  await expect(orphan.getByText("Vendor quotation comparisons")).toBeVisible();
+  await orphan.getByRole("combobox").click();
+  await page.getByRole("option", { name: /Arman Chowdhury/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Arman Chowdhury" }).getByText("Vendor quotation comparisons"),
+  ).toBeVisible();
+  await expect(orphan).toHaveCount(0);
+});
+
+test("the audit log scrolls across dates and down employees with both headers pinned", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 720 });
+  await signIn(page, "rafiq");
+  await page.goto("/audit");
+  const grid = page.getByRole("region", { name: "Audit activity by date" });
+  const earlier = page.getByRole("button", { name: "Earlier" });
+  const later = page.getByRole("button", { name: "Later" });
+  await expect(earlier).toBeEnabled();
+  const employee = grid.getByRole("rowheader").first();
+  const date = grid.getByRole("columnheader").last();
+  const left = (await employee.boundingBox())!.x;
+  const top = (await date.boundingBox())!.y;
+  const latest = await grid.evaluate((el) => el.scrollLeft);
+  await earlier.click();
+  await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeLessThan(latest);
+  expect((await employee.boundingBox())!.x).toBeCloseTo(left);
+  await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  expect(await grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect((await date.boundingBox())!.y).toBeCloseTo(top);
+  await later.click();
+  await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBe(latest);
+  await expect(later).toBeDisabled();
+});
+
+test("the audit grid keeps both signing edits on the same day and links to the leave", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-mahmud");
+  await page.getByRole("tab", { name: /Cover plan/ }).click();
+  for (const amount of ["60000", "70000"]) {
+    await page
+      .getByRole("button", { name: /^Change/ })
+      .first()
+      .click();
+    await page.getByLabel("Signing amount in taka").fill(amount);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(
+      page.getByText(new RegExp("Signs up to Tk " + Number(amount).toLocaleString("en-US"))),
+    ).toBeVisible();
+  }
+  await page.goto("/audit");
+  await page.getByRole("button", { name: /2 events.*for Mahmud Hasan/ }).click();
+  const details = page.getByRole("dialog");
+  await expect(details.getByText(/60,000/)).toBeVisible();
+  await expect(details.getByText(/70,000/)).toBeVisible();
+  await details.getByRole("link", { name: "Open leave" }).first().click();
+  await expect(page).toHaveURL(/leave-mahmud$/);
 });
 
 test("the docs page is public and lists every rule", async ({ page }) => {

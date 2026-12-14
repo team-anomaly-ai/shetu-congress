@@ -47,7 +47,7 @@ export function AskPanel({
   const reply = ask.data;
 
   return (
-    <Panel className="self-start">
+    <Panel className="message-panel self-start">
       <PanelHeader
         title="Ask the handover"
         description={`Answers come only from ${first}'s ${sources}, with sources. Nothing is ever sent to ${first}.`}
@@ -65,11 +65,11 @@ export function AskPanel({
           </label>
           <textarea
             id="ask"
-            rows={2}
+            rows={3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. Payroll kobe run korte hoy?"
-            className="resize-none rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
+            className="min-w-0 resize-y rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
           />
           <Button type="submit" busy={ask.isPending} disabled={question.trim().length < 3}>
             Ask

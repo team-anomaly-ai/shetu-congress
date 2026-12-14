@@ -17,6 +17,7 @@ export function PersonSelect({
   label,
   invalid,
   hours,
+  compact = false,
   emptyLabel = "No owner",
 }: {
   value: string | null;
@@ -25,6 +26,7 @@ export function PersonSelect({
   label: string;
   invalid?: boolean;
   hours?: Map<string, { used: number; cap?: number }>;
+  compact?: boolean;
   emptyLabel?: string;
 }) {
   return (
@@ -33,11 +35,13 @@ export function PersonSelect({
         aria-label={label}
         size="sm"
         className={clsx(
-          "w-48 bg-card text-[13px] font-medium",
+          compact
+            ? "ml-auto w-auto border-transparent bg-transparent px-1 text-[13px] font-semibold text-crimson-ink underline underline-offset-4"
+            : "w-48 bg-card text-[13px] font-medium",
           invalid && "border-crimson text-crimson-ink ring-1 ring-crimson/20",
         )}
       >
-        <SelectValue placeholder={emptyLabel} />
+        {compact ? <SelectValue>Reassign</SelectValue> : <SelectValue placeholder={emptyLabel} />}
       </SelectTrigger>
       <SelectContent align="start" className="min-w-60">
         <SelectItem value={NONE} className="text-muted-foreground">

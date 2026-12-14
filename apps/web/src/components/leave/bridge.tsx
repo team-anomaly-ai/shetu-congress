@@ -30,11 +30,6 @@ export function Bridge({
   selected: StageId;
   onSelect: (id: StageId) => void;
 }) {
-  const current = currentStageIndex(stages);
-  const allDone = stages.every((s) => s.state === "done");
-  // Progress runs from the start of the arch to the current pier (to the end when closed).
-  const progressX = allDone ? ARCH.x1 : PIERS[current];
-  const progress = (progressX - ARCH.x0) / (ARCH.x1 - ARCH.x0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
@@ -46,71 +41,10 @@ export function Bridge({
   };
 
   return (
-    <div className="rounded-xl border border-line bg-panel px-3 pt-4 pb-3 sm:px-5">
-      <svg viewBox={`0 0 ${W} 132`} className="hidden h-auto w-full sm:block" aria-hidden>
-        {HANGERS.map((x) => (
-          <line
-            key={x}
-            x1={x}
-            x2={x}
-            y1={archY(x) + 4}
-            y2={DECK_Y - 3}
-            className={clsx(
-              "transition-[stroke] duration-700",
-              x <= progressX ? "stroke-rose" : "stroke-line",
-            )}
-            strokeWidth={4}
-          />
-        ))}
-        <path d={ARCH_PATH} fill="none" className="stroke-line" strokeWidth={9} strokeLinecap="round" />
-        <path
-          d={ARCH_PATH}
-          fill="none"
-          className="stroke-crimson transition-[stroke-dashoffset] duration-1000 ease-out-expo"
-          strokeWidth={9}
-          strokeLinecap="round"
-          pathLength={1}
-          strokeDasharray="1 1"
-          strokeDashoffset={1 - progress}
-        />
-        <line
-          x1={20}
-          x2={980}
-          y1={DECK_Y}
-          y2={DECK_Y}
-          className="stroke-ink"
-          strokeWidth={6}
-          strokeLinecap="round"
-        />
-        {PIERS.map((x, i) => {
-          const s = stages[i];
-          return (
-            <g key={s.id}>
-              <circle
-                cx={x}
-                cy={DECK_Y}
-                r={11}
-                className={clsx(
-                  s.state === "done" && "fill-crimson",
-                  s.state === "blocked" && "fill-crimson",
-                  s.state === "active" && "fill-panel stroke-crimson",
-                  s.state === "waiting" && "fill-panel stroke-line-strong",
-                )}
-                strokeWidth={4}
-              />
-              {s.state === "blocked" && (
-                <circle cx={x} cy={DECK_Y} r={18} fill="none" className="stroke-crimson/30" strokeWidth={3} />
-              )}
-            </g>
-          );
-        })}
-      </svg>
+    <div className="rounded-xl border border-line bg-panel p-2 sm:px-4 sm:pt-3">
+      <BridgeArt stages={stages} />
 
-      <div
-        role="tablist"
-        aria-label="Leave stages"
-        className="grid grid-cols-2 gap-1.5 sm:mt-3 sm:grid-cols-4"
-      >
+      <div role="tablist" aria-label="Leave stages" className="grid grid-cols-2 gap-1 sm:mt-2 sm:grid-cols-4">
         {stages.map((s, i) => {
           const isSel = s.id === selected;
           return (
@@ -128,13 +62,20 @@ export function Bridge({
               onClick={() => onSelect(s.id)}
               onKeyDown={(e) => onKey(e, i)}
               className={clsx(
-                "group rounded-lg px-3 py-2 text-left transition-colors sm:text-center",
-                isSel ? "bg-sunk" : "hover:bg-sunk/60",
+                "group min-w-0 rounded-md px-1 pt-2 text-center transition-colors",
+                isSel ? "bg-blush/80" : "hover:bg-sunk/60",
               )}
             >
-              <span className="flex items-center gap-1.5 sm:justify-center">
+              <span className="flex items-center justify-center gap-1">
                 <StateIcon state={s.state} />
-                <span className={clsx("text-[13px] font-bold", isSel ? "text-ink" : "text-ink-2")}>
+                <span
+                  className={clsx(
+                    "text-[13px] font-bold",
+                    isSel
+                      ? "text-crimson-deep"
+                      : "text-ink underline decoration-line-strong underline-offset-4",
+                  )}
+                >
                   {s.label}
                 </span>
               </span>
@@ -150,7 +91,7 @@ export function Bridge({
                 aria-hidden
                 className={clsx(
                   "mx-auto mt-2 block h-0.5 rounded-full transition-all duration-300",
-                  isSel ? "w-10 bg-crimson" : "w-0 bg-transparent",
+                  isSel ? "w-16 bg-crimson" : "w-0 bg-transparent",
                 )}
               />
             </button>
@@ -164,7 +105,7 @@ export function Bridge({
 function StateIcon({ state }: { state: Stage["state"] }) {
   if (state === "done")
     return (
-      <span className="inline-flex size-4 items-center justify-center rounded-full bg-crimson text-white">
+      <span className="inline-flex size-4 items-center justify-center rounded-full border border-current text-ink">
         <Check className="size-3" strokeWidth={3} aria-label="Done" />
       </span>
     );
@@ -173,4 +114,74 @@ function StateIcon({ state }: { state: Stage["state"] }) {
   if (state === "active")
     return <span className="size-3 rounded-full border-[2.5px] border-crimson" aria-label="In progress" />;
   return <span className="size-3 rounded-full border-2 border-line-strong" aria-label="Not started" />;
+}
+
+export function BridgeArt({ stages, compact = false }: { stages: Stage[]; compact?: boolean }) {
+  const current = currentStageIndex(stages);
+  const allDone = stages.every((s) => s.state === "done");
+  // Progress runs from the start of the arch to the current pier (to the end when closed).
+  const progressX = allDone ? ARCH.x1 : PIERS[current];
+  const progress = (progressX - ARCH.x0) / (ARCH.x1 - ARCH.x0);
+  return (
+    <svg
+      viewBox={compact ? "0 -14 1000 172" : "0 6 1000 135"}
+      preserveAspectRatio="none"
+      className={compact ? "h-full w-full" : "hidden h-[clamp(56px,6vw,84px)] w-full sm:block"}
+      aria-hidden
+    >
+      {HANGERS.map((x) => (
+        <line
+          key={x}
+          x1={x}
+          x2={x}
+          y1={archY(x) + 4}
+          y2={DECK_Y - 3}
+          className={clsx("transition-[stroke] duration-700", x <= progressX ? "stroke-rose" : "stroke-line")}
+          strokeWidth={4}
+        />
+      ))}
+      <path d={ARCH_PATH} fill="none" className="stroke-line" strokeWidth={9} strokeLinecap="round" />
+      <path
+        d={ARCH_PATH}
+        fill="none"
+        className="stroke-crimson transition-[stroke-dashoffset] duration-1000 ease-out-expo"
+        strokeWidth={9}
+        strokeLinecap="round"
+        pathLength={1}
+        strokeDasharray="1 1"
+        strokeDashoffset={1 - progress}
+      />
+      <line
+        x1={20}
+        x2={980}
+        y1={DECK_Y}
+        y2={DECK_Y}
+        className="stroke-ink"
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+      {PIERS.map((x, i) => {
+        const s = stages[i];
+        return (
+          <g key={s.id}>
+            <circle
+              cx={x}
+              cy={DECK_Y}
+              r={compact ? 22 : 10}
+              className={clsx(
+                s.state === "done" && "fill-crimson",
+                s.state === "blocked" && "fill-crimson",
+                s.state === "active" && "fill-panel stroke-crimson",
+                s.state === "waiting" && "fill-panel stroke-line-strong",
+              )}
+              strokeWidth={compact ? 10 : 5}
+            />
+            {s.state === "blocked" && (
+              <circle cx={x} cy={DECK_Y} r={18} fill="none" className="stroke-crimson/30" strokeWidth={3} />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
 }
