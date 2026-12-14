@@ -2,10 +2,10 @@
 const drawings = {
   bridge: (
     <>
-      <circle cx="175" cy="50" r="33" fill="#db554c" stroke="none" />
+      <circle cx="175" cy="50" r="33" fill="#ee6f5c" stroke="none" />
       <path
         d="M0 100L35 100V85h10V59h7V49h3V58h8V67h9v10h5V61h13V48h7V34h3v14h8v37h7V72h16v14h12V67h15v28h26V66h14V52h5V70h13V49h6V43h10v48h18v40H0"
-        fill="#93263a"
+        fill="#cc2745"
         stroke="none"
       />
       <path d="M-28 118Q127 -35 275 118" stroke="#fcabb0" strokeWidth="3" />

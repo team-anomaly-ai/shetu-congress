@@ -378,3 +378,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing known.
 - **Next person, start here:** Nothing to do for the colour.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : the sidebar and sign-in panel in the brighter red
+
+- **Did:** `--sidebar` and the rail colours are `#BF092F` (decision 23). Recoloured the sidebar drawing's skyline and sun to suit it, raised the small white text on the sign-in panel for contrast, retook the six screenshots that show either. 28 browser tests passed locally.
+- **Left unfinished:** The video and the deck show the old design.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Nothing known.
+- **Next person, start here:** Look at the sidebar on a projector; the bright red is larger there than before.
+- **Setup to refresh:** none.

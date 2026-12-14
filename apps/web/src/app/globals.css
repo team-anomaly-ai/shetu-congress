@@ -9,8 +9,8 @@
   --color-paper: #f8f4ec;
   --color-panel: #ffffff;
   --color-line: #e7dfd2;
-  --color-rail: #7a051d;
-  --color-rail-hover: #8f0a26;
+  --color-rail: #bf092f;
+  --color-rail-hover: #a70829;
   --color-rail-text: #f9dfe4;
   --color-sunk: #f3ede2;
   --color-line-strong: #c6b8a8;
@@ -62,13 +62,13 @@
   --chart-4: #f2b8c3;
   --chart-5: #4a4448;
 
-  --sidebar: #770b21;
+  --sidebar: #bf092f;
   --sidebar-foreground: #fff5f4;
   --sidebar-primary: #bf092f;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #fff9ef;
   --sidebar-accent-foreground: #86132b;
-  --sidebar-border: #8c3443;
+  --sidebar-border: #d54a66;
   --sidebar-ring: #f8d9aa;
 }
 

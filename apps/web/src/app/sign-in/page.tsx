@@ -81,7 +81,7 @@ function SignIn() {
           <p className="text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
             Map the job. Hold the role. <span className="text-rose">Guard the return.</span>
           </p>
-          <p className="mt-5 text-[15px] leading-relaxed text-white/75">
+          <p className="mt-5 text-[15px] leading-relaxed text-white/90">
             Shetu keeps a job safe while its owner is on leave. It finds the work nobody wrote down, checks
             every cover plan against clear rules, and makes sure nothing moves for good without the
             employee&rsquo;s agreement.
@@ -91,7 +91,7 @@ function SignIn() {
           onDark
           className="pointer-events-none absolute -right-24 -bottom-10 h-auto w-[34rem] opacity-[0.07]"
         />
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-white/85">
           Built for maternity leave. Works for any planned leave, and never asks why.
         </p>
       </aside>

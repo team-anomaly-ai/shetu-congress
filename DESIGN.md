@@ -7,8 +7,8 @@ colors:
   crimson-deep: "#8c0622"
   blush: "#fbe6ea"
   rose: "#f2b8c3"
-  rail: "#7a051d"
-  rail-hover: "#8f0a26"
+  rail: "#bf092f"
+  rail-hover: "#a70829"
   rail-text: "#f9dfe4"
   leaf: "#1f7a48"
   leaf-soft: "#e1f3e7"
@@ -164,7 +164,7 @@ Shetu (সেতু) means bridge, and the product is built around one: a leave 
 Colour is state, not decoration. Crimson means "act here" or "this is blocked"; leaf green means a rule passes; gold means something waits for a person's decision. Surfaces are flat and quiet so that those three signals carry. The system is light only and carries no emoji; icons are Lucide line icons at 16px.
 
 **Key Characteristics:**
-- Paper ground, bordered panels with tinted headers, deep crimson sidebar.
+- Paper ground, bordered panels with tinted headers, crimson sidebar in the same red as the buttons.
 - Product density: 13px body, 11 to 15px UI, tabular figures everywhere.
 - Crimson, leaf and gold are state colours with fixed meanings.
 - The arch is a working control (the stage tabs), not an illustration.
@@ -182,7 +182,7 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 - **Rose Hanger** (rose): the bridge hangers behind completed progress. Quiet structure only, never text or fills for controls.
 
 ### Rail
-- **Rail Crimson** (rail): the 240px sidebar. **Rail Hover** (rail-hover) for item hover. **Rail Blush** (rail-text) for rail labels and secondary text.
+- **Rail Crimson** (rail): the 240px sidebar and the sign-in panel; the same value as Shetu Crimson. **Rail Hover** (rail-hover) for item hover. **Rail Blush** (rail-text) for rail labels and secondary text.
 
 ### Signal
 - **Leaf** (leaf) on **Leaf Mist** (leaf-soft): passing rules, confirmed duties, approved changes, closed leaves, within-capacity bars.
@@ -229,7 +229,7 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 
 ## Layout
 
-Desktop-first app shell from shadcn/ui's sidebar: a fixed deep-crimson sidebar with the wordmark, navigation, a drawn bridge scene, the "How Shetu decides" note and the account switcher; a top bar with the organization and the synthetic-data notice; main content beside it. On a phone the sidebar opens from the top bar button.
+Desktop-first app shell from shadcn/ui's sidebar: a fixed crimson sidebar with the wordmark, navigation, a drawn bridge scene, the "How Shetu decides" note and the account switcher; a top bar with the organization and the synthetic-data notice; main content beside it. On a phone the sidebar opens from the top bar button.
 
 Spacing rhythm is 4px-based: 6 and 8px inside controls, 12px between inline groups, 20px panel padding and between panels, 32px page gutters. The leave workspace stacks header, full-width bridge, then the stage's panels in one or two columns.
 
