@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from shetu_api.ai.gateway import get_gateway
 from tests.conftest import as_
 
 NUSRAT = "/api/v1/leaves/leave-nusrat"
@@ -534,3 +535,8 @@ def test_openrouter_provider_needs_a_key_and_uses_the_openai_compatible_api():
         _single("openrouter", Settings(openrouter_api_key=None))
     provider = _single("openrouter", Settings(openrouter_api_key="test-key-not-real"))
     assert provider.name == "openrouter"
+
+
+def test_model_clients_are_built_at_startup(client: TestClient) -> None:
+    """Nobody's first click after a restart should wait for the model libraries to load."""
+    assert get_gateway.cache_info().currsize == 1

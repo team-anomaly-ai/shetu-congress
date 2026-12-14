@@ -76,6 +76,8 @@ test("the employee starts the interview and Shetu asks the first question", asyn
   await match.press("ArrowRight");
   await expect(english).toBeChecked();
   await expect(english).toBeFocused();
+  // The choice shows at once; wait for it to be saved before changing it again.
+  await expect(page.getByText(/Saving|Asking again/)).toBeHidden();
   await page.keyboard.press("ArrowLeft");
   await expect(match).toBeChecked();
   await page.keyboard.press("Tab");

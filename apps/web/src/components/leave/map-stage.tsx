@@ -34,10 +34,13 @@ function LanguageSwitch({
   value,
   onChange,
   busy,
+  asking,
 }: {
   value: Language;
   onChange: (l: Language) => void;
   busy: boolean;
+  /** A question is waiting for an answer, so switching asks it again. */
+  asking: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2.5">
@@ -78,7 +81,7 @@ function LanguageSwitch({
           );
         })}
       </div>
-      {busy && <span className="text-xs text-muted-foreground">Asking again…</span>}
+      {busy && <span className="text-xs text-muted-foreground">{asking ? "Asking again…" : "Saving…"}</span>}
     </div>
   );
 }
@@ -153,9 +156,11 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
       />
       {isEmployee && !leave.interview_done && (
         <LanguageSwitch
-          value={leave.interview_language}
+          // Show the choice at once; it falls back to the saved one if the request fails.
+          value={language.isPending ? language.variables : leave.interview_language}
           onChange={(l) => language.mutate(l)}
           busy={language.isPending}
+          asking={leave.turns.at(-1)?.speaker === "shetu"}
         />
       )}
       <div

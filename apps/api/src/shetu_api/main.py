@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from scalar_fastapi import AgentScalarConfig, get_scalar_api_reference
 
 from shetu_api import __version__
+from shetu_api.ai.gateway import AIError, get_gateway
 from shetu_api.config import get_settings
 from shetu_api.db import Base, get_engine, get_sessionmaker
 from shetu_api.health import Check, run_checks, uptime_seconds
@@ -61,6 +62,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
                 log.info("seed.inserted")
             elif added := ensure_people(session):
                 log.info("seed.people_added", count=added)
+    # AI NOTE: build the model clients now. Built lazily, their libraries loaded on the first AI
+    # request after a restart, and that person waited seconds (longer on the free host). A new
+    # deploy takes traffic only once startup has finished, so nobody pays for it here.
+    try:
+        get_gateway()
+    except AIError as exc:
+        log.warning("ai.not_ready", error=str(exc))
     log.info("startup", provider=settings.ai_provider, environment=settings.environment)
     yield
 
