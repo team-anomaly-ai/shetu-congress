@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
+
 import { useState } from "react";
 
 import { Avatar, Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
@@ -86,11 +86,11 @@ export function DuringStage({
   );
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0">
-      <Panel>
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)] [&>*]:min-w-0">
+      <Panel className="decision-panel">
         <PanelHeader
           title="Changes during leave"
-          description={`Open changes stay highlighted until ${leave.manager.name} decides. Nothing is ever sent to ${first} during the leave.`}
+          description={`Changes stay open until ${leave.manager.name} decides. Nothing is ever sent to ${first} during the leave.`}
           actions={
             changes.some((c) => c.status === "proposed") && (
               <Badge tone="gold">{changes.filter((c) => c.status === "proposed").length} open</Badge>
@@ -107,44 +107,36 @@ export function DuringStage({
               const p = c.parsed as { kind?: string; summary?: string; duty_title?: string | null };
               const open = c.status === "proposed";
               return (
-                <li
-                  key={c.id}
-                  className={clsx(
-                    "grid gap-2 px-5 py-4 transition-colors duration-700",
-                    open ? "bg-gold-soft/70" : "bg-panel",
-                  )}
-                >
+                <li key={c.id} className="grid gap-3 p-5 wrap-anywhere">
                   <div className="flex flex-wrap items-center gap-2">
                     <Avatar name={names.get(c.created_by_id) ?? "?"} size="sm" />
                     <span className="text-[13px] font-semibold">
                       {names.get(c.created_by_id) ?? "Someone"}
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="ml-auto text-xs text-muted-foreground">
                       {timeFmt.format(new Date(c.created_at))}
                     </span>
-                    <span className="ml-auto flex gap-1.5">
+                    <span className="flex basis-full flex-wrap gap-2 py-2">
                       <Badge tone="neutral">{KIND[p.kind ?? "other"] ?? p.kind}</Badge>
                       <Badge tone={open ? "gold" : c.status === "approved" ? "leaf" : "neutral"}>
                         {open ? "Waiting for decision" : c.status === "approved" ? "Approved" : "Rejected"}
                       </Badge>
                     </span>
                   </div>
-                  <p className="text-[13px] text-ink-2 italic">&ldquo;{c.raw_text}&rdquo;</p>
-                  <p className="text-[13px] font-semibold">
-                    {p.summary}
-                    {p.duty_title && (
-                      <span className="font-normal text-muted-foreground"> · {p.duty_title}</span>
-                    )}
-                  </p>
-                  {isManager && open && <p className="text-xs text-muted-foreground">{effect(c, names)}</p>}
+                  {p.duty_title && <h3 className="font-bold">{p.duty_title}</h3>}
+                  {p.summary && <p>{p.summary}</p>}
+                  <p className="text-[13px] text-muted-foreground italic">&ldquo;{c.raw_text}&rdquo;</p>
                   {isManager && open && (
-                    <div className="flex gap-2">
+                    <p className="text-[13px] text-muted-foreground">{effect(c, names)}</p>
+                  )}
+                  {isManager && open && (
+                    <div className="flex flex-wrap gap-2">
                       <Button
                         size="sm"
                         busy={decide.isPending}
                         onClick={() => decide.mutate({ id: c.id, approve: true })}
                       >
-                        Approve and re-check plan
+                        Approve change and re-check plan
                       </Button>
                       <Button
                         size="sm"
@@ -163,10 +155,10 @@ export function DuringStage({
       </Panel>
 
       <div className="grid content-start gap-5">
-        <Panel>
+        <Panel className="message-panel">
           <PanelHeader
             title="Report a change"
-            description="One sentence in Bangla, English or Banglish. Shetu reads it and the rules re-check the plan."
+            description="Describe the change in Bangla, English or Banglish."
           />
           <div className="p-4">
             {leave.status === "planning" ? (
@@ -189,11 +181,11 @@ export function DuringStage({
                   rows={3}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="e.g. Ami ar donor reconciliation korte parbo na from next week"
-                  className="resize-none rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
+                  placeholder="e.g. The deadline for settling staff advances moved to Friday."
+                  className="min-w-0 resize-y rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
                 />
                 <Button type="submit" busy={report.isPending} disabled={text.trim().length < 3}>
-                  Report change
+                  Report a change
                 </Button>
               </form>
             ) : (

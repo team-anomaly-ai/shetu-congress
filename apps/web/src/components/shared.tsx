@@ -5,15 +5,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { Avatar as UIAvatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button as UIButton } from "@/components/ui/button";
 
-/** A content surface: white card, hairline border, soft shadow. */
+/** A content surface: white card, hairline border. */
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section
-      className={clsx(
-        "min-w-0 rounded-xl border bg-card text-card-foreground shadow-[0_1px_2px_rgba(34,32,35,0.04)]",
-        className,
-      )}
-    >
+    <section className={clsx("min-w-0 rounded-xl border bg-card text-card-foreground", className)}>
       {children}
     </section>
   );
@@ -29,12 +24,12 @@ export function PanelHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
-      <div className="min-w-0">
-        <h2 className="text-[15px] leading-6 font-semibold tracking-[-0.01em]">{title}</h2>
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 basis-40">
+        <h2 className="text-lg leading-6 font-bold tracking-tight">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
@@ -67,7 +62,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
   return (
     <span
       className={clsx(
-        "inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-2xs font-medium whitespace-nowrap ring-1 ring-inset",
+        "inline-flex min-h-6 items-center gap-1 rounded px-2 text-xs font-semibold ring-1 ring-inset",
         tone === "neutral" && "bg-secondary text-ink-2 ring-border",
         tone === "crimson" && "bg-blush text-crimson-ink ring-rose/60",
         tone === "gold" && "bg-gold-soft text-gold-ink ring-gold/30",
@@ -95,7 +90,13 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
     >
       <AvatarFallback
         className={clsx(
-          "bg-blush font-semibold text-crimson-ink",
+          "font-semibold",
+          [
+            "bg-blush text-crimson-ink",
+            "bg-[#e3efe8] text-[#265142]",
+            "bg-[#f0e7da] text-[#68481f]",
+            "bg-[#ebe6ed] text-[#564657]",
+          ][name.charCodeAt(0) % 4],
           size === "sm" ? "text-[10px]" : size === "md" ? "text-xs" : "text-sm",
         )}
       >
@@ -120,7 +121,7 @@ export function ErrorNote({ message }: { message: string | null | undefined }) {
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="px-5 py-10 text-center">
+    <div className="px-4 py-6 text-center">
       <p className="font-medium">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-sm text-[13px] text-muted-foreground">{children}</div>}
     </div>
@@ -139,7 +140,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-balance">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-balance">{title}</h1>
         {description && <p className="mt-1 text-[13px] text-muted-foreground">{description}</p>}
       </div>
       {actions}

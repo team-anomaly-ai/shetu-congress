@@ -53,10 +53,10 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
   const sorted = [...rows].sort((a, b) => a.leave.starts_on.localeCompare(b.leave.starts_on));
 
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-pl-44 overflow-x-auto rounded-b-xl">
       <div className="min-w-[48rem]">
         <div className="grid grid-cols-[11rem_minmax(0,1fr)] border-b">
-          <div />
+          <div className="sticky left-0 z-10 bg-white" />
           <div className="relative grid text-2xs font-medium text-muted-foreground" style={cols}>
             {months.map((m) => (
               <span
@@ -82,10 +82,10 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
               >
                 <Link
                   href={`/leaves/${l.id}`}
-                  className="flex min-w-0 items-center gap-2 px-4 py-2.5 text-[13px] font-medium hover:text-crimson"
+                  className="sticky left-0 z-10 flex min-w-0 items-center gap-2 border-r bg-white px-4 py-2.5 text-[13px] font-semibold text-crimson-ink"
                 >
                   <Avatar name={l.employee.name} size="sm" />
-                  <span className="truncate">{l.employee.name}</span>
+                  <span className="truncate underline underline-offset-4">{l.employee.name}</span>
                 </Link>
                 <div className="relative h-11">
                   <div className="absolute inset-0 grid" style={cols} aria-hidden>
@@ -101,19 +101,32 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
                       <Link
                         href={`/leaves/${l.id}`}
                         className={clsx(
-                          "absolute top-1/2 h-6 -translate-y-1/2 rounded-md px-2 text-2xs leading-6 font-medium whitespace-nowrap transition-[filter] hover:brightness-95",
-                          l.status === "active" && "bg-crimson text-white",
-                          l.status === "planning" && "border border-gold/50 bg-gold-soft text-gold-ink",
-                          l.status === "returning" && "bg-rose text-crimson-deep",
-                          l.status === "closed" && "bg-secondary text-muted-foreground",
+                          "@container absolute top-1/2 h-6 -translate-y-1/2 rounded border text-xs leading-[22px] font-semibold whitespace-nowrap transition-[filter] hover:brightness-95",
+                          l.status === "active" && "border-rose bg-[#f2d9df] text-crimson-deep",
+                          l.status === "planning" && "border-gold/40 bg-[#fae7ad] text-gold-ink",
+                          l.status === "returning" && "border-line-strong bg-[#ebe5dd] text-ink-2",
+                          l.status === "closed" && "border-leaf/20 bg-leaf-soft text-leaf",
                         )}
-                        style={{ left: `${left}%`, width: `${width}%` }}
+                        style={{ left: `${Math.min(left, 100 - width)}%`, width: `${width}%` }}
                       >
-                        <span className="block overflow-hidden text-ellipsis">{STATUS_LABEL[l.status]}</span>
+                        <span className="sr-only">
+                          {l.employee.name}, {STATUS_LABEL[l.status]}, {formatDate(l.starts_on)} –{" "}
+                          {formatDate(l.ends_on)}
+                        </span>
+                        <span
+                          aria-hidden
+                          className={clsx(
+                            "absolute top-0 px-2 @min-[5.75rem]:static",
+                            left + width > 82 ? "right-full" : "left-full",
+                          )}
+                        >
+                          {STATUS_LABEL[l.status]}
+                        </span>
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent>
-                      {l.employee.name}: {formatDate(l.starts_on)} – {formatDate(l.ends_on)}
+                      {l.employee.name} · {STATUS_LABEL[l.status]}: {formatDate(l.starts_on)} –{" "}
+                      {formatDate(l.ends_on)}
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -125,11 +138,13 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
           <div />
           <div className="relative h-0">
             <span
-              className="absolute bottom-0 w-px bg-crimson"
+              className="pointer-events-none absolute bottom-0 w-px bg-crimson"
               style={{ left: `${pos(today)}%`, height: `${sorted.length * 44 + 33}px` }}
               aria-hidden
             >
-              <span className="absolute -top-1 -left-[3px] size-[7px] rounded-full bg-crimson" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 bg-white px-1 pt-1.5 text-xs font-bold text-crimson">
+                Today
+              </span>
             </span>
           </div>
         </div>

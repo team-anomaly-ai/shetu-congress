@@ -65,7 +65,7 @@ export function ReturnFit({
   return (
     <Panel>
       <PanelHeader
-        title="A lighter start"
+        title="Phased return"
         description={`${first} can choose how much comes back at first. Duties can stay with the colleague who covered them a few weeks longer. Shetu never asks why.`}
         actions={
           isEmployee &&

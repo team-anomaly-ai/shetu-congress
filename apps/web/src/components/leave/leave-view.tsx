@@ -2,11 +2,13 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { Avatar, Badge, Empty, Panel } from "@/components/shared";
+import { Avatar, Empty, Panel } from "@/components/shared";
 import { formatDate, weeksBetween } from "@/lib/format";
-import { STATUS_LABEL } from "@/lib/labels";
+import { LeaveStatus } from "@/components/leaves-table";
+import { JobTitle } from "@/components/job-title";
 import { useChanges, useLeave, useReturn } from "@/lib/leave";
 import { usePersona } from "@/lib/persona";
 import { type StageId, STAGE_ORDER, computeStages, currentStageIndex } from "@/lib/stages";
@@ -22,6 +24,9 @@ export function LeaveView({ id }: { id: string }) {
   const leave = useLeave(id, me?.id);
   const changes = useChanges(id, me?.id);
   const ret = useReturn(id, me?.id);
+  // A task can concern a later stage while a previous one still needs attention.
+  const requested = useSearchParams().get("stage");
+  const initialStage = STAGE_ORDER.find((stage) => stage === requested);
   const [picked, setPicked] = useState<StageId | null>(null);
 
   if (ready && !me) {
@@ -48,12 +53,12 @@ export function LeaveView({ id }: { id: string }) {
 
   const l = leave.data;
   const stages = computeStages(l, changes.data, ret.data);
-  const selected = picked ?? STAGE_ORDER[currentStageIndex(stages)];
+  const selected = picked ?? initialStage ?? STAGE_ORDER[currentStageIndex(stages)];
 
   return (
     <div className="grid gap-5 [&>*]:min-w-0">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href="/leaves" className="font-semibold hover:text-ink">
+        <Link href="/leaves" className="font-semibold underline underline-offset-4 hover:text-ink">
           Leaves
         </Link>
         <ChevronRight className="size-3.5" aria-hidden />
@@ -61,19 +66,15 @@ export function LeaveView({ id }: { id: string }) {
       </nav>
 
       <header className="flex flex-wrap items-center gap-4">
-        <Avatar name={l.employee.name} />
-        <div className="min-w-0 flex-1">
+        <Avatar size="lg" name={l.employee.name} />
+        <div className="min-w-0 flex-1 basis-52">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl leading-tight font-extrabold tracking-[-0.02em]">{l.employee.name}</h1>
-            <Badge tone={l.status === "closed" ? "leaf" : l.status === "planning" ? "gold" : "crimson"}>
-              {STATUS_LABEL[l.status]}
-            </Badge>
+            <h1 className="text-2xl leading-tight font-extrabold tracking-[-0.02em]">{l.employee.name}</h1>
+            <LeaveStatus status={l.status} />
           </div>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
-            {l.employee.job_title} · {l.employee.organization}
-          </p>
+          <JobTitle title={l.employee.job_title} />
         </div>
-        <dl className="grid basis-full grid-cols-3 gap-x-6 text-[13px] md:basis-auto">
+        <dl className="grid basis-full grid-cols-[1.6fr_1fr_1fr] gap-x-2 text-xs sm:gap-x-5 sm:text-[13px] lg:basis-auto">
           <div>
             <dt className="text-2xs font-semibold text-muted-foreground">Leave</dt>
             <dd className="font-semibold">
@@ -103,7 +104,17 @@ export function LeaveView({ id }: { id: string }) {
         onFocusCapture={() => setPicked(selected)}
       >
         {selected === "map" && <MapStage leave={l} me={me} />}
-        {selected === "cover" && <CoverStage leave={l} me={me} />}
+        {selected === "cover" && (
+          <CoverStage
+            leave={l}
+            me={me}
+            changes={changes.data ?? []}
+            onReview={() => {
+              setPicked("during");
+              document.getElementById("tab-during")?.focus();
+            }}
+          />
+        )}
         {selected === "during" && <DuringStage leave={l} me={me} changes={changes.data ?? []} />}
         {selected === "return" && <ReturnStage leave={l} me={me} view={ret.data} />}
       </div>

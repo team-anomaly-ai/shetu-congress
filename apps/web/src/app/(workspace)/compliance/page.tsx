@@ -3,24 +3,24 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { Avatar, Badge, Empty, ErrorNote, PageHeader, Panel, type Tone } from "@/components/shared";
+import { CalendarX, CircleCheck, Clock3, Plus } from "lucide-react";
+import { JobTitle } from "@/components/job-title";
+import { Avatar, Empty, ErrorNote, PageHeader, Panel } from "@/components/shared";
 import { buttonVariants } from "@/components/ui/button";
 import { api, unwrap } from "@/lib/api/client";
 import { formatDate } from "@/lib/format";
 import { usePersona } from "@/lib/persona";
 
-const STATUS: Record<"scheduled" | "short" | "missing", { label: string; tone: Tone }> = {
-  scheduled: { label: "Scheduled", tone: "leaf" },
-  short: { label: "Too short", tone: "gold" },
-  missing: { label: "Not scheduled", tone: "crimson" },
+const STATUS = {
+  scheduled: { label: "Scheduled", icon: CircleCheck, text: "text-leaf", wash: "bg-leaf-soft" },
+  short: { label: "Too short", icon: Clock3, text: "text-gold-ink", wash: "bg-[#ffedc2]" },
+  missing: { label: "Not scheduled", icon: CalendarX, text: "text-crimson-deep", wash: "bg-[#f7d6df]" },
 };
 const PLAN = { none: "No cover plan", proposed: "Plan proposed", approved: "Plan approved" } as const;
 
 /**
  * Mandatory annual leave. One unbroken block a year; the number of days is a setting of the
  * organization. It counts days and never knows or asks why anyone is away.
- * AI NOTE: this page is deliberately plain. The front-end redesign is tracked in
- * docs/FRONTEND-BRIEF.md; keep the data and the wording, restyle freely.
  */
 export default function CompliancePage() {
   const { me, ready } = usePersona();
@@ -54,77 +54,102 @@ export default function CompliancePage() {
       <ErrorNote message={report.error?.message} />
       {data && (
         <>
-          <dl className="grid grid-cols-3 rounded-xl border bg-card text-center">
-            {[
-              ["Scheduled", data.scheduled],
-              ["Too short", data.short],
-              ["Not scheduled", data.missing],
-            ].map(([k, v]) => (
-              <div key={k} className="border-r px-3 py-3 last:border-r-0">
-                <dd className="text-lg font-extrabold">{v}</dd>
-                <dt className="text-2xs font-semibold text-muted-foreground">{k}</dt>
-              </div>
-            ))}
+          <dl className="grid overflow-hidden rounded-xl border bg-white sm:grid-cols-3">
+            {(["scheduled", "short", "missing"] as const).map((key) => {
+              const { icon: Icon, label, wash, text } = STATUS[key];
+              return (
+                <div
+                  key={key}
+                  className={`flex items-center justify-between gap-2 px-5 py-3 font-semibold ${wash} ${text}`}
+                >
+                  <dt className="flex items-center gap-2">
+                    <Icon aria-hidden className="size-4" />
+                    {label}
+                  </dt>
+                  <dd className="text-2xl font-bold">{data[key]}</dd>
+                </div>
+              );
+            })}
           </dl>
           <Panel>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[44rem] text-[13px]">
-                <thead>
-                  <tr className="border-b border-line text-left text-2xs font-semibold text-muted-foreground">
-                    <th className="px-5 py-2.5 font-semibold">Person</th>
-                    <th className="px-3 py-2.5 font-semibold">This year</th>
-                    <th className="px-3 py-2.5 font-semibold">Leave</th>
-                    <th className="px-3 py-2.5 font-semibold">Cover</th>
+              <table className="roster w-full min-w-[44rem] text-[13px]">
+                <thead className="max-sm:sr-only">
+                  <tr className="border-b border-line text-left text-[13px] font-semibold text-muted-foreground">
+                    <th className="px-5 py-2.5 font-semibold">Employee</th>
+                    <th className="px-3 py-2.5 font-semibold">{data.year} requirement</th>
+                    <th className="px-3 py-2.5 font-semibold">Leave dates</th>
+                    <th className="px-3 py-2.5 font-semibold">Cover plan</th>
                     {me.role === "manager" && (
                       <th scope="col" className="px-5 py-2.5 text-right font-semibold">
-                        <span className="sr-only">Action</span>
+                        Action
                       </th>
                     )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {data.rows.map((r) => (
-                    <tr key={r.person.id}>
-                      <td className="px-5 py-3">
-                        <span className="flex items-center gap-3">
-                          <Avatar name={r.person.name} />
-                          <span>
-                            <span className="block font-bold">{r.person.name}</span>
-                            <span className="block text-xs text-muted-foreground">{r.person.job_title}</span>
-                          </span>
-                        </span>
-                      </td>
-                      <td className="px-3 py-3">
-                        <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
-                      </td>
-                      <td className="px-3 py-3 text-ink-2">
-                        {r.leave_id && r.starts_on && r.ends_on ? (
-                          <Link href={`/leaves/${r.leave_id}`} className="underline-offset-2 hover:underline">
-                            {formatDate(r.starts_on)} to {formatDate(r.ends_on)}
-                            <span className="text-muted-foreground">
-                              {" "}
-                              · {r.days} days in {data.year}
+                  {data.rows.map((r) => {
+                    const Icon = STATUS[r.status].icon;
+                    return (
+                      <tr key={r.person.id}>
+                        <td className="px-5 py-3">
+                          <span className="flex items-center gap-3">
+                            <Avatar name={r.person.name} />
+                            <span>
+                              <span className="block font-bold">{r.person.name}</span>
+                              <JobTitle title={r.person.job_title} />
                             </span>
-                          </Link>
-                        ) : (
-                          <span className="text-muted-foreground">None this year</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-3 text-ink-2">{r.leave_id ? PLAN[r.plan] : "-"}</td>
-                      {me.role === "manager" && (
-                        <td className="px-5 py-3 text-right">
-                          {r.status !== "scheduled" && (
-                            <Link
-                              href={`/leaves/new?employee=${r.person.id}&days=${data.required_days}`}
-                              className={buttonVariants({ size: "sm", variant: "outline" })}
-                            >
-                              Start leave
+                          </span>
+                        </td>
+                        <td className="px-3 py-3">
+                          <span className="roster-label sm:hidden" aria-hidden>
+                            {data.year} requirement
+                          </span>
+                          <span className={`flex items-center gap-1 font-semibold ${STATUS[r.status].text}`}>
+                            <Icon aria-hidden className="size-4" />
+                            {STATUS[r.status].label}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-ink-2">
+                          <span className="roster-label sm:hidden" aria-hidden>
+                            Leave dates
+                          </span>
+                          {r.leave_id && r.starts_on && r.ends_on ? (
+                            <Link href={`/leaves/${r.leave_id}`} className="grid gap-1">
+                              {formatDate(r.starts_on)} to {formatDate(r.ends_on)}
+                              <span className="font-semibold text-crimson-ink underline underline-offset-4">
+                                Open leave
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {r.days} days in {data.year}
+                              </span>
                             </Link>
+                          ) : (
+                            <span className="text-muted-foreground">None this year</span>
                           )}
                         </td>
-                      )}
-                    </tr>
-                  ))}
+                        <td className="px-3 py-3 text-ink-2">
+                          <span className="roster-label sm:hidden" aria-hidden>
+                            Cover plan
+                          </span>
+                          {r.leave_id ? PLAN[r.plan] : "-"}
+                        </td>
+                        {me.role === "manager" && (
+                          <td className="px-5 py-3 text-right">
+                            {r.status !== "scheduled" && (
+                              <Link
+                                href={`/leaves/new?employee=${r.person.id}&days=${data.required_days}`}
+                                className={buttonVariants({ size: "sm", variant: "outline" })}
+                              >
+                                <Plus aria-hidden />
+                                New leave
+                              </Link>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

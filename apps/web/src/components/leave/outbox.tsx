@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
+import { Mail, ExternalLink } from "lucide-react";
 import { useState } from "react";
 
-import { Avatar, Panel, PanelHeader } from "@/components/shared";
+import { Panel } from "@/components/shared";
 import { api, type LeaveDetail, unwrap } from "@/lib/api/client";
 
 /** The messages Shetu sends cover colleagues once a plan is approved. The demo shows, never sends. */
@@ -21,48 +21,54 @@ export function Outbox({ leave, personaId }: { leave: LeaveDetail; personaId: st
   if (!approved || !box.data?.length) return null;
 
   return (
-    <Panel>
-      <PanelHeader
-        title="Messages to cover colleagues"
-        description={`Each colleague gets a private link to their own duties; no account needed. Nothing is sent to ${first}. In this demo the messages are shown here, not emailed.`}
-      />
-      <ul className="divide-y divide-line">
-        {box.data.map((m) => (
-          <li key={m.person_id}>
-            <button
-              type="button"
-              aria-expanded={open === m.person_id}
-              onClick={() => setOpen(open === m.person_id ? null : m.person_id)}
-              className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-accent"
+    <Panel className="message-panel p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base font-bold text-[var(--navy)]">Messages to cover colleagues</h2>
+          <p className="mt-1 text-[13px] text-ink-2">Approved assignments · Preview only</p>
+        </div>
+        <ul className="flex flex-wrap gap-2">
+          {box.data.map((m) => (
+            <li key={m.person_id}>
+              <button
+                type="button"
+                aria-expanded={open === m.person_id}
+                onClick={() => setOpen(open === m.person_id ? null : m.person_id)}
+                className="flex items-center gap-2 rounded-md border border-[#8cb2d8] bg-[#c7e0fa] px-3 py-2 text-[13px] text-[#193f65] hover:bg-[#aed1f5]"
+              >
+                <Mail aria-hidden className="size-4" />
+                <b>{m.to_name}</b>
+                <span className="font-semibold underline underline-offset-4">
+                  {open === m.person_id ? "Hide" : "Preview"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {box.data
+        .filter((m) => m.person_id === open)
+        .map((m) => (
+          <div key={m.person_id} className="mt-4 grid gap-3 border-t border-[var(--mist-line)] pt-4">
+            <h3 className="font-bold">{m.subject}</h3>
+            <p className="text-[13px]">
+              Each colleague gets a private link to their own duties. Nothing is sent to {first}. This demo
+              does not send email.
+            </p>
+            <pre className="rounded-lg border border-line bg-panel p-4 font-sans text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap">
+              {m.body}
+            </pre>
+            <a
+              href={m.link}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--navy)] underline"
             >
-              <Avatar name={m.to_name} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold">{m.to_name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{m.subject}</span>
-              </span>
-              <span className="text-xs font-medium text-crimson">
-                {open === m.person_id ? "Hide" : "Preview"}
-              </span>
-            </button>
-            {open === m.person_id && (
-              <div className="grid gap-3 px-5 pb-4">
-                <pre className="rounded-lg border border-line bg-panel p-4 font-sans text-[13px] leading-relaxed whitespace-pre-wrap">
-                  {m.body}
-                </pre>
-                <a
-                  href={m.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 text-[13px] font-semibold text-crimson hover:underline"
-                >
-                  Open {m.to_name.split(" ")[0]}&rsquo;s link
-                  <ExternalLink className="size-3.5" aria-hidden />
-                </a>
-              </div>
-            )}
-          </li>
+              Open {m.to_name.split(" ")[0]}&rsquo;s link
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          </div>
         ))}
-      </ul>
     </Panel>
   );
 }

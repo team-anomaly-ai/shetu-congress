@@ -54,10 +54,10 @@ export function AccountSwitcher() {
         <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
           <Avatar name={me.name} />
           <span className="grid min-w-0 flex-1 text-left leading-tight">
-            <span className="truncate text-[13px] font-semibold text-foreground">{me.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{ROLE_LABEL[me.role]}</span>
+            <span className="truncate text-[13px] font-semibold text-inherit">{me.name}</span>
+            <span className="truncate text-xs opacity-90">{ROLE_LABEL[me.role]}</span>
           </span>
-          <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+          <ChevronsUpDown className="ml-auto size-4 opacity-90" />
         </SidebarMenuButton>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-72 p-0" sideOffset={8}>
