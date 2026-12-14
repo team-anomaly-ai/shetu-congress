@@ -387,3 +387,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing known.
 - **Next person, start here:** Look at the sidebar on a projector; the bright red is larger there than before.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : the sign-in panel back to how it first was
+
+- **Did:** Restored `apps/web/src/app/sign-in/page.tsx` and `docs/images/sign-in.png` to their state before today's colour changes (decision 24).
+- **Left unfinished:** Nothing from this change.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** The sign-in panel and the sidebar are different reds on purpose.
+- **Next person, start here:** Nothing to do for the colour.
+- **Setup to refresh:** none.

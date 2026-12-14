@@ -70,7 +70,7 @@ function SignIn() {
 
   return (
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-white lg:flex lg:h-dvh">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-crimson-deep p-10 text-white lg:flex lg:h-dvh">
         <div className="flex items-center gap-3">
           <ArchLogo onDark className="h-7 w-auto" />
           <span className="text-lg font-semibold">
@@ -81,7 +81,7 @@ function SignIn() {
           <p className="text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
             Map the job. Hold the role. <span className="text-rose">Guard the return.</span>
           </p>
-          <p className="mt-5 text-[15px] leading-relaxed text-white/90">
+          <p className="mt-5 text-[15px] leading-relaxed text-white/75">
             Shetu keeps a job safe while its owner is on leave. It finds the work nobody wrote down, checks
             every cover plan against clear rules, and makes sure nothing moves for good without the
             employee&rsquo;s agreement.
@@ -91,7 +91,7 @@ function SignIn() {
           onDark
           className="pointer-events-none absolute -right-24 -bottom-10 h-auto w-[34rem] opacity-[0.07]"
         />
-        <p className="text-xs text-white/85">
+        <p className="text-xs text-white/60">
           Built for maternity leave. Works for any planned leave, and never asks why.
         </p>
       </aside>

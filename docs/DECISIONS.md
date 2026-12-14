@@ -27,3 +27,4 @@ Settled questions and why. Add a row at the **bottom** when the team decides som
 | 21 | 2026-12-14 | The product has one red, the sidebar's deep crimson `#770B21`, for buttons, links, the bridge, focus outlines, the logo and the API pages. The brighter `#BF092F` is gone | The leader asked for everything to match; two reds sat next to each other on the sign-in page and the status page |
 | 22 | 2026-12-14 | Decision 21 is withdrawn. Buttons, links, the bridge and the logo are the brighter `#BF092F` again; the sidebar and the sign-in panel stay the deep `#770B21` | The leader preferred the earlier look after seeing it |
 | 23 | 2026-12-14 | The sidebar, the sign-in panel and the phone header use the same `#BF092F` as the buttons | The leader wants one red, and it is the brighter one |
+| 24 | 2026-12-14 | The sign-in panel is back to its first colour, deep crimson `#8C0622`. The sidebar stays `#BF092F` | The leader preferred the original sign-in page |
