@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shetu_api import quota, services
+from shetu_api import handover_graph, quota, services
 from shetu_api.ai import tasks
 from shetu_api.ai.gateway import AIError, Gateway, get_embedder, get_gateway
 from shetu_api.ai.schemas import ReturnExplanation
@@ -598,7 +598,7 @@ def ask_handover(
     """
     leave = _leave(session, leave_id)
     require(can_view(session, leave, me), "You are not part of this leave.")
-    return _answer(session, gw, leave, me, body.question)
+    return _answer(session, gw, leave, me, body.question, linked=True)
 
 
 def _describe_passages(gw: Gateway, passages: list[tuple[str, str]]) -> list[str]:
@@ -606,12 +606,20 @@ def _describe_passages(gw: Gateway, passages: list[tuple[str, str]]) -> list[str
 
 
 def _answer(
-    session: Session, gw: Gateway, leave: Leave, me: Person, question: str
+    session: Session,
+    gw: Gateway,
+    leave: Leave,
+    me: Person,
+    question: str,
+    linked: bool = False,
 ) -> HandoverReply:
     describe = None
     if get_settings().contextual_retrieval:
         describe = partial(_describe_passages, gw)
     found = search(leave, question, embedder=get_embedder(), contextualize=describe)
+    if linked:  # who holds which duty, from the leave's own records (signed-in viewers only)
+        names = {p.id: p.name for p in session.scalars(select(Person))}
+        found = handover_graph.expand(handover_graph.build(leave, names), question, found)
     answer = None
     if found:
         check_ai_quota(me.id)

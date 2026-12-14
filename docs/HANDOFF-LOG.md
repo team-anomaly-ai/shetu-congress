@@ -235,3 +235,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The first question on a leave waits about 5 seconds while the context is written. All of a leave's handover passages now go to the model provider, not only the matching ones.
 - **Next person, start here:** Tonni: on the audit page show `e.summary` for each entry. `openapi.json` and `schema.d.ts` changed on this branch; if they conflict, regenerate them.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : who covers what, and two sample-data fixes, on `wip/fixes` (not merged)
+
+- **Did:** "Ask the handover" now answers "what is Nabila covering?" from a small in-memory graph (`apps/api/src/shetu_api/handover_graph.py`, numbers in `apps/api/eval/results_graph.md`). Approving Farhana's sample change now changes the plan, and HR, not the manager who prepared it, is shown approving it.
+- **Left unfinished:** The interview screen still jumps to the Cover plan tab after the first answer (`apps/web/src/components/leave/leave-view.tsx`, the line that sets `selected`); not touched because the redesign may change that file. A cover link can still find other colleagues' duties through search; limiting it is Hasan's task.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Names typed in Bangla script are not matched to people. The answer prompt changed; the recorded test reply is a catch-all, so tests do not check the wording.
+- **Next person, start here:** Merge pull request 20 when CI is green and the demo has been clicked through, then reset the live demo data.
+- **Setup to refresh:** none.
