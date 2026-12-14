@@ -126,18 +126,20 @@ export function DuringStage({
                   {p.duty_title && <h3 className="font-bold">{p.duty_title}</h3>}
                   {p.summary && <p>{p.summary}</p>}
                   <p className="text-[13px] text-muted-foreground italic">&ldquo;{c.raw_text}&rdquo;</p>
-                  {isManager && open && (
+                  {isManager && open && leave.status === "active" && (
                     <p className="text-[13px] text-muted-foreground">{effect(c, names)}</p>
                   )}
                   {isManager && open && (
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        busy={decide.isPending}
-                        onClick={() => decide.mutate({ id: c.id, approve: true })}
-                      >
-                        Approve change and re-check plan
-                      </Button>
+                      {leave.status === "active" && (
+                        <Button
+                          size="sm"
+                          busy={decide.isPending}
+                          onClick={() => decide.mutate({ id: c.id, approve: true })}
+                        >
+                          Approve change and re-check plan
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="secondary"

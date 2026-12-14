@@ -160,7 +160,7 @@ export function CoverStage({
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            {isManager && (
+            {isManager && leave.status === "planning" && (
               <Button
                 variant={hasPlan ? "secondary" : "primary"}
                 onClick={() => propose.mutate(undefined)}

@@ -117,6 +117,23 @@ def names(session: Session, leave: Leave) -> dict[str, str]:
     return {p.id: p.name for p in team(session, leave)} | {leave.employee_id: leave.employee.name}
 
 
+def others_away(session: Session, leave: Leave) -> list[rules.LeaveWindow]:
+    """Other open leaves in the organization that overlap this one. Dates only (rule R5)."""
+    rows = session.scalars(
+        select(Leave)
+        .join(Person, Leave.employee_id == Person.id)
+        .where(
+            Leave.id != leave.id,
+            Person.organization == leave.employee.organization,
+            Leave.status != LeaveStatus.CLOSED,
+            Leave.starts_on <= window(leave).latest_assignment_end,
+            Leave.ends_on >= leave.starts_on,
+        )
+        .order_by(Leave.starts_on)
+    )
+    return [window(lv) for lv in rows]
+
+
 def findings_out(found: list[rules.Finding]) -> list[FindingOut]:
     return [
         FindingOut(rule=f.rule.value, ok=f.ok, message=f.message, refs=list(f.refs)) for f in found
@@ -156,6 +173,7 @@ def plan_findings(
         {p.id: p.signing_limit for p in team(session, leave)},
         maker_id=maker_id,
         approver_id=approver_id,
+        others_away=others_away(session, leave),
     )
 
 
@@ -366,12 +384,13 @@ def reply_interview(session: Session, gw: Gateway, leave: Leave, text: str) -> N
 
 
 def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:
-    """Re-extract duties from the whole transcript. Confirmed duties are kept as they are."""
+    """Re-extract duties from the whole transcript. Duties that are confirmed or already have
+    cover are kept as they are."""
     extracted = tasks.extract_duties(
         gw, job_description=leave.job_description, turns=_turn_pairs(leave)
     )
     employee_words = "\n".join(t.text for t in leave.turns if t.speaker == Speaker.EMPLOYEE)
-    kept = {rules.normalize(d.title) for d in leave.duties if d.confirmed}
+    kept = {rules.normalize(d.title) for d in leave.duties if d.confirmed or d.assignments}
     for d in list(leave.duties):
         if not d.confirmed and not d.assignments:
             session.delete(d)
@@ -418,7 +437,8 @@ def _refs(leave: Leave) -> dict[str, Duty]:
 
 def propose_cover(session: Session, gw: Gateway, leave: Leave, actor: Person) -> None:
     refs = _refs(leave)
-    people = team(session, leave)
+    away = {w.employee_id for w in others_away(session, leave)}
+    people = [p for p in team(session, leave) if p.id not in away]
     avail = {a.person_id: a.hours_per_week for a in leave.availability}
     proposal = tasks.propose_cover(
         gw,
@@ -493,9 +513,16 @@ def set_availability(
 
 
 def approve_plan(session: Session, leave: Leave, actor: Person) -> list[rules.Finding]:
+    session.refresh(leave, with_for_update=True)  # one approval or edit at a time
+    if not rules.duties_in_plan(duty_facts(leave)):
+        return [
+            rules.Finding(
+                rules.Rule.R3_COVERAGE, False, "The Role Map is empty, so there is no plan yet."
+            )
+        ]
     found = plan_findings(session, leave, actor.id)
     failing = [f for f in found if not f.ok]
-    if failing or not leave.duties:
+    if failing:
         return failing
     for d in leave.duties:
         for a in d.assignments:
@@ -583,6 +610,17 @@ def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
     return sorted(items, key=lambda i: i.at.replace(tzinfo=None))
 
 
+def change_problem(session: Session, change: ChangeRequest, approve: bool) -> str | None:
+    """Why this decision cannot be taken, or None. Each change is decided once, because approving
+    one can take a duty off a colleague and a later "reject" would not give it back."""
+    session.refresh(change, with_for_update=True)
+    if change.status != ChangeStatus.PROPOSED:
+        return f"This change was already {change.status.value}. Report a new change instead."
+    if approve and change.leave.status != LeaveStatus.ACTIVE:
+        return "The leave is not running, so this change can only be rejected."
+    return None
+
+
 def decide_change(session: Session, change: ChangeRequest, approve: bool, actor: Person) -> None:
     change.status = ChangeStatus.APPROVED if approve else ChangeStatus.REJECTED
     p = change.parsed
@@ -639,6 +677,21 @@ def returning_duties(leave: Leave) -> list[rules.ReturningDuty]:
     return out
 
 
+def return_guard(leave: Leave) -> rules.Finding:
+    """R8 for this leave: at the return stage every planned duty needs a decision, and nothing
+    stays with a colleague for good without the employee's agreement."""
+    facts = [
+        rules.ReturnFact(
+            i.duty_id, i.duty.title, i.outcome == ReturnOutcome.STAYS_WITH_COVER, i.employee_agreed
+        )
+        for i in leave.return_items
+    ]
+    guard = rules.check_return(facts)
+    if guard.ok and leave.status == LeaveStatus.RETURNING:
+        return rules.check_return_complete(duty_facts(leave), facts)
+    return guard
+
+
 def return_view(leave: Leave) -> ReturnView:
     items = [
         ReturnItemOut(
@@ -653,17 +706,7 @@ def return_view(leave: Leave) -> ReturnView:
         )
         for i in leave.return_items
     ]
-    guard = rules.check_return(
-        [
-            rules.ReturnFact(
-                i.duty_id,
-                i.duty_title,
-                i.outcome == ReturnOutcome.STAYS_WITH_COVER,
-                i.employee_agreed,
-            )
-            for i in items
-        ]
-    )
+    guard = return_guard(leave)
     needs = return_needs(leave)
     duties = returning_duties(leave)
     fit = rules.check_return_fit(needs, duties)
@@ -672,7 +715,10 @@ def return_view(leave: Leave) -> ReturnView:
     return ReturnView(
         items=items,
         finding=findings_out([guard])[0],
-        can_close=guard.ok and fit.ok and (not phased or leave.return_phase_approved),
+        can_close=leave.status == LeaveStatus.RETURNING
+        and guard.ok
+        and fit.ok
+        and (not phased or leave.return_phase_approved),
         needs=ReturnNeedsIn(
             hours_per_week=needs.hours_per_week,
             phase_weeks=needs.phase_weeks,
@@ -745,17 +791,12 @@ def decide_return(session: Session, item: ReturnItem, decision: str, actor: Pers
 
 
 def close_leave(session: Session, leave: Leave, actor: Person) -> rules.Finding:
-    finding = rules.check_return(
-        [
-            rules.ReturnFact(
-                i.duty_id,
-                i.duty.title,
-                i.outcome == ReturnOutcome.STAYS_WITH_COVER,
-                i.employee_agreed,
-            )
-            for i in leave.return_items
-        ]
-    )
+    session.refresh(leave, with_for_update=True)
+    if leave.status != LeaveStatus.RETURNING:
+        return rules.Finding(
+            rules.Rule.R8_RETURN_GUARD, False, "A leave closes only from its return check."
+        )
+    finding = return_guard(leave)
     if finding.ok:
         fit = rules.check_return_fit(return_needs(leave), returning_duties(leave))
         if not fit.ok:

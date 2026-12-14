@@ -370,6 +370,7 @@ def delete_duty(duty_id: str, session: SessionDep, me: Me) -> LeaveDetail:
 def cover_propose(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) -> LeaveDetail:
     leave = _leave(session, leave_id)
     _manager(leave, me)
+    _planning(leave)  # proposing replaces every assignment, so never on an approved plan
     check_ai_quota(me.id)
     _ai(services.propose_cover, session, gw, leave, me)
     return services.leave_detail(session, leave)
@@ -482,6 +483,8 @@ def change_decision(
     if change is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Change not found.")
     _manager(change.leave, me)
+    if problem := services.change_problem(session, change, body.approve):
+        raise HTTPException(status.HTTP_409_CONFLICT, problem)
     services.decide_change(session, change, body.approve, me)
     return services.leave_detail(session, change.leave)
 
@@ -495,7 +498,10 @@ def demo_fast_forward(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
     _demo_only()
     leave = _leave(session, leave_id)
     _manager(leave, me)
-    require(any(d.assignments for d in leave.duties), "Approve a cover plan first.")
+    if leave.status != LeaveStatus.ACTIVE:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Only a leave with an approved plan can jump to its return."
+        )
     fast_forward_to_return(session, leave)
     session.refresh(leave)
     return services.return_view(leave)

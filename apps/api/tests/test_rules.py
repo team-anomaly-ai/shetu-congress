@@ -254,3 +254,29 @@ def test_r12_is_part_of_the_plan_only_once_someone_prepared_it() -> None:
     assert all(f.rule != rules.Rule.R12_MAKER_CHECKER for f in without)
     r12 = [f for f in with_maker if f.rule == rules.Rule.R12_MAKER_CHECKER]
     assert len(r12) == 1 and not r12[0].ok
+
+
+def test_r4_a_midweek_handover_is_not_counted_twice() -> None:
+    """Two people, or one person in two parts, share a week. Nobody works both halves at once."""
+    cut = LEAVE.starts_on + timedelta(days=9)  # the middle of week 2
+    halves = [
+        AssignmentFact("d1", "karim", LEAVE.starts_on, cut),
+        AssignmentFact("d1", "karim", cut + timedelta(days=1), LEAVE.ends_on),
+    ]
+    d = [duty("d1", hours=5)]
+    today = LEAVE.starts_on
+    assert rules.check_capacity(LEAVE, d, halves, [AvailabilityFact("karim", 5, today)]).ok
+    late = rules.check_capacity(LEAVE, d, halves, [AvailabilityFact("karim", 4, today)])
+    assert not late.ok and "5 h a week needed" in late.message
+
+
+def test_r7_ignores_an_old_answer_from_someone_not_in_the_plan() -> None:
+    old = LEAVE.starts_on - timedelta(days=60)
+    found = rules.evaluate_plan(
+        LEAVE,
+        [duty("d1")],
+        [assign("d1", "karim")],
+        [AvailabilityFact("karim", 40, LEAVE.starts_on), AvailabilityFact("tanvir", 5, old)],
+        LEAVE.starts_on,
+    )
+    assert next(f for f in found if f.rule == rules.Rule.R7_STALE_FACT).ok

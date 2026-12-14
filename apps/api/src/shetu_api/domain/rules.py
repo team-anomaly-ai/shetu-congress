@@ -7,6 +7,7 @@ API layer. R12 (the person who prepared a plan cannot approve it) is a pure chec
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -213,6 +214,18 @@ def _ranges(nums: list[int]) -> str:
     return ", ".join(parts)
 
 
+def _peak_load(
+    assignments: Sequence[AssignmentFact], hours: dict[str, float], first: date, last: date
+) -> float:
+    """The most weekly hours held on any one day. Days, not whole weeks, so a duty handed over
+    mid-week is not counted for both halves."""
+    days = (first + timedelta(days=n) for n in range((last - first).days + 1))
+    return max(
+        sum(hours[d] for d in {a.duty_id for a in assignments if a.starts_on <= day <= a.ends_on})
+        for day in days
+    )
+
+
 def check_capacity(
     leave: LeaveWindow,
     duties: Sequence[DutyFact],
@@ -235,15 +248,9 @@ def check_capacity(
             continue
         over: list[int] = []
         peak = 0.0
+        mine = [a for a in assignments if a.person_id == pid and a.duty_id in hours]
         for n, ws, we in _weeks(leave):
-            load = sum(
-                hours[a.duty_id]
-                for a in assignments
-                if a.person_id == pid
-                and a.duty_id in hours
-                and a.starts_on <= we
-                and a.ends_on >= ws
-            )
+            load = _peak_load(mine, hours, ws, we)
             if load > avail[pid]:
                 over.append(n)
                 peak = max(peak, load)
@@ -262,8 +269,14 @@ def check_capacity(
 # --- R5 ------------------------------------------------------------------------------------------
 
 
-def check_no_work_to_absent(leave: LeaveWindow, assignments: Sequence[AssignmentFact]) -> Finding:
-    """R5: nothing is assigned to the person on leave while they are away."""
+def check_no_work_to_absent(
+    leave: LeaveWindow,
+    assignments: Sequence[AssignmentFact],
+    others_away: Sequence[LeaveWindow] = (),
+    names: dict[str, str] | None = None,
+) -> Finding:
+    """R5: nothing is assigned to someone while they are away: the person on this leave, or a
+    colleague whose own leave overlaps the cover."""
     bad = [
         a
         for a in assignments
@@ -271,13 +284,27 @@ def check_no_work_to_absent(leave: LeaveWindow, assignments: Sequence[Assignment
         and a.starts_on <= leave.ends_on
         and a.ends_on >= leave.starts_on
     ]
-    if not bad:
-        return Finding(Rule.R5_NO_WORK_TO_ABSENT, True, "Nothing is sent to the person on leave.")
+    problems = [f"{len(bad)} duties are assigned to the person on leave"] if bad else []
+    refs = [a.duty_id for a in bad]
+    for other in others_away:
+        clash = [
+            a.duty_id
+            for a in assignments
+            if a.person_id == other.employee_id
+            and a.starts_on <= other.ends_on
+            and a.ends_on >= other.starts_on
+        ]
+        if clash:
+            who = (names or {}).get(other.employee_id, other.employee_id)
+            problems.append(
+                f"{who} is away from {other.starts_on:%d %b} to {other.ends_on:%d %b %Y} "
+                "and cannot cover then"
+            )
+            refs += clash
+    if not problems:
+        return Finding(Rule.R5_NO_WORK_TO_ABSENT, True, "Nothing is sent to anyone who is away.")
     return Finding(
-        Rule.R5_NO_WORK_TO_ABSENT,
-        False,
-        f"{len(bad)} duties are assigned to the person on leave.",
-        tuple(a.duty_id for a in bad),
+        Rule.R5_NO_WORK_TO_ABSENT, False, "; ".join(problems) + ".", tuple(dict.fromkeys(refs))
     )
 
 
@@ -322,6 +349,23 @@ def check_stale(
 
 
 # --- R8 ------------------------------------------------------------------------------------------
+
+
+def check_return_complete(duties: Sequence[DutyFact], items: Sequence[ReturnFact]) -> Finding:
+    """R8, first half: every duty of the approved plan has exactly one return decision. A duty
+    nobody decided about is how a job comes back smaller without anyone noticing."""
+    count = Counter(i.duty_id for i in items)
+    planned = duties_in_plan(duties)
+    wrong = [d for d in planned if count[d.id] != 1]
+    if planned and not wrong:
+        return Finding(Rule.R8_RETURN_GUARD, True, "Every duty has a return decision.")
+    titles = ", ".join(d.title for d in wrong) or "the Role Map is empty"
+    return Finding(
+        Rule.R8_RETURN_GUARD,
+        False,
+        f"Without one clear return decision: {titles}. The leave cannot close.",
+        tuple(d.id for d in wrong),
+    )
 
 
 def check_return(items: Sequence[ReturnFact]) -> Finding:
@@ -524,15 +568,18 @@ def evaluate_plan(
     signing_limits: dict[str, int] | None = None,
     maker_id: str | None = None,
     approver_id: str | None = None,
+    others_away: Sequence[LeaveWindow] = (),
 ) -> list[Finding]:
     """All checks a cover plan must pass before a manager can approve it."""
+    in_plan = {a.person_id for a in assignments}
+    used = [a for a in availability if a.person_id in in_plan]
     found = [
         check_confirmation(duties),
         check_coverage(leave, duties, assignments),
         check_capacity(leave, duties, assignments, availability, names),
-        check_no_work_to_absent(leave, assignments),
+        check_no_work_to_absent(leave, assignments, others_away, names),
         check_assignments_end(leave, assignments),
-        check_stale(availability, today, names=names),
+        check_stale(used, today, names=names),
         check_signing(duties, assignments, signing_limits or {}, names),
     ]
     if maker_id is not None:
