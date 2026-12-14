@@ -11,6 +11,7 @@ import { useLeaveAction } from "@/lib/leave";
 
 import { ReturnFit } from "./return-fit";
 import { RulesInspector } from "./rules-inspector";
+import { WhileAway } from "./while-away";
 
 const OUTCOME: Record<string, { label: string; tone: Tone }> = {
   returns: { label: "Returns to employee", tone: "leaf" },
@@ -56,6 +57,8 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
       <div className="grid content-start gap-5">
+        <WhileAway leave={leave} me={me} />
+
         <Panel>
           <PanelHeader
             title="Return check"

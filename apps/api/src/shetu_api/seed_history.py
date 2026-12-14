@@ -15,6 +15,7 @@ from shetu_api.models import (
     AuditEvent,
     Availability,
     ChangeRequest,
+    ChangeStatus,
     Duty,
     DutySource,
     Evidence,
@@ -306,6 +307,37 @@ def seed_history(session: Session) -> None:
             )
         )
     _audit(session, "leave-imran", "rafiq", "cover.approved", 85)
+    moved = "Sub-grantee offices now send their expense sheets on the 5th, not the 1st."
+    session.add(
+        ChangeRequest(
+            leave_id="leave-imran",
+            raw_text="Sub-grantee office gulo ekhon 1 tarikh er bodole 5 tarikh e expense sheet pathay",
+            parsed={
+                "kind": "duty_changed",
+                "summary": moved,
+                "duty_id": imran[2].id,
+                "duty_title": imran[2].title,
+                "person_id": None,
+                "effective_from": None,
+            },
+            status=ChangeStatus.APPROVED,
+            created_by_id="jannat",
+            created_at=datetime.now(UTC) - timedelta(days=40),
+        )
+    )
+    _audit(
+        session, "leave-imran", "jannat", "change.reported", 40, kind="duty_changed", summary=moved
+    )
+    _audit(session, "leave-imran", "rafiq", "change.approved", 39, summary=moved)
+    _audit(
+        session,
+        "leave-imran",
+        "jannat",
+        "handover_question_escalated",
+        22,
+        question="Field visit er travel bill kon budget code e jabe?",
+        reason="nothing relevant in the handover",
+    )
     _audit(session, "leave-imran", "imran", "return.agree", 1, duty_title=imran[2].title)
 
     # Starting soon: plan proposed, every rule passes, waiting for approval.

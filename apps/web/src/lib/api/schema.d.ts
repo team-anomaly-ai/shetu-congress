@@ -314,6 +314,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leaves/{leave_id}/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Away
+         * @description What changed while the employee was away, once they are due back.
+         */
+        get: operations["away_api_v1_leaves__leave_id__away_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/changes/{change_id}/decision": {
         parameters: {
             query?: never;
@@ -544,6 +564,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cover/{token}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cover Change
+         * @description Report a change from a cover link. It waits for the manager like any other change.
+         */
+        post: operations["cover_change_api_v1_cover__token__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cover/{token}/ask": {
         parameters: {
             query?: never;
@@ -638,6 +678,27 @@ export interface components {
              */
             answered_on: string;
         };
+        /**
+         * AwayItemOut
+         * @description One thing that happened during the leave.
+         */
+        AwayItemOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "change" | "question";
+            /** Text */
+            text: string;
+            /** By */
+            by: string | null;
+            status: components["schemas"]["ChangeStatus"] | null;
+        };
         /** ChangeDecision */
         ChangeDecision: {
             /** Approve */
@@ -709,6 +770,13 @@ export interface components {
             duties: components["schemas"]["CoverDutyOut"][];
             /** Hours Per Week */
             hours_per_week: number;
+        };
+        /** CoverChangeReply */
+        CoverChangeReply: {
+            /** Summary */
+            summary: string;
+            /** Decided By */
+            decided_by: string;
         };
         /** CoverDutyOut */
         CoverDutyOut: {
@@ -1850,6 +1918,39 @@ export interface operations {
             };
         };
     };
+    away_api_v1_leaves__leave_id__away_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwayItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_decision_api_v1_changes__change_id__decision_post: {
         parameters: {
             query?: never;
@@ -2256,6 +2357,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CoverBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cover_change_api_v1_cover__token__changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverChangeReply"];
                 };
             };
             /** @description Validation Error */

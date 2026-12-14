@@ -384,9 +384,9 @@ A suggested walkthrough for the full lifecycle:
 
 1. As **Nusrat**, open her leave and run the interview. Confirm the suggested duties.
 2. As **Rafiq**, open Nusrat's leave, choose **Propose cover**, answer the availability question, and watch the capacity rule (R4) fail. Move one duty to a colleague with spare time, then approve.
-3. As **Karim**, report a change in one sentence. As **Rafiq**, approve it and see the plan re-checked.
+3. As **Karim**, report a change in one sentence, signed in or from the signed cover link. As **Rafiq**, approve it and see the plan re-checked.
 4. As **Rafiq**, open **At return** and jump to the return day (demo). One duty has stayed with a colleague without Nusrat's agreement, so R8 blocks closing.
-5. As **Nusrat**, take the duty back or agree it stays, and read the explanation in Bangla and English. As **Rafiq**, close the leave.
+5. As **Nusrat**, take the duty back or agree it stays, and read the explanation in Bangla and English. **Imran**, already returning, also sees what changed while they were away. As **Rafiq**, close the leave.
 
 ---
 
@@ -452,6 +452,8 @@ All routes are under `/api/v1` and require the header `X-Shetu-Persona: <person 
 | `POST` | `/changes/{id}/decision` | manager | Approve or reject a change |
 | `GET` | `/leaves/{id}/return` | participants, HR | Return check and R8 result |
 | `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |
+| `GET` | `/leaves/{id}/away` | employee, manager, HR | Changes and unanswered questions, once the leave is over |
+| `POST` | `/cover/{token}/changes` | signed cover link | Report a change to the holder's own duties |
 | `POST` | `/return-items/{id}/decision` | employee | Agree a duty stays, or take it back |
 | `POST` | `/leaves/{id}/close` | manager | Close; `409` while R8 fails |
 | `POST` | `/leaves/{id}/demo/fast-forward` | manager | Demo only: jump to the return day |

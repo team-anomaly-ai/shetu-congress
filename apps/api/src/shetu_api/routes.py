@@ -36,10 +36,12 @@ from shetu_api.schemas import (
     AssignmentPatch,
     AuditOut,
     AvailabilityIn,
+    AwayItemOut,
     ChangeDecision,
     ChangeIn,
     ChangeOut,
     CoverBrief,
+    CoverChangeReply,
     DutyPatch,
     FindingOut,
     HandoverQuestion,
@@ -459,6 +461,19 @@ def post_change(
     return change
 
 
+@router.get("/leaves/{leave_id}/away", response_model=list[AwayItemOut], tags=["Return"])
+def away(leave_id: str, session: SessionDep, me: Me) -> list[AwayItemOut]:
+    """What changed while the employee was away, once they are due back."""
+    leave = _leave(session, leave_id)
+    require(
+        me.id in (leave.employee_id, leave.manager_id) or is_hr_of(me, leave),
+        "Only the employee, their manager or HR can see this.",
+    )
+    if leave.status not in (LeaveStatus.RETURNING, LeaveStatus.CLOSED):
+        return []
+    return services.while_away(session, leave)
+
+
 @router.post("/changes/{change_id}/decision", response_model=LeaveDetail, tags=["Changes"])
 def change_decision(
     change_id: str, body: ChangeDecision, session: SessionDep, me: Me
@@ -705,6 +720,23 @@ def cover_brief(token: str, session: SessionDep) -> CoverBrief:
     """A cover colleague's own duties, through a signed link. No account needed."""
     leave, person = _cover(session, token)
     return brief(leave, person, approver_name(session, leave))
+
+
+@router.post("/cover/{token}/changes", response_model=CoverChangeReply, tags=["Cover link"])
+def cover_change(
+    token: str, body: ChangeIn, session: SessionDep, gw: GatewayDep
+) -> CoverChangeReply:
+    """Report a change from a cover link. It waits for the manager like any other change."""
+    leave, person = _cover(session, token)
+    if leave.status in (LeaveStatus.RETURNING, LeaveStatus.CLOSED):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "This leave has ended, so there is nothing to change."
+        )
+    check_ai_quota(person.id)
+    change: ChangeRequest = _ai(
+        services.report_change, session, gw, leave, body.text, person, own_only=True
+    )
+    return CoverChangeReply(summary=change.parsed["summary"], decided_by=leave.manager.name)
 
 
 @router.post("/cover/{token}/ask", response_model=HandoverReply, tags=["Cover link"])

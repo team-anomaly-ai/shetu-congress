@@ -18,11 +18,11 @@ const STAGES = [
   ],
   [
     "During leave",
-    "Cover colleagues need no account: each gets a signed link to a phone page listing their own duties, with an Ask the handover box. Answers cite their sources, or the question is refused and recorded for the manager. Changes are reported in one plain sentence.",
+    "Cover colleagues need no account: each gets a signed link to a phone page listing their own duties, with an Ask the handover box. Answers cite their sources, or the question is refused and recorded for the manager. From the same page, or signed in, a change is reported in one plain sentence; it takes effect only if the manager approves it.",
   ],
   [
     "At return",
-    "The employee can ask for a lighter start. Nothing becomes permanent without the employee's agreement, and the leave cannot close until everything fits.",
+    "The employee sees what changed and which questions went unanswered, and can ask for a lighter start. Nothing becomes permanent without the employee's agreement, and the leave cannot close until everything fits.",
   ],
 ] as const;
 

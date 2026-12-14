@@ -123,6 +123,16 @@ class ChangeOut(ORM):
     created_at: datetime
 
 
+class AwayItemOut(BaseModel):
+    """One thing that happened during the leave."""
+
+    at: datetime
+    kind: Literal["change", "question"]
+    text: str
+    by: str | None
+    status: ChangeStatus | None
+
+
 class ReturnItemOut(BaseModel):
     id: str
     duty_id: str
@@ -200,6 +210,11 @@ class InterviewLanguageIn(BaseModel):
 
 class ChangeIn(BaseModel):
     text: str = Field(min_length=3, max_length=1000)
+
+
+class CoverChangeReply(BaseModel):
+    summary: str
+    decided_by: str
 
 
 class ChangeDecision(BaseModel):

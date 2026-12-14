@@ -252,6 +252,9 @@ test("a cover colleague opens their signed link with no account and asks the han
   await phone.getByLabel("Your question").fill("Reconciliation kobe korte hoy?");
   await phone.getByRole("button", { name: "Ask" }).click();
   await expect(phone.getByText(/Role Map · Bank reconciliation/)).toBeVisible();
+  await phone.getByLabel("What changed?").fill("Ami next week theke reconciliation korte parbo na");
+  await phone.getByRole("button", { name: "Report change" }).click();
+  await expect(phone.getByText(/Recorded for Rafiq Ahmed to decide/)).toBeVisible();
 
   const coverApi = "**/api/v1/cover/*";
   await phone.route(coverApi, (route) => route.abort("failed"), { times: 1 });
@@ -305,6 +308,15 @@ test("a lighter start: the employee sets return needs, accepts phasing, the mana
   await page.getByRole("button", { name: "Approve the phased return" }).click();
   await expect(page.getByText("Phased return, approved by Rafiq Ahmed")).toBeVisible();
   await expect(page.getByRole("button", { name: "Close the leave" })).toBeEnabled();
+});
+
+test("the returning employee sees what happened while they were away", async ({ page }) => {
+  await signIn(page, "imran");
+  await page.goto("/leaves/leave-imran");
+  await page.getByRole("tab", { name: /At return/ }).click();
+  await expect(page.getByText("While you were away")).toBeVisible();
+  await expect(page.getByText(/expense sheets on the 5th/)).toBeVisible();
+  await expect(page.getByText(/asked, not answered/)).toBeVisible();
 });
 
 test("mandatory leave: HR sees who has scheduled it, a manager can start a leave from a row", async ({
