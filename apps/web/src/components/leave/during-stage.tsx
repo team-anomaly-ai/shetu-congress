@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Avatar, Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { api, type ChangeRequest, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
+import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
 import { AskHandover } from "./ask-handover";
@@ -24,6 +25,23 @@ const timeFmt = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
 });
+
+/** What the API will do on approval (decide_change): only a lost cover moves work in the plan. */
+function effect(change: ChangeRequest, names: Map<string, string>): string {
+  const p = change.parsed as {
+    kind?: string;
+    duty_id?: string | null;
+    person_id?: string | null;
+    effective_from?: string | null;
+  };
+  if (p.kind !== "cover_unavailable" || !p.duty_id) {
+    return "Approving records this. It does not move any duty in the plan.";
+  }
+  const who = p.person_id ? (names.get(p.person_id) ?? "that colleague") : "everyone holding it";
+  return p.effective_from
+    ? `Approving takes this duty off ${who} from ${formatDate(p.effective_from)}.`
+    : `No start date was read, so approving takes this duty off ${who} from today.`;
+}
 
 export function DuringStage({
   leave,
@@ -118,6 +136,7 @@ export function DuringStage({
                       <span className="font-normal text-muted-foreground"> · {p.duty_title}</span>
                     )}
                   </p>
+                  {isManager && open && <p className="text-xs text-muted-foreground">{effect(c, names)}</p>}
                   {isManager && open && (
                     <div className="flex gap-2">
                       <Button

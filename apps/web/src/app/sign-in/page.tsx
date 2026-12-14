@@ -18,7 +18,13 @@ import {
 import { ROLE_LABEL } from "@/lib/labels";
 import { DEMO_PASSWORD, usePersona } from "@/lib/persona";
 
-const SUGGESTED = ["rafiq", "nusrat", "farzana"];
+/** For a first visit: who to sign in as, what to look at, and where that is. */
+const SUGGESTED = [
+  { id: "rafiq", look: "check a cover plan against the rules", path: "/leaves/leave-mahmud" },
+  { id: "nusrat", look: "try the handover interview", path: "/leaves/leave-nusrat" },
+  { id: "imran", look: "back from leave: what changed", path: "/leaves/leave-imran" },
+  { id: "farzana", look: "who still owes mandatory leave", path: "/compliance" },
+];
 
 export default function SignInPage() {
   // AI NOTE: with cacheComponents the router keeps a left page alive, state and all, so without this
@@ -38,26 +44,29 @@ function SignIn() {
   const [username, setUsername] = useState(params.get("user") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [landing, setLanding] = useState("/");
   const [busy, setBusy] = useState(false);
   const signIn = (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     choose(username.trim(), password)
-      .then(() => router.push("/"))
+      .then(() => router.push(landing))
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "Wrong username or password.");
         setBusy(false);
       });
   };
-  const fill = (id: string) => {
+  const fill = (id: string, path = "/") => {
     setUsername(id);
+    setLanding(path);
     setPassword(DEMO_PASSWORD);
     setError(null);
   };
-  const suggested = SUGGESTED.map((id) => people.find((p) => p.id === id)).filter(
-    (p): p is NonNullable<typeof p> => Boolean(p),
-  );
+  const suggested = SUGGESTED.flatMap((s) => {
+    const person = people.find((p) => p.id === s.id);
+    return person ? [{ ...s, person }] : [];
+  });
 
   return (
     <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden">
@@ -105,7 +114,10 @@ function SignIn() {
                 name="username"
                 autoComplete="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  setLanding("/");
+                }}
                 className="h-10 rounded-lg border border-line-strong bg-panel px-3 text-[14px] font-normal text-foreground outline-none focus:border-crimson"
               />
             </label>
@@ -138,18 +150,18 @@ function SignIn() {
               <CommandEmpty>No one by that name.</CommandEmpty>
               {suggested.length > 0 && (
                 <CommandGroup heading="Suggested">
-                  {suggested.map((p) => (
+                  {suggested.map(({ person: p, look, path }) => (
                     <CommandItem
                       key={p.id}
-                      value={`${p.name} ${ROLE_LABEL[p.role]} ${p.job_title} ${p.organization}`}
-                      onSelect={() => fill(p.id)}
+                      value={`${p.name} ${ROLE_LABEL[p.role]} ${p.job_title} ${p.organization} ${look}`}
+                      onSelect={() => fill(p.id, path)}
                       className="gap-2.5"
                     >
                       <Avatar name={p.name} size="sm" />
                       <span className="grid min-w-0 flex-1 leading-tight">
                         <span className="truncate text-[13px] font-medium">{p.name}</span>
                         <span className="truncate text-2xs text-muted-foreground">
-                          {ROLE_LABEL[p.role]} · {p.job_title}
+                          {ROLE_LABEL[p.role]} · {look}
                         </span>
                       </span>
                     </CommandItem>
@@ -158,20 +170,20 @@ function SignIn() {
               )}
               {orgsOf(people).map((org) => (
                 <CommandGroup key={org} heading={org}>
-                  {sortPeople(people.filter((p) => p.organization === org && !SUGGESTED.includes(p.id))).map(
-                    (p) => (
-                      <CommandItem
-                        key={p.id}
-                        value={`${p.name} ${ROLE_LABEL[p.role]} ${p.job_title} ${org}`}
-                        onSelect={() => fill(p.id)}
-                        className="gap-2.5"
-                      >
-                        <Avatar name={p.name} size="sm" />
-                        <span className="flex-1 truncate text-[13px] font-medium">{p.name}</span>
-                        <span className="text-2xs text-muted-foreground">{ROLE_LABEL[p.role]}</span>
-                      </CommandItem>
-                    ),
-                  )}
+                  {sortPeople(
+                    people.filter((p) => p.organization === org && !SUGGESTED.some((s) => s.id === p.id)),
+                  ).map((p) => (
+                    <CommandItem
+                      key={p.id}
+                      value={`${p.name} ${ROLE_LABEL[p.role]} ${p.job_title} ${org}`}
+                      onSelect={() => fill(p.id)}
+                      className="gap-2.5"
+                    >
+                      <Avatar name={p.name} size="sm" />
+                      <span className="flex-1 truncate text-[13px] font-medium">{p.name}</span>
+                      <span className="text-2xs text-muted-foreground">{ROLE_LABEL[p.role]}</span>
+                    </CommandItem>
+                  ))}
                 </CommandGroup>
               ))}
             </CommandList>

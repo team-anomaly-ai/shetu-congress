@@ -319,6 +319,19 @@ test("the returning employee sees what happened while they were away", async ({ 
   await expect(page.getByText(/asked, not answered/)).toBeVisible();
 });
 
+test("picking a suggested account opens the screen it describes", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByRole("option", { name: /check a cover plan against the rules/ }).click();
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page).toHaveURL(/\/leaves\/leave-mahmud/);
+});
+
+test("the audit log reads as sentences", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/audit");
+  await expect(page.getByText(/Jannat Ferdous reported a change: Sub-grantee offices/)).toBeVisible();
+});
+
 test("mandatory leave: HR sees who has scheduled it, a manager can start a leave from a row", async ({
   page,
   browser,

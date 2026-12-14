@@ -7,19 +7,6 @@ import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/overview";
 import { usePersona } from "@/lib/persona";
 
-const ACTION: Record<string, string> = {
-  "cover.proposed": "Proposed a cover plan",
-  "cover.approved": "Approved the cover plan",
-  "availability.answered": "Recorded spare hours",
-  "assignment.changed": "Changed an assignment",
-  "change.reported": "Reported a change",
-  "change.approved": "Approved a change",
-  "change.rejected": "Rejected a change",
-  "return.agree": "Agreed a duty stays with cover",
-  "return.return": "Took a duty back",
-  "leave.closed": "Closed the leave",
-};
-
 const fmt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -61,16 +48,17 @@ export default function AuditPage() {
         ) : (
           <ol className="divide-y divide-line">
             {events.map((e, i) => (
-              <li key={i} className="flex items-center gap-3 px-5 py-3">
+              <li key={i} className="flex items-start gap-3 px-5 py-3">
                 <Avatar name={names.get(e.actor_id) ?? "?"} size="sm" />
-                <span className="min-w-0 flex-1 text-[13px]">
-                  <b className="font-semibold">{names.get(e.actor_id)}</b>{" "}
-                  {(ACTION[e.action] ?? e.action).toLowerCase()}
-                </span>
-                <Badge>{e.who}</Badge>
-                <time className="w-28 text-right text-xs text-muted-foreground" dateTime={e.at}>
-                  {fmt.format(new Date(e.at))}
-                </time>
+                <div className="grid min-w-0 flex-1 gap-1.5 sm:flex sm:items-center sm:gap-3">
+                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed">{e.summary}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <Badge>{e.who}</Badge>
+                    <time className="w-28 text-right text-xs text-muted-foreground" dateTime={e.at}>
+                      {fmt.format(new Date(e.at))}
+                    </time>
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
