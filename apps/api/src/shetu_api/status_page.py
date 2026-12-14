@@ -27,6 +27,15 @@ ICON_SVG = (
     '<circle cx="52" cy="42.5" r="4.6" fill="#FFFFFF"/></g></svg>'
 )
 FAVICON = "data:image/svg+xml," + urllib.parse.quote(ICON_SVG)
+# The app's wordmark arch (apps/web/src/components/arch-logo.tsx).
+LOGO_SVG = (
+    '<svg viewBox="0 0 132 52" aria-hidden="true">'
+    '<path d="M44 34V22M58 34V14M72 34V14M86 34V22" stroke="#F2B8C3" stroke-width="3"/>'
+    '<path d="M18 36 Q66 -10 116 36" fill="none" stroke="#BF092F" stroke-width="5.5" '
+    'stroke-linecap="round"/>'
+    '<path d="M6 38H118" stroke="#222023" stroke-width="5" stroke-linecap="round"/>'
+    '<circle cx="121" cy="38" r="6" fill="#BF092F"/></svg>'
+)
 
 CSS = """
 :root{color-scheme:light;--paper:#F8F4EC;--card:#fff;--line:#E7DFD2;--ink:#222023;
@@ -37,35 +46,36 @@ font:14px/1.6 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;-webkit-font-s
 a{color:inherit}
 header{border-bottom:1px solid var(--line)}
 .bar{max-width:880px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px}
-.bar img{width:28px;height:28px}
-.bar b{font-size:15px}
+.bar svg{width:56px;height:22px}
+.bar b{font-size:15px;white-space:nowrap}
 .bar .bn{font-family:"Hind Siliguri",sans-serif;color:var(--crimson);font-weight:600}
 .bar nav{margin-left:auto;display:flex;gap:4px}
 .bar nav a{padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500}
 .bar nav a:hover,.bar nav a[aria-current]{background:#F1E9DC;color:var(--ink)}
+@media (max-width:520px){.bar{flex-wrap:wrap;padding:12px 16px}.bar nav{margin-left:0;width:100%}}
 main{max-width:880px;margin:0 auto;padding:32px 24px 40px}
 h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}
 .sub{margin:4px 0 0;color:var(--muted)}
 .banner{margin:24px 0;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;
 background:var(--leaf-soft);color:var(--leaf);font-weight:600;border:1px solid rgba(31,122,72,.18)}
 .banner.bad{background:var(--blush);color:var(--crimson-ink);border-color:rgba(191,9,47,.2)}
-.pulse{width:10px;height:10px;border-radius:50%;background:currentColor;animation:p 2s infinite}
-@keyframes p{0%{box-shadow:0 0 0 0 rgba(31,122,72,.45)}70%{box-shadow:0 0 0 10px rgba(31,122,72,0)}
-100%{box-shadow:0 0 0 0 rgba(31,122,72,0)}}
-@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.pulse{width:10px;height:10px;border-radius:50%;background:currentColor}
 .banner small{margin-left:auto;font-weight:500;opacity:.8}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(34,32,35,.04);
-min-width:0}
-.card h2{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.card{--cap:#E1EFFC;--edge:#ABC8E5;--title:#294E78;background:var(--card);border:1px solid var(--edge);
+border-radius:14px;min-width:0;overflow:hidden}
+.card.rules{--cap:#DFF2E6;--edge:#AED5BA;--title:#22563A}
+.card h2{margin:0;padding:14px 18px;border-bottom:1px solid var(--edge);background:var(--cap);
+color:var(--title);font-size:14px;font-weight:700}
 .rows div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;
 border-top:1px solid var(--line)}
 .rows div:first-child{border-top:0}
 .rows span.k{color:var(--muted)}
 .rows b{font-weight:600;text-align:right}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
-.chip.ok{background:var(--leaf-soft);color:var(--leaf)}
-.chip.bad{background:var(--blush);color:var(--crimson-ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid;border-radius:6px;
+font-size:12px;font-weight:600}
+.chip.ok{background:var(--leaf-soft);color:var(--leaf);border-color:rgba(31,122,72,.22)}
+.chip.bad{background:var(--blush);color:var(--crimson-ink);border-color:rgba(191,9,47,.22)}
 .chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .ms{color:var(--muted);font-weight:500;font-size:12px;margin-right:8px}
 .links{display:grid;gap:10px;grid-template-columns:repeat(6,1fr);margin-top:16px}
@@ -73,8 +83,8 @@ border-top:1px solid var(--line)}
 @media (max-width:900px){.links{grid-template-columns:repeat(2,1fr)}.links a.primary{grid-column:1/-1}}
 @media (max-width:520px){.links{grid-template-columns:1fr}}
 .links a{display:block;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);
-text-decoration:none;transition:border-color .15s,transform .15s}
-.links a:hover{border-color:var(--crimson);transform:translateY(-1px)}
+text-decoration:none;transition:border-color .15s}
+.links a:hover{border-color:var(--crimson)}
 .links a b{display:block;font-size:14px}
 .links a span{color:var(--muted);font-size:12.5px}
 .links a.primary{background:var(--crimson);border-color:var(--crimson);color:#fff}
@@ -107,7 +117,7 @@ def _shell(title: str, active: str, body: str) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{fonts}" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<header><div class="bar"><img src="{FAVICON}" alt="">
+<header><div class="bar">{LOGO_SVG}
 <b>Shetu API <span class="bn">সেতু</span></b><nav>{nav}</nav></div></header>
 <main>{body}</main>
 <footer>Team_Anomaly · International AI Builders Congress 2026 · All demo data is synthetic.</footer>
@@ -138,7 +148,7 @@ def _checks_card(checks: list[Check]) -> str:
         + "</span></b></div>"
         for c in checks
     )
-    return f'<section class="card"><h2>Checks</h2><div class="rows">{rows}</div></section>'
+    return f'<section class="card rules"><h2>Checks</h2><div class="rows">{rows}</div></section>'
 
 
 def render_status(*, version: str, checks: list[Check], uptime: int, app_url: str) -> str:
