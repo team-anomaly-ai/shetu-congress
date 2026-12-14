@@ -217,3 +217,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing new.
 - **Next person, start here:** Pull, then work on your `wip/` branch.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : HR return prototype, tunnel check, two portal fields
+
+- **Did:** Added a clickable prototype of the planned HR screen (`docs/prototypes/hr-job-came-back.html`, built with Claude Artifacts). Tried a local build through a free Pinggy tunnel. Filled the portal's visual-builder field (Claude Code) and tunneling field (Pinggy), saved and checked after a reload.
+- **Left unfinished:** Signing in through the tunnel from a real phone is not tested yet.
+- **Stubbed or fake:** The prototype is invented data in a single HTML file. It is not part of the app.
+- **Broken or risky:** Free Pinggy shows a warning page to browsers, so with the web app and API on two tunnel addresses the app's background requests fail. One address for both worked from the command line.
+- **Next person, start here:** Tonni can design the HR return screen from the prototype.
+- **Setup to refresh:** none.
