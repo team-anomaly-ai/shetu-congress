@@ -261,3 +261,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** A cover link can still find other colleagues' duties through search (D13). Until pull request 22 is merged, signing in again after signing out needs a page reload.
 - **Next person, start here:** `git pull --rebase origin main`, pick an open row in `docs/PROJECT-STATE.md` and claim it. Test on a laptop and a phone anything you change.
 - **Setup to refresh:** Whether the live demo data has been reset since pull request 20 is unconfirmed. The sample-data fixes show only after a reset by HR.
+
+### 2026-12-14: Ahmad Maruf Hossain : pull request 22 merged
+
+- **Did:** The sign-in, account switching and interview fixes are on `main` and the live app.
+- **Left unfinished:** The open tasks in the entry above are unchanged.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Nothing new.
+- **Next person, start here:** Merge `origin/main` into any branch that touches `apps/web`.
+- **Setup to refresh:** none.
