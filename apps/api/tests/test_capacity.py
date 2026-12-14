@@ -280,7 +280,8 @@ def test_two_approvals_at_the_same_moment_cannot_both_take_the_last_hours(pg: Te
         with make() as s:
             leave, hr = s.get(Leave, leave_id), s.get(Person, HR)
             assert leave is not None and hr is not None
-            results[leave_id] = [f.rule.value for f in services.approve_plan(s, leave, hr)]
+            failing = services.approve_plan(s, leave, hr, services.plan_version(leave))
+            results[leave_id] = [f.rule.value for f in failing]
 
     with make() as first:
         # The first approval has checked and written, and has not committed yet.

@@ -713,6 +713,7 @@ def set_availability(
 def approve_plan(
     session: Session, leave: Leave, actor: Person, version: str
 ) -> list[rules.Finding]:
+    session.expire_all()  # whatever was read before the lock may be old
     session.refresh(leave, with_for_update=True)  # one approval or edit of a plan at a time
     if plan_version(leave) != version:
         raise PlanChangedError("The plan changed since you opened it. Read it again, then approve.")
