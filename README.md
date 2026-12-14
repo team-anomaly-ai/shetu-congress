@@ -485,6 +485,7 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `PUT` | `/leaves/{id}/availability/{person}` | manager | Record spare hours |
 | `PATCH` | `/assignments/{id}` | manager | Change who holds a duty |
 | `POST` | `/leaves/{id}/cover/approve` | manager or HR, not the preparer | Approve the plan that was read (`plan_version`); `409` if it changed since, or with the failing rules |
+| `PUT` | `/leaves/{id}/end` | manager | Move the last day; added days wait for approval with the same colleague proposed |
 | `GET` | `/leaves/{id}/outbox` | manager, HR | The messages cover colleagues would be sent, with their links |
 | `POST` | `/leaves/{id}/ask` | participants, HR | Ask the handover |
 | `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change |

@@ -108,6 +108,8 @@ def sentence(
             return f"{actor} agreed to the proposal for {duty}."
         case "return.return":
             return f"{actor} took {duty} back."
+        case "leave.end_changed":
+            return f"{actor} moved the last day from {detail.get('before')} to {detail.get('ends_on')}."
         case "leave.closed":
             return f"{actor} closed the leave."
     return f"{actor}: {action.replace('.', ' ').replace('_', ' ')}."

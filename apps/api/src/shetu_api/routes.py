@@ -50,6 +50,7 @@ from shetu_api.schemas import (
     InterviewLanguageIn,
     InterviewReply,
     LeaveDetail,
+    LeaveEndIn,
     LeaveIn,
     LeaveSummary,
     MandatoryLeaveReport,
@@ -208,6 +209,28 @@ def create_leave(body: LeaveIn, session: SessionDep, me: Me) -> LeaveDetail:
     )
     session.commit()
     session.refresh(leave)
+    return services.leave_detail(session, leave)
+
+
+@router.put("/leaves/{leave_id}/end", response_model=LeaveDetail, tags=["Leaves"])
+def change_leave_end(leave_id: str, body: LeaveEndIn, session: SessionDep, me: Me) -> LeaveDetail:
+    """The manager moves the last day, for a leave that gets longer or shorter. Added days need an
+    approved cover plan; no reason is asked or stored."""
+    leave = _leave(session, leave_id)
+    _manager(leave, me)
+    session.refresh(leave, with_for_update=True)  # not while someone is approving this plan
+    _plan_open(leave)
+    days = (body.ends_on - leave.starts_on).days + 1
+    if days < 7 or days > 730:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "A leave must last between 1 week and 2 years."
+        )
+    if body.ends_on < services.today():
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "The last day cannot be in the past."
+        )
+    if body.ends_on != leave.ends_on:
+        services.change_end(session, leave, body.ends_on, me)
     return services.leave_detail(session, leave)
 
 

@@ -320,6 +320,12 @@ class LeaveIn(BaseModel):
     job_description: str = Field(default="", max_length=4000)
 
 
+class LeaveEndIn(BaseModel):
+    """A new last day of the leave. Nothing asks why it moved."""
+
+    ends_on: date
+
+
 class MandatoryLeaveRow(BaseModel):
     person: PersonOut
     status: Literal["scheduled", "short", "missing"]

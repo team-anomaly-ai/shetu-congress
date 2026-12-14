@@ -692,6 +692,40 @@ def approve_plan(
     return []
 
 
+def change_end(session: Session, leave: Leave, ends_on: date, actor: Person) -> None:
+    """Move the last day of a leave. Cover that is approved stays approved for the days it was
+    approved for. Days that are added wait for approval like any other cover, with the same
+    colleague proposed, because only they know whether they can go on."""
+    old, leave.ends_on = leave.ends_on, ends_on
+    for duty in leave.duties:
+        for a in list(duty.assignments):
+            if a.starts_on > ends_on:
+                session.delete(a)
+            elif a.ends_on > ends_on or (
+                a.ends_on == old and a.status == AssignmentStatus.PROPOSED
+            ):
+                a.ends_on = ends_on
+            elif a.ends_on == old and ends_on > old:
+                session.add(
+                    Assignment(
+                        duty_id=duty.id,
+                        cover_person_id=a.cover_person_id,
+                        starts_on=old + timedelta(days=1),
+                        ends_on=ends_on,
+                        rationale="The leave was extended. The same colleague is proposed.",
+                    )
+                )
+    audit(
+        session,
+        actor,
+        "leave.end_changed",
+        leave,
+        before=old.isoformat(),
+        ends_on=ends_on.isoformat(),
+    )
+    session.commit()
+
+
 # --- changes during leave ------------------------------------------------------------------------
 
 

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Avatar, Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
+import { Input } from "@/components/ui/input";
 import { api, type ChangeRequest, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
 import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
@@ -80,6 +81,16 @@ export function DuringStage({
       api.POST("/api/v1/changes/{change_id}/decision", {
         params: { path: { change_id: v.id } },
         body: { approve: v.approve },
+      }),
+    ),
+  );
+
+  const [end, setEnd] = useState(leave.ends_on);
+  const moveEnd = useLeaveAction(leave.id, me.id, (ends_on: string) =>
+    unwrap(
+      api.PUT("/api/v1/leaves/{leave_id}/end", {
+        params: { path: { leave_id: leave.id } },
+        body: { ends_on },
       }),
     ),
   );
@@ -202,6 +213,35 @@ export function DuringStage({
           </div>
         </Panel>
         {leave.status !== "planning" && <AskHandover leave={leave} />}
+        {isManager && leave.status === "active" && (
+          <Panel>
+            <PanelHeader
+              title="Last day of the leave"
+              description="If the leave gets longer, the added days need an approved cover plan. Shetu never asks why."
+            />
+            <form
+              className="flex flex-wrap items-end gap-2 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                moveEnd.mutate(end);
+              }}
+            >
+              <label className="grid gap-1.5">
+                <span className="text-xs font-semibold text-ink-2">Last day</span>
+                <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} required />
+              </label>
+              <Button
+                type="submit"
+                variant="secondary"
+                busy={moveEnd.isPending}
+                disabled={!end || end === leave.ends_on}
+              >
+                Change the last day
+              </Button>
+              <ErrorNote message={moveEnd.error?.message} />
+            </form>
+          </Panel>
+        )}
       </div>
     </div>
   );

@@ -609,3 +609,18 @@ test("the return is settled by two people: a proposal, a dispute, a new proposal
   await page.getByRole("button", { name: "Close the leave" }).click();
   await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
 });
+
+test("a longer leave: the added days wait for approval with the same colleagues", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-farhana?stage=during");
+  const last = page.getByLabel("Last day");
+  const end = new Date(`${await last.inputValue()}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 21);
+  await last.fill(end.toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Change the last day" }).click();
+  await expect(page.getByRole("button", { name: "Change the last day" })).toBeDisabled();
+  await page.getByRole("tab", { name: /Cover plan/ }).click();
+  await expect(
+    page.getByText("The leave was extended. The same colleague is proposed.").first(),
+  ).toBeVisible();
+});

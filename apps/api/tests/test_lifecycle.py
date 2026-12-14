@@ -1,6 +1,6 @@
 """A leave moves one way: planning, active, returning, closed. These tests try to break that."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -168,3 +168,49 @@ def test_an_approval_is_for_the_plan_that_was_read(client: TestClient) -> None:
     assert _status(client, NUSRAT) == "planning"
     assert client.post(f"{NUSRAT}/cover/approve", headers=hr).status_code == 422
     assert approve(client, NUSRAT, hr).status_code == 200
+
+
+def _move_end(client: TestClient, end: date, who: str = "rafiq") -> Any:
+    return client.put(f"{NUSRAT}/end", headers=as_(who), json={"ends_on": end.isoformat()})
+
+
+def test_a_longer_leave_keeps_its_cover_and_asks_approval_for_the_added_days(
+    client: TestClient,
+) -> None:
+    before = _approved(client)
+    old = date.fromisoformat(before["ends_on"])
+    plan = _move_end(client, old + timedelta(days=28)).json()
+    approved = [a for a in plan["assignments"] if a["status"] == "approved"]
+    added = [a for a in plan["assignments"] if a["status"] == "proposed"]
+    assert len(approved) == len(added) == len(before["assignments"])
+    assert {a["ends_on"] for a in approved} == {old.isoformat()}
+    assert {a["starts_on"] for a in added} == {(old + timedelta(days=1)).isoformat()}
+    assert {(a["duty_id"], a["cover_person_id"]) for a in added} == {
+        (a["duty_id"], a["cover_person_id"]) for a in approved
+    }
+    done = approve(client, NUSRAT, as_("farzana"))
+    assert done.status_code == 200, done.text
+    assert all(a["status"] == "approved" for a in done.json()["assignments"])
+
+
+def test_a_shorter_leave_ends_its_cover_with_it(client: TestClient) -> None:
+    old = date.fromisoformat(_approved(client)["ends_on"])
+    _move_end(client, old + timedelta(days=28))
+    end = old - timedelta(days=14)  # the added days go, the rest is cut short
+    plan = _move_end(client, end).json()
+    assert {(a["ends_on"], a["status"]) for a in plan["assignments"]} == {
+        (end.isoformat(), "approved")
+    }
+    assert all(f["ok"] for f in plan["findings"] if f["rule"] in ("R3", "R6"))
+
+
+def test_only_the_manager_moves_the_end_and_within_limits(client: TestClient) -> None:
+    plan = _approved(client)
+    start, old = date.fromisoformat(plan["starts_on"]), date.fromisoformat(plan["ends_on"])
+    for who in ("nusrat", "farzana", "karim"):
+        assert _move_end(client, old + timedelta(days=7), who).status_code == 403
+    assert _move_end(client, start + timedelta(days=5)).status_code == 422
+    assert _move_end(client, start + timedelta(days=6)).status_code == 200
+    assert _move_end(client, start + timedelta(days=730)).status_code == 422
+    client.post(f"{NUSRAT}/demo/fast-forward", headers=as_("rafiq"))
+    assert _move_end(client, old).status_code == 409
