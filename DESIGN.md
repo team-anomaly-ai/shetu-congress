@@ -2,9 +2,9 @@
 name: Shetu
 description: A bridge from leave back to work. Leave cover planning for managers and HR.
 colors:
-  crimson: "#770b21"
-  crimson-ink: "#770b21"
-  crimson-deep: "#5c0819"
+  crimson: "#bf092f"
+  crimson-ink: "#a10727"
+  crimson-deep: "#8c0622"
   blush: "#fbe6ea"
   rose: "#f2b8c3"
   rail: "#7a051d"
@@ -176,7 +176,7 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 
 ### Primary
 - **Shetu Crimson** (crimson): primary buttons, the filled arch and done piers, blocked piers, failing-rule markers, focus rings, caret, selected-tab underline. Action and blocking share this colour on purpose: both demand the manager.
-- **Text Crimson** (crimson-ink): crimson text on light grounds (blocked notes, crimson badges, active rail item, avatars). It has the same value as Shetu Crimson: the product has one red, the sidebar's.
+- **Pressed Crimson** (crimson-ink): primary hover, and crimson text on light grounds (blocked notes, crimson badges, active rail item, avatars) where full crimson would be too loud for small type.
 - **Deep Crimson** (crimson-deep): selection text; the darkest brand step.
 - **Pale Blush** (blush): crimson badge and error-note ground, avatars, text selection.
 - **Rose Hanger** (rose): the bridge hangers behind completed progress. Quiet structure only, never text or fills for controls.
@@ -253,7 +253,7 @@ Gently rounded throughout: 12px panels and the bridge frame, 8px buttons, inputs
 ### Buttons
 Compact and solid.
 - **Shape:** gently curved (8px), 36px tall (28px small), 13px semibold (12px small), 6px icon gap.
-- **Primary:** crimson fill, white text, crimson contact shadow; hover to a lighter tint of the same red.
+- **Primary:** crimson fill, white text, crimson contact shadow; hover to crimson-ink.
 - **Secondary:** white with strong hairline border and ink contact shadow; hover to sunk.
 - **Ghost:** ink-2 text, no border; hover sunk fill and ink text.
 - **Busy / Disabled:** a 14px spinning ring precedes the label; disabled at 50% opacity with not-allowed cursor.

@@ -369,3 +369,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Nothing known.
 - **Next person, start here:** Check the new red on a phone and on a projector.
 - **Setup to refresh:** none.
+
+### 2026-12-14: Ahmad Maruf Hossain : the single red undone
+
+- **Did:** Reverted `d3a7308` (decision 22). The colours and screenshots are as they were before it. The startup and language switch fix (`6d3bd7a`) stays.
+- **Left unfinished:** Nothing from this change.
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Nothing known.
+- **Next person, start here:** Nothing to do for the colour.
+- **Setup to refresh:** none.

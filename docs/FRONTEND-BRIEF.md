@@ -67,7 +67,7 @@ Stage panels inside `/leaves/[id]`:
 
 Product (never break): no reason for leave, health, pregnancy or family anywhere; nothing scores, ranks or rates people; suggested duties are questions until confirmed; the AI never approves; every screen says the data is synthetic; new text says "the employee" or "they".
 
-Design system (`DESIGN.md`, `docs/DESIGN.md`): crimson `#770B21`, paper `#F8F4EC`, ink `#222023`; Plus Jakarta Sans for everything and Hind Siliguri for Bangla; light theme only; no emoji; no pills or capsules, no numbered circles, no small uppercase labels, no highlighted words in headlines, no shadows at rest (the shared Panel component still has one), no tinted icon squares. The arch is the mark and a working control, not an illustration. Change the system only by editing `DESIGN.md` first and saying why.
+Design system (`DESIGN.md`, `docs/DESIGN.md`): crimson `#BF092F`, paper `#F8F4EC`, ink `#222023`; Plus Jakarta Sans for everything and Hind Siliguri for Bangla; light theme only; no emoji; no pills or capsules, no numbered circles, no small uppercase labels, no highlighted words in headlines, no shadows at rest (the shared Panel component still has one), no tinted icon squares. The arch is the mark and a working control, not an illustration. Change the system only by editing `DESIGN.md` first and saying why.
 
 Quality bars: three sizes matter. 1440 by 900 (a laptop), 1280 by 720 (a projector in a Congress Day room), 390 wide (a phone, and the whole cover colleague page). Bangla text must render properly (conjuncts, line height). Keyboard use and contrast should hold: grey text measures about 5 to 1 on the paper ground today; the pale locked buttons are about 2.6 to 1.
 
