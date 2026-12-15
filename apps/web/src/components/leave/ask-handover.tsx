@@ -75,7 +75,12 @@ export function AskPanel({
             placeholder={`e.g. ${example}`}
             className="min-w-0 resize-y rounded-lg border border-line-strong bg-panel px-3 py-2 text-[13px] outline-none placeholder:text-muted-foreground focus:border-crimson"
           />
-          <Button type="submit" busy={ask.isPending} disabled={question.trim().length < 3}>
+          <Button
+            type="submit"
+            busy={ask.isPending}
+            disabled={question.trim().length < 3}
+            why="Write your question first."
+          >
             Ask
           </Button>
         </form>

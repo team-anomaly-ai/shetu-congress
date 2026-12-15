@@ -117,6 +117,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 - The scripted replies of the offline demonstration (`fixtures/replay/*/scripted.json`) cover only the steps of `docs/demo.md`; they were recorded from the free Groq model on 15 Dec with a few wrong words corrected by hand, and the files say so. `demo.ps1` has been run on this laptop with a network; run it with the network off before Congress Day.
 - With `max_retries` at zero a rate-limited Groq now moves on to the next provider instead of waiting, so a second failure reaches Claude (paid) sooner.
 - The browser keeps unsent text for the interview, change reports and handover questions in the tab's session storage; it is removed on sign-out. A request is given up after 90 seconds with a message that says the text is still there.
+- The guided tour (`apps/web/src/lib/tour.ts`, `components/tour.tsx`) signs in as demo accounts with the public demo password, so it works only where the demo accounts exist. The Bangla of the prepared return explanations is not validated by a Bangla reader.
 - No real interviews yet (E2). The evaluation (D1) is on synthetic employees only, and its matches have not been checked by a person.
 - Local models were measured (D1) and are much weaker than the hosted one; none has been used in the demo (D5).
 - The pitch video shows the old design (S3).

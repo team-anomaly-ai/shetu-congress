@@ -504,3 +504,21 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** A prepared reply now needs the exact sentence of `docs/demo.md`; a typo gets "no prepared reply" in the offline demonstration.
 - **Next person, start here:** `apps/api/tests/test_change_resolution.py` (end of file) and `apps/api/tests/test_reliability.py`.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : the judge experience (phase 4)
+
+- **Did:** On `feat/judge-experience`, on top of `feat/demo-reliability`. A 90-second guided tour over the real screens (`lib/tour.ts`, `components/tour.tsx`): eight steps, account switching, "Type it for me", hide, Escape, survives a reload. A Return Guard panel at the top of the return stage shows each waiting duty as Then / Now / Held by with the decision needed (`components/leave/return-guard.tsx`), or a green "nothing is waiting". Disabled buttons say why (`why` on `Button`, `Why` note). The phone calendar opens with today in view. Imran's seed now carries the 5th-not-1st change into his return note, the prepared explanation and a test. The cover plan shows each assignment's dates, so an extension is told apart from the first row. Browser tests for all of it, including 1280x720, 1366x768 and 1920x1080.
+- **Left unfinished:** Pull request for review; not merged, not deployed. The deployed demo keeps the old Imran note until HR presses "Reset demo data". Phase 5 (evaluation, latency and cost, pitch, questions) is not started.
+- **Stubbed or fake:** The tour uses prepared replies and says so in the header; nothing in it is live AI. The Bangla of the prepared explanations is not validated by a Bangla reader.
+- **Broken or risky:** The tour signs in with the public demo password, so it works only where the demo accounts exist.
+- **Next person, start here:** `apps/web/src/lib/tour.ts` and the Return Guard test in `apps/web/e2e/shetu.spec.ts`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db` (the seed changed).
+
+### 2026-12-15: Ahmad Maruf Hossain : the tour on shared data, live or prepared AI, and its timing
+
+- **Did:** On `feat/judge-experience`, after pull requests 29 and 30 were merged into `main`. The tour no longer assumes a fresh scenario. `lib/tour-guide.ts` words each step from the leave as it is now (it reads the leave every few seconds): an interview another visitor started, a plan that fails differently than the recorded one, a plan already approved (the cover steps then open Mahmud Hasan's leave), a change left waiting, a Return Guard already resolved, a closed leave. It never resets data and never presses a button; HR's "Reset demo data" stays a human decision and the bar says so. The bar always says which AI is running (prepared replies or live); the live wording describes the actual plan and findings instead of naming Karim and Tanvir. "90-second" is gone from the product and the docs: nobody has timed a walkthrough, so it is the "quick guided tour"; `docs/demo.md` has a timing log to fill in and a one-minute presenter sequence. "Start again" is now "Back to step 1" with a note that it does not restore data.
+- **Left unfinished:** Pull request 31 for review; not merged. A person has not timed a walkthrough. The live-AI wording was checked with a mocked health response, not against a live model. The shared live demo is already used (Farhana, Imran and Shirin are closed), so the handover and return steps will say "already done" there until HR resets it.
+- **Stubbed or fake:** Prepared replies, labelled. Nothing new.
+- **Broken or risky:** Two leaves can show the same step (Nusrat or Mahmud for cover and approval, Nusrat or Farhana for the Return Guard); a visitor who switches accounts by hand can land on a leave their account may not read, and the bar then falls back to plain words.
+- **Next person, start here:** `apps/web/src/lib/tour-guide.ts` and `apps/web/e2e/tour-states.spec.ts`.
+- **Setup to refresh:** none.

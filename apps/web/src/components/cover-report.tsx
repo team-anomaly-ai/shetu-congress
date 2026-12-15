@@ -73,7 +73,12 @@ export function CoverReport({
             ))}
           </Choice>
         )}
-        <Button type="submit" busy={report.isPending} disabled={text.trim().length < 3}>
+        <Button
+          type="submit"
+          busy={report.isPending}
+          disabled={text.trim().length < 3}
+          why="Write a few words about the change first."
+        >
           Report change
         </Button>
         {report.data && (

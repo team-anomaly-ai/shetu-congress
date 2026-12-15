@@ -7,6 +7,7 @@ import { Suspense, useLayoutEffect, useState } from "react";
 import { orgsOf, sortPeople } from "@/components/account-switcher";
 import { ArchLogo } from "@/components/arch-logo";
 import { SignInScene } from "@/components/sign-in-scene";
+import { StartTour } from "@/components/tour";
 import { Avatar, Button, ErrorNote } from "@/components/shared";
 import {
   Command,
@@ -135,16 +136,29 @@ function SignIn() {
                 className="h-10 rounded-lg border border-line-strong bg-panel px-3 text-[14px] font-normal text-foreground outline-none focus:border-crimson"
               />
             </label>
-            <Button type="submit" busy={busy} disabled={!username.trim() || !password}>
+            <Button
+              type="submit"
+              busy={busy}
+              disabled={!username.trim() || !password}
+              why="Enter a username and a password."
+            >
               Sign in
             </Button>
+            {(!username.trim() || !password) && !busy && (
+              <p role="note" className="-mt-1 text-xs text-muted-foreground">
+                Enter a username and a password, or pick a demo account below to fill them in.
+              </p>
+            )}
             <ErrorNote message={error ?? undefined} />
           </form>
 
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
             <span className="font-semibold text-foreground">Demo accounts for judges.</span> Pick one to fill
             the form. Every demo account uses the password{" "}
-            <span className="font-semibold whitespace-nowrap text-foreground">{DEMO_PASSWORD}</span>.
+            <span className="font-semibold whitespace-nowrap text-foreground">{DEMO_PASSWORD}</span>.{" "}
+            <StartTour className="font-semibold text-crimson-ink underline underline-offset-4">
+              Short on time? Take the quick guided tour.
+            </StartTour>
           </p>
 
           <Command className="mt-3 rounded-xl border bg-card">

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { PersonSelect } from "@/components/person-select";
-import { Button, Empty, ErrorNote, PageHeader, Panel } from "@/components/shared";
+import { Button, Empty, ErrorNote, PageHeader, Panel, Why } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { api, unwrap } from "@/lib/api/client";
 import { usePersona } from "@/lib/persona";
@@ -137,9 +137,17 @@ function NewLeave() {
           </label>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-            <Button type="submit" busy={create.isPending} disabled={!employee || !datesOk}>
+            <Button
+              type="submit"
+              busy={create.isPending}
+              disabled={!employee || !datesOk}
+              why={!employee ? "Choose who is going on leave." : "Check the dates."}
+            >
               Create leave
             </Button>
+            {(!employee || !datesOk) && (
+              <Why>{!employee ? "Choose who is going on leave first." : "Fix the dates above first."}</Why>
+            )}
             <Link
               href="/leaves"
               className="text-[13px] font-semibold text-crimson-ink underline underline-offset-4"

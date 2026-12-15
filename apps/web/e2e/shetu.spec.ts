@@ -327,7 +327,7 @@ test("the returning employee sees what happened while they were away", async ({ 
   await page.goto("/leaves/leave-imran");
   await page.getByRole("tab", { name: /At return/ }).click();
   await expect(page.getByText("While you were away")).toBeVisible();
-  await expect(page.getByText(/expense sheets on the 5th/)).toBeVisible();
+  await expect(page.getByText(/expense sheets on the 5th/).first()).toBeVisible();
   await expect(page.getByText(/asked, not answered/)).toBeVisible();
 });
 
@@ -580,7 +580,7 @@ test("the return is settled by two people: a proposal, a dispute, a new proposal
   await duty.getByLabel("Stays with a colleague").check();
   await duty.getByLabel("Why, so Imran can decide").fill("The visits work well with one person.");
   await duty.getByRole("button", { name: "Send to Imran" }).click();
-  await expect(duty.getByText(/moved for good without Imran/)).toBeVisible();
+  await expect(duty.getByText(/has not agreed/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
   await signOut();
 
@@ -597,7 +597,7 @@ test("the return is settled by two people: a proposal, a dispute, a new proposal
   await duty.getByLabel("Returns, done differently").check();
   await duty.getByLabel("Why, so Imran can decide").fill("Two offices a month instead of four.");
   await duty.getByRole("button", { name: "Send to Imran" }).click();
-  await expect(duty.getByText(/Waiting for Imran/)).toBeVisible();
+  await expect(duty.getByText(/has not answered/)).toBeVisible();
   await signOut();
 
   duty = await open("imran");
@@ -705,3 +705,155 @@ test("a sleeping server is explained while the page waits", async ({ page }) => 
   await expect(page.getByText(/Starting the server/)).toBeVisible({ timeout: 7_000 });
   await expect(page.getByText(/Starting the server/)).toHaveCount(0, { timeout: 10_000 });
 });
+
+// --- the judge experience --------------------------------------------------------------------------
+
+test("on a phone the calendar opens with today in view, not at the earliest month", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "rafiq");
+  await page.goto("/");
+  const today = page.getByText("Today", { exact: true });
+  await expect(today).toBeVisible();
+  const scroller = page.locator(".overflow-x-auto").filter({ has: today });
+  await expect
+    .poll(async () => {
+      const t = await today.boundingBox();
+      const s = await scroller.boundingBox();
+      if (!t || !s) return false;
+      // inside the visible part of the timeline, to the right of the pinned name column
+      return t.x > s.x + 150 && t.x + t.width < s.x + s.width;
+    })
+    .toBe(true);
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+test("the guided tour walks the real screens, switches accounts, types a sentence and can be ended", async ({
+  page,
+}) => {
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: /quick guided tour/ }).click();
+  const tour = page.getByRole("region", { name: "Guided tour" });
+  await expect(tour).toContainText("step 1 of 8");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+
+  await tour.getByRole("button", { name: "Next step" }).click(); // Nusrat's interview
+  await expect(tour).toContainText("step 2 of 8");
+  await expect(page).toHaveURL(/leave-nusrat\?stage=map/);
+  await expect(page.getByRole("button", { name: "Start the interview" })).toBeVisible();
+
+  for (const step of [3, 4, 5, 6]) {
+    await tour.getByRole("button", { name: "Next step" }).click();
+    await expect(tour).toContainText(`step ${step} of 8`);
+  }
+  // Step 5 is Rafiq asking the handover on Farhana's leave.
+  await tour.getByRole("button", { name: "Back" }).click();
+  await expect(tour).toContainText("step 5 of 8");
+  await expect(page).toHaveURL(/leave-farhana\?stage=during/);
+  await tour.getByRole("button", { name: "Type it for me" }).click();
+  await expect(page.getByLabel(/Ask the handover|question/i).first()).toHaveValue(
+    "When is the monthly payroll run?",
+  );
+
+  // Hidden to one line, then ended; it stays ended after a reload.
+  await tour.getByRole("button", { name: "Hide the tour text" }).click();
+  await expect(tour.getByText("Type it for me")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(tour).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Guided tour" })).toHaveCount(0);
+});
+
+test("the tour can be started from the sidebar and ended at any step", async ({ page }) => {
+  await signIn(page, "farzana");
+  await page.getByRole("button", { name: "Take the quick guided tour" }).click();
+  const tour = page.getByRole("region", { name: "Guided tour" });
+  await expect(tour).toContainText("step 1 of 8");
+  await expect(tour.getByRole("button", { name: "Continue as Rafiq" })).toBeVisible();
+  await tour.getByRole("button", { name: "End tour" }).click();
+  await expect(tour).toHaveCount(0);
+});
+
+test("Return Guard shows then, now and who holds it, and the employee's decision clears it", async ({
+  page,
+}) => {
+  await signIn(page, "rafiq");
+  // The return opens once the waiting change is decided, so the employee sees what really changed.
+  await page.goto("/leaves/leave-farhana?stage=during");
+  await page.getByRole("button", { name: "Reject" }).click();
+  await expect(page.getByRole("button", { name: "Reject" })).toHaveCount(0);
+  await page.goto("/leaves/leave-farhana?stage=return");
+  await page.getByRole("button", { name: "Jump to the return day (demo)" }).click();
+  const guard = page.getByRole("heading", {
+    name: /Return Guard: \d+ dut(y is|ies are) waiting for Farhana/,
+  });
+  await expect(guard).toBeVisible();
+  await expect(page.getByText("Then", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Now", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Held by", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Farhana has not (agreed|answered)/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close the leave" })).toBeDisabled();
+  await expect(page.getByText(/Waiting for Farhana/)).toBeVisible(); // why it cannot close
+  await page.evaluate(() => localStorage.clear());
+
+  await signIn(page, "farhana");
+  await page.goto("/leaves/leave-farhana?stage=return");
+  await expect(page.getByRole("heading", { name: /Return Guard: \d+ dut/ })).toBeVisible();
+  for (let i = 0; i < 6; i++) {
+    const answer = page.getByRole("button", { name: /Return it to me|I agree/ }).first();
+    if (!(await answer.isVisible().catch(() => false))) break;
+    await answer.click();
+    await page.waitForTimeout(400);
+  }
+  await expect(page.getByRole("heading", { name: "Return Guard: nothing is waiting" })).toBeVisible();
+});
+
+test("Imran's recorded change reaches his return check and the explanation", async ({ page }) => {
+  await signIn(page, "imran");
+  await page.goto("/leaves/leave-imran?stage=return");
+  const expense = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Sub-grantee expense checks" }),
+  });
+  await expect(expense).toContainText("expense sheets on the 5th, not the 1st");
+  await page.getByRole("button", { name: "Explain" }).click();
+  await expect(page.getByText(/expense sheets on the 5th/).first()).toBeVisible();
+});
+
+test("a disabled action says why", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("button", { name: /^Sign in/ })).toBeDisabled();
+  await expect(page.getByRole("note").filter({ hasText: /Enter a username and a password/ })).toBeVisible();
+
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/new");
+  await expect(page.getByRole("button", { name: /Create leave/ })).toBeDisabled();
+  await expect(page.getByText("Choose who is going on leave first.")).toBeVisible();
+
+  await page.goto("/leaves/leave-farhana?stage=during");
+  const change = page.getByRole("button", { name: /Change the last day/ });
+  await expect(change).toBeDisabled();
+  await expect(page.getByText(/The last day is already/)).toBeVisible();
+});
+
+for (const [width, height] of [
+  [1280, 720],
+  [1366, 768],
+  [1920, 1080],
+]) {
+  test(`the tour and the main screens fit a projector at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/sign-in");
+    await page.getByRole("button", { name: /quick guided tour/ }).click();
+    await expect(page.getByRole("region", { name: "Guided tour" })).toBeVisible();
+    for (const path of ["/", "/leaves/leave-nusrat?stage=cover", "/leaves/leave-farhana?stage=during"]) {
+      await page.goto(path);
+      await expect(page.getByRole("region", { name: "Guided tour" })).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: path })
+        .toBeLessThanOrEqual(width);
+      // the tour leaves most of the screen to the work
+      const bar = await page.getByRole("region", { name: "Guided tour" }).boundingBox();
+      expect(bar?.height ?? 0).toBeLessThan(height * 0.25);
+    }
+  });
+}

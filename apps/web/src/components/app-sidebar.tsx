@@ -23,6 +23,7 @@ import { usePersona } from "@/lib/persona";
 
 import { AccountSwitcher } from "./account-switcher";
 import { ArchLogo } from "./arch-logo";
+import { StartTour } from "./tour";
 
 import { Illustration } from "./illustration";
 const NAV: { href: string; label: string; icon: typeof Users; roles?: string[] }[] = [
@@ -112,6 +113,9 @@ export function AppSidebar() {
             </p>
             AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks
             people.
+            <StartTour className="mt-2 block text-left font-semibold text-white underline underline-offset-4">
+              Take the quick guided tour
+            </StartTour>
           </div>
         </SidebarGroup>
       </SidebarContent>

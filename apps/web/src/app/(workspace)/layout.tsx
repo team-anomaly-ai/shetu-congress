@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AiSource } from "@/components/server-status";
 import { Button } from "@/components/shared";
 import { Separator } from "@/components/ui/separator";
+import { TourBar } from "@/components/tour";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { usePersona } from "@/lib/persona";
 
@@ -67,6 +68,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
             </span>
           </span>
         </header>
+        <TourBar />
         <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <p className="mb-3 text-xs text-muted-foreground md:hidden">
             {me.organization.replace(" (synthetic)", "")}

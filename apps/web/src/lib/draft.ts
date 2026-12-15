@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 // Words typed but not yet sent survive a reload or a dropped connection. They stay in this tab only
 // and are removed on sign-out.
@@ -14,8 +14,28 @@ function load(key: string): string {
   }
 }
 
+// Something outside the box (the guided tour) can put words in it.
+const FILLED = "shetu:draft-filled";
+
+/** Put words in an input that keeps a draft, whether or not it is on the screen now. */
+export function fillDraft(key: string, text: string) {
+  try {
+    window.sessionStorage.setItem(PREFIX + key, text);
+  } catch {
+    /* storage blocked: the words stay where they were */
+  }
+  window.dispatchEvent(new CustomEvent(FILLED, { detail: key }));
+}
+
 export function useDraft(key: string): [string, (value: string) => void] {
   const [value, setValue] = useState(() => load(key));
+  useEffect(() => {
+    const on = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === key) setValue(load(key));
+    };
+    window.addEventListener(FILLED, on);
+    return () => window.removeEventListener(FILLED, on);
+  }, [key]);
   const set = useCallback(
     (next: string) => {
       setValue(next);
