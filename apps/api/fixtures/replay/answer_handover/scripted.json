@@ -1,9 +1,9 @@
 {
- "_note": "Prepared replies for the offline demonstration (docs/demo.md), not live AI. Taken from what the free Groq model answered to these inputs on 15 December 2026; a few wrong words were corrected by hand. An entry is used only when every string in 'when' is in the prompt.",
+ "_note": "Prepared replies for the offline demonstration (docs/demo.md), not live AI. Taken from what the free Groq model answered to these inputs on 15 December 2026; a few wrong words were corrected by hand. An entry is used only when the sentence asked is its 'input' (case and spacing aside) and every string in 'when' is in the prompt, so a longer or different question gets no prepared answer.",
  "replies": [
   {
+   "input": "When is the monthly payroll run?",
    "when": [
-    "QUESTION:\nWhen is the monthly payroll run?",
     "[P3] Role Map: Monthly payroll run:",
     "[P4] Interview, answer 1:"
    ],
@@ -17,8 +17,8 @@
    }
   },
   {
+   "input": "Payroll kobe run korte hoy?",
    "when": [
-    "QUESTION:\nPayroll kobe run korte hoy?",
     "[P2] Role Map: Monthly payroll run:",
     "[P3] Interview, answer 1:"
    ],

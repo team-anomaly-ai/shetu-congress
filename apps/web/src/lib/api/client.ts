@@ -47,7 +47,7 @@ const persona: Middleware = {
 
 // A read that takes this long is probably waking the sleeping server.
 const SLOW_MS = 5_000;
-// The API gives a model step 45 seconds; past this the answer is not coming.
+// The API gives one model step 45 seconds and a whole operation 80; past this the answer is not coming.
 const GIVE_UP_MS = 90_000;
 
 async function watched(request: Request): Promise<Response> {

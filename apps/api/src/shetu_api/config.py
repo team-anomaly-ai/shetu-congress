@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     # One model call may take this long, and a whole step with its retry and backups this long.
     ai_timeout_seconds: float = 20
     ai_total_seconds: float = 45
+    # A user operation that needs several steps (an interview reply reads, then asks) gets this
+    # long in all. The browser gives up after 90 s.
+    ai_operation_seconds: float = 80
+    # A backup that costs money can be switched off, for a demonstration with no budget. Only a
+    # backup is dropped: a provider chosen as the main one stays.
+    ai_paid_fallback: bool = True
+    ai_paid_providers: str = "anthropic"
     local_timeout_seconds: float = 600
     # For the offline demonstration: a question with no prepared reply fails instead of getting a
     # general one.

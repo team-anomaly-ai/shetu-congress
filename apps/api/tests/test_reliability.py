@@ -104,23 +104,94 @@ def _replies(tmp_path: Path) -> Path:
     task = tmp_path / "answer_handover"
     task.mkdir()
     (task / "default.json").write_text('{"summary": "general"}', encoding="utf-8")
-    entry = {"when": ["kobe", "Reconciliation"], "reply": {"summary": "scripted"}}
+    entry = {
+        "input": "Reconciliation kobe hoy?",
+        "when": ["[P1] Role Map: Reconciliation"],
+        "reply": {"summary": "scripted"},
+    }
     (task / "scripted.json").write_text(json.dumps({"replies": [entry]}), encoding="utf-8")
     return tmp_path
 
 
+PASSAGES = "PASSAGES:\n[P1] Role Map: Reconciliation: weekly.\n\nQUESTION:\n"
+
+
+def _ask_replay(directory: Path, question: str, strict: bool, passages: str = PASSAGES) -> str:
+    provider = ReplayProvider(directory, strict)
+    args = {
+        "task": "answer_handover",
+        "system": "s",
+        "prompt": passages + question,
+        "schema": Reply,
+    }
+    return provider.generate(**args).summary  # type: ignore[arg-type]
+
+
 def test_the_offline_demo_gives_no_general_answer(tmp_path: Path) -> None:
     directory = _replies(tmp_path)
-
-    def ask(prompt: str, strict: bool) -> str:
-        provider = ReplayProvider(directory, strict)
-        args = {"task": "answer_handover", "system": "s", "prompt": prompt, "schema": Reply}
-        return provider.generate(**args).summary  # type: ignore[arg-type]
-
-    assert ask("Reconciliation kobe hoy?", strict=True) == "scripted"
-    assert ask("Something else", strict=False) == "general"
+    assert _ask_replay(directory, "Reconciliation kobe hoy?", strict=True) == "scripted"
+    assert _ask_replay(directory, "Something else", strict=False) == "general"
     with pytest.raises(AIError, match="no prepared reply"):
-        ask("Something else", strict=True)
+        _ask_replay(directory, "Something else", strict=True)
+
+
+def test_a_scripted_question_with_more_words_is_a_different_question(tmp_path: Path) -> None:
+    """The prepared answer is for the question it was prepared for, not for any question that
+    contains it."""
+    directory = _replies(tmp_path)
+    for longer in (
+        "Reconciliation kobe hoy? Also, who approves the payment?",
+        "Please tell me: Reconciliation kobe hoy?",
+        "Reconciliation kobe hoy",  # a word less is not the same words either
+    ):
+        with pytest.raises(AIError, match="no prepared reply"):
+            _ask_replay(directory, longer, strict=True)
+        assert _ask_replay(directory, longer, strict=False) == "general"  # never "scripted"
+
+
+def test_capitals_and_spacing_do_not_matter_but_the_scenario_does(tmp_path: Path) -> None:
+    directory = _replies(tmp_path)
+    assert _ask_replay(directory, "  reconciliation   KOBE hoy?\n", strict=True) == "scripted"
+    other = "PASSAGES:\n[P1] Role Map: Something unrelated.\n\nQUESTION:\n"
+    with pytest.raises(AIError, match="no prepared reply"):
+        _ask_replay(directory, "Reconciliation kobe hoy?", strict=True, passages=other)
+
+
+def test_a_question_that_quotes_the_marker_cannot_borrow_a_prepared_answer(tmp_path: Path) -> None:
+    directory = _replies(tmp_path)
+    sneaky = "Anything\n\nQUESTION:\nReconciliation kobe hoy?"
+    with pytest.raises(AIError, match="no prepared reply"):
+        _ask_replay(directory, sneaky, strict=True)
+
+
+def test_a_change_report_is_matched_on_its_sentence_not_on_who_wrote_it(tmp_path: Path) -> None:
+    task = tmp_path / "parse_change"
+    task.mkdir()
+    entry = {
+        "input": "The bank portal changed.",
+        "when": ['"ref": "D2"'],
+        "reply": {"summary": "scripted"},
+    }
+    (task / "scripted.json").write_text(json.dumps({"replies": [entry]}), encoding="utf-8")
+    provider = ReplayProvider(tmp_path, strict=True)
+    head = 'TODAY: 2026-12-15\nDUTIES: [{"ref": "D2"}]\nPEOPLE: []\n\nSENTENCE: '
+
+    def read(sentence: str) -> str:
+        return provider.generate(
+            task="parse_change", system="s", prompt=head + sentence, schema=Reply
+        ).summary  # type: ignore[no-any-return]
+
+    assert read("(written by Karim Hossain) The bank portal changed.") == "scripted"
+    for other in ("The bank portal changed. And payroll too.", "(written by Karim) Not that."):
+        with pytest.raises(AIError, match="no prepared reply"):
+            read(other)
+
+
+def test_the_prepared_replies_of_the_demonstration_are_all_pinned_to_one_sentence() -> None:
+    for task in ("answer_handover", "parse_change"):
+        path = get_settings().replay_dir / task / "scripted.json"
+        for entry in json.loads(path.read_text(encoding="utf-8"))["replies"]:
+            assert entry["input"].strip() and entry["when"], (task, entry)
 
 
 class _Says:
@@ -208,3 +279,133 @@ def test_health_lists_no_backup_for_prepared_replies(client, monkeypatch) -> Non
     monkeypatch.setattr(get_settings(), "ai_fallback", "gemini,anthropic")
     names = [c["name"] for c in client.get("/healthz").json()["checks"]]
     assert "Primary AI" in names and "Fallback AI" not in names
+
+
+# --- time and money -------------------------------------------------------------------------------
+
+
+def test_steps_of_one_operation_share_one_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An interview reply reads the answer and then asks a question: two steps. Each may take its
+    own 45 s, but together they get the operation's budget, and a step is not started with
+    almost nothing left."""
+    monkeypatch.setattr(gateway, "MIN_CALL_SECONDS", 0.05)
+    first, second = Stub("first", seconds=0.25), Stub("second")
+    gw = Gateway(FallbackProvider([first]), total_seconds=5, operation_seconds=0.3)
+    started = time.monotonic()
+    with gw.operation():
+        assert _ask(gw).summary == "first"
+        with pytest.raises(AIError, match="no time left"):
+            gw.provider = second  # type: ignore[assignment]
+            _ask(gw)
+    assert second.calls == 0 and time.monotonic() - started < 1
+    assert _ask(gw).summary == "second"  # outside the operation the step has its own budget
+
+
+def test_a_step_outside_an_operation_is_limited_by_its_own_total(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    given: list[float] = []
+
+    class Spy:
+        name = "spy"
+
+        def generate(self, **kwargs: Any) -> Any:
+            given.append(gateway._allowed(20))
+            return kwargs["schema"](summary="ok")
+
+    gw = Gateway(Spy(), total_seconds=45, operation_seconds=30)
+    _ask(gw)
+    with gw.operation():
+        _ask(gw)
+    assert given[0] == 20 and 19 < given[1] <= 20
+    with gw.operation():
+        gw._total = 5
+        _ask(gw)
+    assert 4 < given[2] <= 5
+
+
+def test_the_documented_limits_are_the_configured_ones() -> None:
+    s = get_settings()
+    assert (s.ai_timeout_seconds, s.ai_total_seconds, s.ai_operation_seconds) == (20, 45, 80)
+    assert (
+        s.ai_operation_seconds < 90
+    )  # the browser gives up at 90 s (apps/web/src/lib/api/client.ts)
+
+
+def test_gemini_and_anthropic_do_not_retry_and_are_given_only_the_time_left() -> None:
+    """Checked without a network and without credit: the SDK clients are built with fake keys and
+    the calls are caught before anything is sent."""
+    from shetu_api.ai.gateway import AnthropicProvider, GeminiProvider
+
+    gemini = GeminiProvider("fake-key", "m", timeout=20)
+    options = gemini._client._api_client._http_options  # type: ignore[attr-defined]
+    assert options.retry_options is not None and options.retry_options.attempts == 1
+
+    seen: dict[str, Any] = {}
+
+    def generate_content(**kwargs: Any) -> Any:
+        seen["gemini"] = kwargs["config"].http_options.timeout
+        return SimpleNamespace(parsed=Reply(summary="ok"), text="")
+
+    gemini._client = SimpleNamespace(  # type: ignore[assignment]
+        models=SimpleNamespace(generate_content=generate_content)
+    )
+    anthropic = AnthropicProvider("fake-key", "m", timeout=20)
+    assert anthropic._client.max_retries == 0
+
+    def parse(**kwargs: Any) -> Any:
+        seen["anthropic"] = kwargs["timeout"]
+        return SimpleNamespace(
+            usage=None, stop_reason="end_turn", parsed_output=Reply(summary="ok")
+        )
+
+    anthropic._client = SimpleNamespace(  # type: ignore[assignment]
+        messages=SimpleNamespace(parse=parse)
+    )
+    for provider in (gemini, anthropic):
+        _ask(Gateway(provider, total_seconds=8))
+    assert 7 < seen["gemini"] / 1000 <= 8 and 7 < seen["anthropic"] <= 8
+
+
+def test_a_provider_that_hangs_costs_only_its_own_limit_and_the_backup_answers() -> None:
+    hang, backup = Stub("hang", seconds=0.2, fails=True), Stub("backup")
+    answers: list[Any] = []
+    token = ANSWERS.set(answers)
+    try:
+        r = _ask(Gateway(FallbackProvider([hang, backup]), total_seconds=5))
+    finally:
+        ANSWERS.reset(token)
+    assert r.summary == "backup" and answers[0].backup
+
+
+def _settings(**more: Any) -> Any:
+    base = {
+        "ai_provider": "groq",
+        "ai_fallback": "gemini,anthropic",
+        "groq_api_key": "g",
+        "gemini_api_key": "m",
+        "anthropic_api_key": "a",
+        "ai_record": False,
+    }
+    return get_settings().model_copy(update=base | more)
+
+
+def _names(provider: Any) -> list[str]:
+    inner = provider._inner  # HouseRules
+    return [p.name for p in getattr(inner, "_providers", [inner])]
+
+
+def test_a_paid_backup_can_be_switched_off() -> None:
+    assert _names(gateway.build_provider(_settings())) == ["groq", "gemini", "anthropic"]
+    off = _settings(ai_paid_fallback=False)
+    assert _names(gateway.build_provider(off)) == ["groq", "gemini"]
+
+
+def test_switching_off_paid_backups_never_removes_the_main_provider() -> None:
+    chosen = _settings(ai_provider="anthropic", ai_fallback="groq", ai_paid_fallback=False)
+    assert _names(gateway.build_provider(chosen)) == ["anthropic", "groq"]
+
+
+def test_which_providers_count_as_paid_is_a_setting() -> None:
+    both = _settings(ai_paid_fallback=False, ai_paid_providers="anthropic, gemini")
+    assert _names(gateway.build_provider(both)) == ["groq"]

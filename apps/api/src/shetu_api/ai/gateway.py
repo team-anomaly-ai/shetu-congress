@@ -11,6 +11,9 @@ import hashlib
 import json
 import re
 import time
+import unicodedata
+from collections.abc import Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
@@ -46,6 +49,8 @@ class Answered:
 ANSWERS: ContextVar[list[Answered] | None] = ContextVar("ai_answers", default=None)
 _DEADLINE: ContextVar[float | None] = ContextVar("ai_deadline", default=None)
 _ANSWERED: ContextVar[Answered | None] = ContextVar("ai_answered", default=None)
+# The end of a whole user operation that needs several model steps (an interview reply).
+_OPERATION: ContextVar[float | None] = ContextVar("ai_operation", default=None)
 # A provider is not asked with less time than this left.
 MIN_CALL_SECONDS = 3.0
 
@@ -89,7 +94,13 @@ class GeminiProvider:
         self._timeout = timeout
 
         # Fail fast instead of hanging when the service is overloaded; the fallback takes over.
-        self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=45_000))
+        # AI NOTE: no SDK retries (attempts=1): the next provider is the retry, and waiting counts.
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)
+            ),
+        )
         self._model = model
 
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
@@ -256,10 +267,35 @@ def _bad_reply(error: Exception) -> bool:
 # Tasks whose one general default would read as a real answer to anything it was asked.
 NO_GENERAL_REPLY = {"answer_handover", "explain_return", "parse_change"}
 
+# Tasks that answer one sentence a person wrote: where that sentence starts in the prompt.
+_ASKED = {"answer_handover": "QUESTION:\n", "parse_change": "SENTENCE: "}
+_WRITTEN_BY = re.compile(r"^\(written by [^)]*\)\s*")
+
+
+def _same_words(text: str) -> str:
+    """For comparing a sentence: case, spacing and Unicode form do not matter, words do."""
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def _asked(task: str, prompt: str) -> str | None:
+    """The sentence a person wrote, as the prompt carries it, or None for a task that has none.
+    The first marker is the real one: the sentence comes last, after anything it quotes."""
+    marker = _ASKED.get(task)
+    if marker is None or marker not in prompt:
+        return None
+    text = prompt.split(marker, 1)[1]
+    return _WRITTEN_BY.sub("", text) if task == "parse_change" else text
+
 
 class ReplayProvider:
     """Serves a prepared reply: <task>/<key>.json for that exact prompt, else an entry of
-    <task>/scripted.json whose words are all in the prompt, else <task>/default.json.
+    <task>/scripted.json, else <task>/default.json.
+
+    A scripted entry for a task that answers a sentence needs an "input": the sentence it was
+    prepared for. It is used only when the sentence asked is that one (case and spacing aside) and
+    every string in "when" is in the prompt, which pins the scenario (the people, passages and
+    duties it was prepared against). A scripted question with more words added is a different
+    question and gets no prepared answer. Other tasks match on "when" alone.
     strict (the offline demonstration): no general default for tasks that answer a question."""
 
     name = "replay"
@@ -274,7 +310,12 @@ class ReplayProvider:
             return schema.model_validate_json(exact.read_text(encoding="utf-8"))
         scripted = self._dir / task / "scripted.json"
         if scripted.exists():
+            asked = _asked(task, prompt)
             for entry in json.loads(scripted.read_text(encoding="utf-8"))["replies"]:
+                if task in _ASKED and (
+                    asked is None or _same_words(asked) != _same_words(entry.get("input", "\0"))
+                ):
+                    continue
                 if all(words in prompt for words in entry["when"]):
                     return schema.model_validate(entry["reply"])
         fallback = self._dir / task / "default.json"
@@ -321,15 +362,41 @@ class HouseRules:
 
 
 class Gateway:
-    def __init__(self, provider: Provider, total_seconds: float | None = None) -> None:
+    """total_seconds: the most one step (one call to run) may take, retry and backups included.
+    operation_seconds: the most a whole user operation may take when it needs several steps and
+    wraps them in operation(). Each step is held to whichever ends first."""
+
+    def __init__(
+        self,
+        provider: Provider,
+        total_seconds: float | None = None,
+        operation_seconds: float | None = None,
+    ) -> None:
         self.provider = provider
         self._total = total_seconds
+        self._operation = operation_seconds
+
+    @contextmanager
+    def operation(self) -> Iterator[None]:
+        """Several steps for one request share one budget. Inside, a step is given only the time
+        that is left, and no step starts with almost none left."""
+        if not self._operation or _OPERATION.get() is not None:
+            yield
+            return
+        token = _OPERATION.set(time.monotonic() + self._operation)
+        try:
+            yield
+        finally:
+            _OPERATION.reset(token)
 
     def run(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         started = time.monotonic()
-        deadline = _DEADLINE.set(started + self._total if self._total else None)
+        ends = [e for e in (started + self._total if self._total else None, _OPERATION.get()) if e]
+        deadline = _DEADLINE.set(min(ends) if ends else None)
         answered = _ANSWERED.set(None)
         try:
+            if _out_of_time():
+                raise AIError(f"{task}: no time left for this step")
             result = self._attempts(task=task, system=system, prompt=prompt, schema=schema)
             who = _ANSWERED.get() or Answered(self.provider.name.removesuffix("+record"))
             if (answers := ANSWERS.get()) is not None:
@@ -447,8 +514,14 @@ def build_provider(settings: Settings) -> Provider:
         for n in settings.ai_fallback.split(",")
         if n.strip() and n.strip() != settings.ai_provider
     ]
+    paid = {n.strip() for n in settings.ai_paid_providers.split(",") if n.strip()}
     chain: list[Provider] = []
     for name in names:
+        if name != settings.ai_provider and name in paid and not settings.ai_paid_fallback:
+            # A backup that costs money is switched off (SHETU_AI_PAID_FALLBACK=false). A provider
+            # chosen as the main one is never dropped: that is a deliberate choice.
+            log.warning("ai.paid_fallback_off", provider=name)
+            continue
         try:
             chain.append(_single(name, settings))
         except AIError:
@@ -466,7 +539,8 @@ def get_gateway() -> Gateway:
     settings = get_settings()
     # A model on the organization's own machine can take minutes and costs nothing to wait for.
     total = None if settings.ai_provider == "local" else settings.ai_total_seconds
-    return Gateway(build_provider(settings), total)
+    operation = None if settings.ai_provider == "local" else settings.ai_operation_seconds
+    return Gateway(build_provider(settings), total, operation)
 
 
 class Embedder:

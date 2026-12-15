@@ -2,7 +2,7 @@
 
 For Congress Day, when the network or a model service cannot be relied on. Everything runs on one laptop.
 
-**The AI replies here are prepared, not live.** The screen says "Prepared replies, not live AI" the whole time, and whoever presents says so too. The replies to change reports, handover questions and return explanations are what the free Groq model answered to these same inputs on 15 December 2026, with a few wrong words corrected by hand (`apps/api/fixtures/replay/*/scripted.json`). The interview and the cover proposal use the fixtures the tests use. The rules, permissions, approvals and audit log are the real code.
+**The AI replies here are prepared, not live.** The screen says "Prepared replies, not live AI" the whole time, and whoever presents says so too. The replies to change reports, handover questions and return explanations are what the free Groq model answered to these same inputs on 15 December 2026, with a few wrong words corrected by hand (`apps/api/fixtures/replay/*/scripted.json`). The interview and the cover proposal use the fixtures the tests use. The rules, permissions, approvals and audit log are the real code. A prepared reply is given only to the exact sentence it was prepared for (capitals and spacing do not matter), so a longer or different question is refused instead of getting an unrelated answer. The Bangla of the prepared return explanations has been reviewed for natural wording but not yet by a Bangla reader on the team; do not describe it as validated.
 
 ## Start
 
