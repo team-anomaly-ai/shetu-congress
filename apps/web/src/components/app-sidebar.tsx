@@ -114,7 +114,7 @@ export function AppSidebar() {
             AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks
             people.
             <StartTour className="mt-2 block text-left font-semibold text-white underline underline-offset-4">
-              Take the 90-second tour
+              Take the quick guided tour
             </StartTour>
           </div>
         </SidebarGroup>

@@ -157,7 +157,7 @@ function SignIn() {
             the form. Every demo account uses the password{" "}
             <span className="font-semibold whitespace-nowrap text-foreground">{DEMO_PASSWORD}</span>.{" "}
             <StartTour className="font-semibold text-crimson-ink underline underline-offset-4">
-              Short on time? Take the 90-second guided tour.
+              Short on time? Take the quick guided tour.
             </StartTour>
           </p>
 

@@ -1,9 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-import { api, unwrap } from "@/lib/api/client";
+import { useAiMode } from "@/lib/ai-mode";
 import { useStatus } from "@/lib/status";
 
 const NAMES: Record<string, string> = {
@@ -32,14 +31,9 @@ export function ServerStatus() {
 /** Says when replies were prepared in advance, and which model wrote the last live one. */
 export function AiSource() {
   const { ai } = useStatus();
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: () => unwrap(api.GET("/healthz")),
-    staleTime: Infinity,
-  });
+  const mode = useAiMode();
   const [name, backup] = (ai ?? "").split("; ");
-  const prepared = health.data?.ai_provider === "replay" || name === "replay";
-  if (prepared)
+  if (mode === "prepared")
     return <span className="text-xs font-semibold text-gold-ink">Prepared replies, not live AI</span>;
   if (!name) return null;
   return (

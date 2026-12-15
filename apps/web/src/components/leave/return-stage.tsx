@@ -7,10 +7,11 @@ import { Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/share
 import { api, type LeaveDetail, type Person, type ReturnView, unwrap } from "@/lib/api/client";
 import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
+import { needsAnswer } from "@/lib/return-guard";
 
 import { ReturnFit } from "./return-fit";
 import { ReturnItemRow } from "./return-item";
-import { ReturnGuard, needsAnswer } from "./return-guard";
+import { ReturnGuard } from "./return-guard";
 import { RulesInspector } from "./rules-inspector";
 import { WhileAway } from "./while-away";
 

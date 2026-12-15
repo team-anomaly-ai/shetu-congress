@@ -13,9 +13,47 @@ For Congress Day, when the network or a model service cannot be relied on. Every
 
 Every start deletes `apps/api/demo.db` and builds the synthetic data again. The dates are counted from today, so the story reads correctly on any day. Sign in with the password shown on the sign-in page.
 
-## The guided tour (90 seconds)
+## The quick guided tour
 
-On the sign-in page, "Take the 90-second guided tour" (also in the sidebar) walks eight steps over the real screens: the overview, the interview, an overloaded colleague, the independent approval, a cited answer, a change report, the Return Guard and the employee's decision. A bar under the header says who you are and what to do next; "Continue as X" switches the demo account, "Type it for me" fills in the exact prepared sentence, Escape or "End tour" leaves. The tour is not a separate front end: it drives the same screens, rules and prepared replies as the steps below, on the same synthetic data. Every reply in it is a prepared reply and the header says so.
+On the sign-in page, "Short on time? Take the quick guided tour" (also in the sidebar) walks eight steps over the real screens: the overview, the interview, an overloaded colleague, the independent approval, a cited answer, a change report, the Return Guard and the employee's decision. A bar under the header says who you are and what to do next; "Continue as X" switches the demo account, "Type it for me" fills in the exact prepared sentence, Escape or "End tour" leaves. The tour is not a separate front end: it drives the same screens, rules and permissions as the steps below, on the same synthetic data.
+
+**Which AI is running.** The bar always says. With prepared replies (`SHETU_AI_PROVIDER=replay`, the offline demonstration) the title ends "(Prepared replies, not live AI)" and the bar says the answers are recorded. With a live model it says "(Live AI)" and that wording and proposals can differ. The two modes use different instructions: with prepared replies the tour says exactly what the recorded plan will do (Karim Hossain over capacity, move the reconciliation to Tanvir); with a live model it describes the plan and findings actually in front of you, because the model may propose something else. The demonstration jump (step 7) is scripted by code in both modes.
+
+**It never resets the demo.** The leaves are shared, so a second visitor may arrive after someone finished part or all of the story. The tour reads each leave every few seconds and words each step for what is true now:
+
+| What the visitor finds | What the tour says |
+|---|---|
+| Fresh data | The steps as written |
+| Interview already started | Confirm the duties still waiting; no sample sentence |
+| Interview done, plan not proposed | Press Propose cover |
+| A plan that fails differently than the recorded one | The findings of that plan, in its own words |
+| A plan that passes | Nothing to fix; go on to the approval |
+| Plan already approved | "Already approved"; the cover and approval steps open Mahmud Hasan's leave, which shows the same checks |
+| Farhana's change already decided, leave closed | The handover is closed; the record is read in "While Farhana was away" and the Audit log |
+| A change waiting | Decide it first (the jump refuses while one waits) |
+| Return Guard already resolved or leave closed | Said plainly, with the record to read |
+| Another visitor acts during the tour | The bar updates within a few seconds |
+
+A step that cannot be done again says so and offers the record instead. To replay the whole story, HR presses "Reset demo data" on the Leaves page; that deletes every leave, so it is a human decision and the tour never does it. "Back to step 1" at the end moves only the tour; it does not restore data. Starting `demo.ps1` always begins from fresh data.
+
+## Timing
+
+The tour is eight steps with several recorded AI replies, a few decisions and four account switches. **Nobody has timed a person walking it, so it is not a 90-second tour and is not described as one.** Time a real walkthrough before quoting a length; log it here:
+
+| Date | Walker (first time, or rehearsed) | Mode | Minutes |
+|---|---|---|---|
+| | | | |
+
+### A short sequence for the presenter
+
+For the three-minute pitch, about one minute of live demonstration. These are planned time boxes, not measurements. Start `demo.ps1` fresh, open two browser windows signed in as Rafiq Ahmed and Farhana Islam before going on stage, and do not use the tour (it switches accounts, which costs time):
+
+1. Rafiq, Farhana's leave, During leave. Ask `When is the monthly payroll run?` and read the source (about 15 s). Ask `What is the office wifi password?` and show the refusal (5 s).
+2. Report `Bank reconciliation, operating account: it is now done in the new bank portal.` Show the card naming the duty and what approving does (about 15 s). Then reject every waiting change, Arman's seeded one included, because the jump refuses while one waits (about 10 s).
+3. At return: **Jump to the return day (demo)**. Show the Return Guard: then, now, held by, who must decide (about 15 s).
+4. Farhana's window: **Return it to me**. The guard turns green (about 10 s).
+
+Say once, in your own words, that the replies are prepared. Do not describe the Bangla as validated.
 
 ## Steps
 

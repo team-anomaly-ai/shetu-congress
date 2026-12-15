@@ -3,13 +3,10 @@
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 import { Panel } from "@/components/shared";
-import type { LeaveDetail, ReturnItem as Item, ReturnView } from "@/lib/api/client";
+import type { LeaveDetail, ReturnView } from "@/lib/api/client";
+import { needsAnswer } from "@/lib/return-guard";
 
 import { ReturnItemRow } from "./return-item";
-
-/** A duty that differs from what the employee had and has not been agreed by them (rule R8). */
-export const needsAnswer = (i: Item) =>
-  (i.outcome !== "returns" || Boolean(i.phase_until)) && i.employee_agreed !== true;
 
 /**
  * The Return Guard as the main thing on the screen when it stops the leave closing: for each duty
