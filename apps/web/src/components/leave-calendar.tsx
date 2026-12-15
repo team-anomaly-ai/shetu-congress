@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import Link from "next/link";
+import { useLayoutEffect, useRef } from "react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/format";
@@ -51,10 +52,27 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
   );
   const cols = { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` };
   const sorted = [...rows].sort((a, b) => a.leave.starts_on.localeCompare(b.leave.starts_on));
+  const todayPct = pos(today);
+
+  // On a narrow screen only part of the timeline fits. It opens with today in the middle of what
+  // can be seen, not at the earliest month. The name column on the left stays pinned (11rem).
+  const scroller = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    const body = inner.current;
+    if (!box || !body) return;
+    const name = parseFloat(getComputedStyle(document.documentElement).fontSize) * 11;
+    const overflow = body.scrollWidth - box.clientWidth;
+    if (overflow <= 0) return;
+    const track = body.scrollWidth - name;
+    const visible = box.clientWidth - name;
+    box.scrollLeft = Math.max(0, Math.min(overflow, (todayPct / 100) * track - visible / 2));
+  }, [todayPct, count]);
 
   return (
-    <div className="scroll-pl-44 overflow-x-auto rounded-b-xl">
-      <div className="min-w-[48rem]">
+    <div ref={scroller} className="scroll-pl-44 overflow-x-auto rounded-b-xl">
+      <div ref={inner} className="min-w-[48rem]">
         <div className="grid grid-cols-[11rem_minmax(0,1fr)] border-b">
           <div className="sticky left-0 z-10 bg-white" />
           <div className="relative grid text-2xs font-medium text-muted-foreground" style={cols}>
@@ -139,7 +157,7 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
           <div className="relative h-0">
             <span
               className="pointer-events-none absolute bottom-0 w-px bg-crimson"
-              style={{ left: `${pos(today)}%`, height: `${sorted.length * 44 + 33}px` }}
+              style={{ left: `${todayPct}%`, height: `${sorted.length * 44 + 33}px` }}
               aria-hidden
             >
               <span className="absolute top-0 left-1/2 -translate-x-1/2 bg-white px-1 pt-1.5 text-xs font-bold text-crimson">

@@ -4,10 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useState } from "react";
 
-import { Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
+import { Badge, Button, Empty, ErrorNote, Panel, PanelHeader, Why } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { api, type ChangeRequest, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
 import { useDraft } from "@/lib/draft";
+import { formatDate } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
 import { AskHandover } from "./ask-handover";
@@ -143,7 +144,12 @@ export function DuringStage({
                     </option>
                   ))}
                 </Choice>
-                <Button type="submit" busy={report.isPending} disabled={text.trim().length < 3}>
+                <Button
+                  type="submit"
+                  busy={report.isPending}
+                  disabled={text.trim().length < 3}
+                  why="Write a few words about the change first."
+                >
                   Report a change
                 </Button>
               </form>
@@ -178,9 +184,15 @@ export function DuringStage({
                 variant="secondary"
                 busy={moveEnd.isPending}
                 disabled={!end || end === leave.ends_on}
+                why="Pick a different last day first."
               >
                 Change the last day
               </Button>
+              {(!end || end === leave.ends_on) && (
+                <Why>
+                  The last day is already {formatDate(leave.ends_on)}. Pick another date to change it.
+                </Why>
+              )}
               <ErrorNote message={moveEnd.error?.message} />
             </form>
           </Panel>

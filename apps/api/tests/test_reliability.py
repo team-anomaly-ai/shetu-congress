@@ -253,7 +253,8 @@ def test_every_ai_step_in_the_demo_script_has_its_prepared_reply(offline) -> Non
         assert r["parsed"]["duty_title"].startswith(duty) and r["blocker"] is None, r
 
     r = offline.post("/api/v1/leaves/leave-imran/return/explain", headers=imran)
-    assert r.status_code == 200 and "Jannat" in r.json()["summary_en"], r.text
+    said = r.json()["summary_en"]
+    assert r.status_code == 200 and "Jannat" in said and "5th" in said, r.text
 
     offline.post(f"{leave}/interview/start", headers=nusrat)
     said = {"text": "protimash er 10 tarikh er age Donor A er expense reconcile kori"}

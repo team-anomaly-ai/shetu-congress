@@ -148,6 +148,7 @@ export function ChangeCard({
               size="sm"
               busy={decide.isPending}
               disabled={!!change.blocker}
+              why={change.blocker ?? undefined}
               onClick={() => decide.mutate(true)}
             >
               {APPROVE[change.effect]}

@@ -38,14 +38,27 @@ type ButtonProps = Omit<ComponentProps<typeof UIButton>, "variant" | "size"> & {
   variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md";
   busy?: boolean;
+  /** Why the button is disabled. It becomes the button's title: shown on hover and read out as its
+   * description. Put visible text beside it too where the reason matters (the Why component). */
+  why?: string;
 };
 
 const VARIANT = { primary: "default", secondary: "outline", ghost: "ghost" } as const;
 
-export function Button({ variant = "primary", size = "md", busy, disabled, children, ...rest }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  size = "md",
+  busy,
+  disabled,
+  why,
+  children,
+  ...rest
+}: ButtonProps) {
+  const explained = Boolean(disabled && why);
   return (
     <UIButton
       {...rest}
+      title={explained ? why : rest.title}
       variant={VARIANT[variant]}
       size={size === "md" ? "lg" : "sm"}
       disabled={disabled || busy}
@@ -53,6 +66,15 @@ export function Button({ variant = "primary", size = "md", busy, disabled, child
       {busy && <Loader2 className="animate-spin" aria-hidden />}
       {children}
     </UIButton>
+  );
+}
+
+/** The reason an action is unavailable, in words, next to the action. */
+export function Why({ children }: { children: ReactNode }) {
+  return (
+    <p role="note" className="text-xs text-muted-foreground">
+      {children}
+    </p>
   );
 }
 

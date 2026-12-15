@@ -504,3 +504,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** A prepared reply now needs the exact sentence of `docs/demo.md`; a typo gets "no prepared reply" in the offline demonstration.
 - **Next person, start here:** `apps/api/tests/test_change_resolution.py` (end of file) and `apps/api/tests/test_reliability.py`.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : the judge experience (phase 4)
+
+- **Did:** On `feat/judge-experience`, on top of `feat/demo-reliability`. A 90-second guided tour over the real screens (`lib/tour.ts`, `components/tour.tsx`): eight steps, account switching, "Type it for me", hide, Escape, survives a reload. A Return Guard panel at the top of the return stage shows each waiting duty as Then / Now / Held by with the decision needed (`components/leave/return-guard.tsx`), or a green "nothing is waiting". Disabled buttons say why (`why` on `Button`, `Why` note). The phone calendar opens with today in view. Imran's seed now carries the 5th-not-1st change into his return note, the prepared explanation and a test. The cover plan shows each assignment's dates, so an extension is told apart from the first row. Browser tests for all of it, including 1280x720, 1366x768 and 1920x1080.
+- **Left unfinished:** Pull request for review; not merged, not deployed. The deployed demo keeps the old Imran note until HR presses "Reset demo data". Phase 5 (evaluation, latency and cost, pitch, questions) is not started.
+- **Stubbed or fake:** The tour uses prepared replies and says so in the header; nothing in it is live AI. The Bangla of the prepared explanations is not validated by a Bangla reader.
+- **Broken or risky:** The tour signs in with the public demo password, so it works only where the demo accounts exist.
+- **Next person, start here:** `apps/web/src/lib/tour.ts` and the Return Guard test in `apps/web/e2e/shetu.spec.ts`.
+- **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db` (the seed changed).

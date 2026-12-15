@@ -13,6 +13,10 @@ For Congress Day, when the network or a model service cannot be relied on. Every
 
 Every start deletes `apps/api/demo.db` and builds the synthetic data again. The dates are counted from today, so the story reads correctly on any day. Sign in with the password shown on the sign-in page.
 
+## The guided tour (90 seconds)
+
+On the sign-in page, "Take the 90-second guided tour" (also in the sidebar) walks eight steps over the real screens: the overview, the interview, an overloaded colleague, the independent approval, a cited answer, a change report, the Return Guard and the employee's decision. A bar under the header says who you are and what to do next; "Continue as X" switches the demo account, "Type it for me" fills in the exact prepared sentence, Escape or "End tour" leaves. The tour is not a separate front end: it drives the same screens, rules and prepared replies as the steps below, on the same synthetic data. Every reply in it is a prepared reply and the header says so.
+
 ## Steps
 
 Type the sentences exactly. A different one gets a clear "no prepared reply" message instead of an invented answer.
@@ -32,7 +36,7 @@ Ask the questions before approving anything, because an approval changes what th
 
 ### 2. Coming back: Imran
 
-Sign in as **Imran Kabir**, open the leave at **At return**, press **Explain**.
+Sign in as **Imran Kabir**, open the leave at **At return**, press **Explain**. His duty "Sub-grantee expense checks" stays with Jannat (agreed), and the note says what changed while he was away: sub-grantee offices now send their sheets on the 5th, not the 1st. The explanation repeats that. (A deployed demo shows this only after HR presses "Reset demo data".)
 
 ### 3. The whole life of a leave: Nusrat
 

@@ -34,12 +34,15 @@ export function ReturnItemRow({
   isManager,
   isEmployee,
   onDone,
+  guard = false,
 }: {
   item: ReturnItem;
   leave: LeaveDetail;
   isManager: boolean;
   isEmployee: boolean;
   onDone: () => void;
+  /** Shown inside the Return Guard: then, now and who holds it, then the decision. */
+  guard?: boolean;
 }) {
   const first = leave.employee.name.split(" ")[0];
   const names = new Map(leave.team.map((p) => [p.id, p.name]));
@@ -97,37 +100,92 @@ export function ReturnItemRow({
     setForm("propose");
   };
 
+  const decision =
+    item.outcome === "stays_with_cover"
+      ? `Agree that it stays with ${names.get(item.holder_id ?? "") ?? "the colleague"}, or take it back.`
+      : item.phase_until
+        ? `Agree to the later date, or take it back from day one.`
+        : `Agree to the change, or say what is wrong.`;
+
   return (
-    <li className={clsx("grid gap-2 px-5 py-4", (waiting || disputed) && "bg-blush/60")}>
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 basis-full text-[14px] font-bold sm:flex-1">{item.duty_title}</h3>
-        {item.holder_id && (
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Avatar name={names.get(item.holder_id) ?? "?"} size="sm" />
-            {names.get(item.holder_id)}
-          </span>
-        )}
-        <Badge tone={item.phase_until ? "gold" : tag.tone}>
-          {item.phase_until ? `Back on ${formatDate(item.phase_until)}` : tag.label}
-        </Badge>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {item.note}
-        {held && ` Covered by ${held}, ${item.hours_per_week} h/wk.`}
-      </p>
-      {waiting && (
-        <p className="text-xs font-bold text-crimson-ink">
-          {item.outcome === "stays_with_cover"
-            ? `R8: moved for good without ${first}’s agreement. The leave cannot close until ${first} decides.`
-            : `Waiting for ${first}’s answer. The leave cannot close until ${first} decides.`}
-        </p>
+    <li className={clsx("grid gap-2 px-5 py-4", !guard && (waiting || disputed) && "bg-blush/60")}>
+      {guard ? (
+        <>
+          <h3 className="text-[15px] font-bold">{item.duty_title}</h3>
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">Then</dt>
+              <dd className="mt-0.5 text-[13px] leading-snug">
+                {first} did this before the leave.
+                {held && ` Covered meanwhile by ${held}, ${item.hours_per_week} h/wk.`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">Now</dt>
+              <dd className="mt-0.5 text-[13px] leading-snug font-semibold">
+                {item.phase_until
+                  ? `Comes back to ${first} on ${formatDate(item.phase_until)}.`
+                  : item.outcome === "stays_with_cover"
+                    ? "Stays with a colleague after the leave."
+                    : tag.label + "."}{" "}
+                <span className="font-normal">{item.note}</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">Held by</dt>
+              <dd className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold">
+                {item.holder_id ? (
+                  <>
+                    <Avatar name={names.get(item.holder_id) ?? "?"} size="sm" />
+                    {names.get(item.holder_id)}
+                  </>
+                ) : (
+                  `${first}, from the first day back`
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p className="text-[13px] font-bold text-crimson-ink">
+            {disputed
+              ? `${first} disputes this: ${item.employee_note}`
+              : item.outcome === "stays_with_cover"
+                ? `${first} has not agreed. Decision needed: ${decision}`
+                : `${first} has not answered. Decision needed: ${decision}`}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="min-w-0 basis-full text-[14px] font-bold sm:flex-1">{item.duty_title}</h3>
+            {item.holder_id && (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Avatar name={names.get(item.holder_id) ?? "?"} size="sm" />
+                {names.get(item.holder_id)}
+              </span>
+            )}
+            <Badge tone={item.phase_until ? "gold" : tag.tone}>
+              {item.phase_until ? `Back on ${formatDate(item.phase_until)}` : tag.label}
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {item.note}
+            {held && ` Covered by ${held}, ${item.hours_per_week} h/wk.`}
+          </p>
+          {waiting && (
+            <p className="text-xs font-bold text-crimson-ink">
+              {item.outcome === "stays_with_cover"
+                ? `R8: moved for good without ${first}’s agreement. The leave cannot close until ${first} decides.`
+                : `Waiting for ${first}’s answer. The leave cannot close until ${first} decides.`}
+            </p>
+          )}
+          {disputed && (
+            <p className="text-xs font-bold text-crimson-ink">
+              {first} disputes this: {item.employee_note}
+            </p>
+          )}
+          {differs && item.employee_agreed && <p className="text-xs font-semibold">{first} agreed.</p>}
+        </>
       )}
-      {disputed && (
-        <p className="text-xs font-bold text-crimson-ink">
-          {first} disputes this: {item.employee_note}
-        </p>
-      )}
-      {differs && item.employee_agreed && <p className="text-xs font-semibold">{first} agreed.</p>}
 
       {open && form === null && (
         <div className="flex flex-wrap gap-2">

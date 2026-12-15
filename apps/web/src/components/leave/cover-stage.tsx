@@ -170,6 +170,7 @@ export function CoverStage({
                 onClick={() => propose.mutate(undefined)}
                 busy={propose.isPending}
                 disabled={!leave.duties.length}
+                why="The employee needs to map a duty first."
                 aria-describedby="plan-reason"
               >
                 {hasPlan ? (
@@ -187,6 +188,7 @@ export function CoverStage({
                 className="plan-approval"
                 aria-describedby="plan-reason"
                 disabled={locked}
+                why={reason}
                 busy={approve.isPending}
                 onClick={() =>
                   approve.mutate(undefined, {
@@ -404,6 +406,10 @@ export function CoverStage({
                             <h4 className="text-[15px] font-bold">{duty?.title ?? "Duty"}</h4>
                             <p className="mt-1 text-ink-2 first-letter:uppercase">
                               {duty?.frequency} · {duty?.hours_per_week} h/wk
+                            </p>
+                            {/* An extension is a second row for the same duty; the dates tell the rows apart. */}
+                            <p className="mt-1 text-ink-2">
+                              {formatDate(a.starts_on)} to {formatDate(a.ends_on)}
                             </p>
                             {duty && (
                               <SigningAmount

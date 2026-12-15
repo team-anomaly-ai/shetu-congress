@@ -10,6 +10,7 @@ import { useLeaveAction } from "@/lib/leave";
 
 import { ReturnFit } from "./return-fit";
 import { ReturnItemRow } from "./return-item";
+import { ReturnGuard, needsAnswer } from "./return-guard";
 import { RulesInspector } from "./rules-inspector";
 import { WhileAway } from "./while-away";
 
@@ -41,6 +42,8 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
   );
 
   const items = view?.items ?? [];
+  // A duty waiting for the employee is shown in the Return Guard above, so it is not listed twice.
+  const listed = items.filter((i) => !needsAnswer(i));
   const canOpen = Boolean(view && !view.open_problem);
   const jump = (
     <Button variant="secondary" onClick={() => forward.mutate()} busy={forward.isPending}>
@@ -52,6 +55,16 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.95fr)_minmax(18rem,1fr)] [&>*]:min-w-0">
       <div className="grid content-start gap-5">
+        {view && (
+          <ReturnGuard
+            leave={leave}
+            view={view}
+            isManager={isManager}
+            isEmployee={isEmployee}
+            onDone={refresh}
+          />
+        )}
+
         <WhileAway leave={leave} me={me} />
 
         <Panel>
@@ -79,9 +92,13 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
                 </div>
               )}
             </Empty>
+          ) : listed.length === 0 ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground">
+              Every duty is waiting in the Return Guard above.
+            </p>
           ) : (
             <ul className="divide-y divide-line">
-              {items.map((i) => (
+              {listed.map((i) => (
                 <ReturnItemRow
                   key={i.id}
                   item={i}

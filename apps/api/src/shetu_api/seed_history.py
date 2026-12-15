@@ -297,6 +297,10 @@ def seed_history(session: Session) -> None:
             ),
         ],
     )
+    # The sub-grantee expense checks stay with Jannat, and Imran agreed. A change to how they are
+    # done was approved during the leave (below), so the return comparison carries it, as it would
+    # if the return check had been opened from the records.
+    moved = "Sub-grantee offices now send their expense sheets on the 5th, not the 1st."
     for i, duty in enumerate(imran):
         session.add(
             ReturnItem(
@@ -304,12 +308,11 @@ def seed_history(session: Session) -> None:
                 duty_id=duty.id,
                 outcome=ReturnOutcome.STAYS_WITH_COVER if i == 2 else ReturnOutcome.RETURNS,
                 holder_id="jannat" if i == 2 else None,
-                note="Imran agreed this stays with Jannat." if i == 2 else UNCHANGED,
+                note=f"Imran agreed this stays with Jannat. {moved}" if i == 2 else UNCHANGED,
                 employee_agreed=True,
             )
         )
     _audit(session, "leave-imran", "rafiq", "cover.approved", 85)
-    moved = "Sub-grantee offices now send their expense sheets on the 5th, not the 1st."
     session.add(
         ChangeRequest(
             leave_id="leave-imran",
