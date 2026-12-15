@@ -64,6 +64,16 @@ def holders(duty: Duty, start: date) -> set[str]:
     return {a.cover_person_id for a in duty.assignments if a.cover_person_id and a.ends_on >= start}
 
 
+def affected_person(duty: Duty, parsed: Mapping[str, Any], start: date) -> str | None:
+    """The colleague a cover_unavailable report is about. The one named, or else the only person
+    who holds the duty from that day; None when it could be more than one."""
+    named = parsed.get("person_id")
+    if named:
+        return str(named)
+    holding = holders(duty, start)
+    return next(iter(holding)) if len(holding) == 1 else None
+
+
 def blocker(
     leave: Leave, parsed: Mapping[str, Any], today: date, names: Mapping[str, str]
 ) -> str | None:
@@ -75,6 +85,11 @@ def blocker(
         return None
     duty = next((d for d in leave.duties if d.id == parsed.get("duty_id")), None)
     if duty is None:
+        if parsed.get("duty_moved"):
+            return (
+                "The plan for this responsibility changed while the report was being read. Choose "
+                "it again, or mark it as a general note."
+            )
         return "Choose the responsibility this is about, or mark it as a general note."
     if kind != "cover_unavailable":
         return None
