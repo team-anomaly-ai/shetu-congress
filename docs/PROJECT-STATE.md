@@ -2,7 +2,7 @@
 
 The first file every person and every AI assistant reads. If it disagrees with the code or with `origin/main`, the code wins: fix this file.
 
-Last updated: 2026-12-14 (Ahmad).
+Last updated: 2026-12-15 (Ahmad).
 
 A readable copy of this status for the team lives in the team's shared document. This file is the source of truth for AI assistants; when you change a task here, tell the member so the shared document can follow.
 
@@ -35,7 +35,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return: "While you were away" from the records, the return check and a lighter start (R11). The manager opens it in the last days of the leave and proposes what happens to each duty; the employee agrees, takes it back or disputes it; cover, changes and the last day stay open until the leave closes, and it cannot close until everything is settled and the employee is due back.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: 245 API tests and 33 browser tests passed locally on 15 Dec; 28 more API tests need PostgreSQL and run in CI. CI runs on every push.
+- Quality: on 15 Dec CI ran 273 API tests (none skipped; 28 of them need PostgreSQL) and 33 browser tests. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -106,6 +106,16 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 
 ## Known gaps
 
+- On the live model a typed change report may not be linked to a duty: two of two reports on 15 Dec were read as "Duty changed" with no duty, so approving them moves nothing and they do not reach the return check. Likely cause, not confirmed: `duty_ref`, `person_id` and `effective_from` are optional in `ParsedChange`. Fix this first. The seeded changes are linked and unaffected.
+- The audit page shows raw action names as headings for some events (`return.opened`, `return.proposed`, `return.dispute`, `leave.end_changed`, `demo.jumped`), and calls every agreement "Duty stays with cover", also when the duty returns changed.
+- One live cover reason used a gendered pronoun for a colleague; the planner prompt should ask for the name or "they".
+- The server's day is UTC, so a leave is due back from 06:00 in Dhaka. There is no organization time zone.
+- Saving spare hours locks the colleague, not the leave, unlike other plan edits.
+- A newly reported duty or date change is recorded only; the manager is not led to the next step.
+- A written duty's quote is checked to exist, not to support that duty.
+- When a colleague's new leave conflicts with cover they already hold, rule R5 shows it on that plan, but nobody is told.
+- A signing limit cannot be revised after the plan is approved.
+- No screen says whether an AI reply was live or recorded.
 - No real interviews yet (E2). The evaluation (D1) is on synthetic employees only, and its matches have not been checked by a person.
 - Local models were measured (D1) and are much weaker than the hosted one; none has been used in the demo (D5).
 - The pitch video shows the old design (S3).

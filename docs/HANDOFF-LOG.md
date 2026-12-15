@@ -468,3 +468,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The server's day is UTC, so "due back" starts at 06:00 in Dhaka. A signing amount cannot change after the plan is approved.
 - **Next person, start here:** "The last days of a leave" in `docs/architecture.md`, then `apps/api/tests/test_last_days.py`.
 - **Setup to refresh:** delete your local `apps/api/shetu.db` and `apps/api/e2e.db` (the migration has one more column).
+
+### 2026-12-15: Ahmad Maruf Hossain : pull request 28 released and checked live
+
+- **Did:** Merged pull request 28 into `main` (`878e617`); CI on `main` passed. The migration ran and the new API was serving about 90 seconds after the push. Checked on the live app with synthetic data: health and database; sign-in for five demo accounts; cover proposal, a manual reassignment, capacity rules, maker-checker and approval; the return check opened without the demo jump; early close blocked in the page; dispute, new proposal and agreement; an extension that needed spare hours and HR's approval; an early return and close; the demo jump and Return Guard on a simulated day; closing Imran's sample leave; the audit log.
+- **Not checked live:** the server's own refusal of an early close (the button is disabled; a test covers it), an approved change reaching the return check (see below), a wrong password, a cover colleague's link, the interview and "Ask the handover".
+- **Broken or risky:** typed change reports may not be linked to a duty on the live model. This and smaller findings are under "Known gaps" in `docs/PROJECT-STATE.md`.
+- **Left unfinished:** the live demo still holds the changes from these checks (three closed leaves). HR resets it: sign in as `farzana`, Leaves, "Reset demo data".
+- **Next person, start here:** `ParsedChange` in `apps/api/src/shetu_api/ai/schemas.py` and `ai/prompts/change_parser.md`.
+- **Setup to refresh:** none.
