@@ -10,6 +10,9 @@ Providers share one method: generate(task, system, prompt, schema) -> validated 
 import hashlib
 import json
 import re
+import time
+from contextvars import ContextVar
+from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
@@ -31,6 +34,41 @@ class AIError(RuntimeError):
     """The model could not produce a valid reply."""
 
 
+@dataclass(frozen=True)
+class Answered:
+    """Who wrote a reply. backup: not the first provider in the chain."""
+
+    provider: str
+    backup: bool = False
+
+
+# A request puts a list here and finds in it who answered, so the screen can say so.
+ANSWERS: ContextVar[list[Answered] | None] = ContextVar("ai_answers", default=None)
+_DEADLINE: ContextVar[float | None] = ContextVar("ai_deadline", default=None)
+_ANSWERED: ContextVar[Answered | None] = ContextVar("ai_answered", default=None)
+# A provider is not asked with less time than this left.
+MIN_CALL_SECONDS = 3.0
+
+
+def _allowed(timeout: float) -> float:
+    """How long this call may take: its own limit, or less if the whole step is nearly out."""
+    deadline = _DEADLINE.get()
+    return timeout if deadline is None else max(1.0, min(timeout, deadline - time.monotonic()))
+
+
+def _out_of_time() -> bool:
+    deadline = _DEADLINE.get()
+    return deadline is not None and deadline - time.monotonic() < MIN_CALL_SECONDS
+
+
+# Hangul, kana and Chinese characters: our users write Bangla, English or Banglish.
+_FOREIGN = re.compile("[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u3400-\u9fff\uac00-\ud7af]")
+
+
+class StrayScriptError(ValueError):
+    """A live model slipped a character from another script into its reply. Ask again."""
+
+
 class Provider(Protocol):
     name: str
 
@@ -44,9 +82,11 @@ def _key(task: str, system: str, prompt: str) -> str:
 class GeminiProvider:
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(self, api_key: str, model: str, timeout: float = 20) -> None:
         from google import genai
         from google.genai import types
+
+        self._timeout = timeout
 
         # Fail fast instead of hanging when the service is overloaded; the fallback takes over.
         self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=45_000))
@@ -63,6 +103,7 @@ class GeminiProvider:
                 response_mime_type="application/json",
                 response_schema=schema,
                 temperature=0.3,
+                http_options=types.HttpOptions(timeout=int(_allowed(self._timeout) * 1000)),
             ),
         )
         if isinstance(response.parsed, schema):
@@ -73,10 +114,12 @@ class GeminiProvider:
 class AnthropicProvider:
     name = "anthropic"
 
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(self, api_key: str, model: str, timeout: float = 20) -> None:
         import anthropic
 
-        self._client = anthropic.Anthropic(api_key=api_key)
+        # No retries inside the SDK: the next provider is the retry, and waiting counts.
+        self._client = anthropic.Anthropic(api_key=api_key, max_retries=0)
+        self._timeout = timeout
         self._model = model
 
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
@@ -86,6 +129,7 @@ class AnthropicProvider:
             system=system,
             messages=[{"role": "user", "content": prompt}],
             output_format=schema,
+            timeout=_allowed(self._timeout),
         )
         usage = getattr(response, "usage", None)
         if usage is not None:  # running total, so a paid run can be watched against its budget
@@ -115,11 +159,14 @@ class OpenAICompatibleProvider:
     servers that do not support schemas. The schema is also stated in the system prompt, which
     keeps small models on track."""
 
-    def __init__(self, name: str, base_url: str, api_key: str, model: str) -> None:
+    def __init__(
+        self, name: str, base_url: str, api_key: str, model: str, timeout: float = 20
+    ) -> None:
         from openai import OpenAI
 
         self.name = name
-        self._client = OpenAI(base_url=base_url, api_key=api_key, timeout=120)
+        self._client = OpenAI(base_url=base_url, api_key=api_key, max_retries=0)
+        self._timeout = timeout
         self._model = model
         self._schema_mode = True
         # AI NOTE: Qwen3 models "think" at length before answering, which makes a 4B model on a
@@ -178,6 +225,7 @@ class OpenAICompatibleProvider:
             temperature=0.3,
             response_format=cast(Any, response_format),
             extra_body=self._extra,
+            timeout=_allowed(self._timeout),
         )
         return response.choices[0].message.content or ""
 
@@ -205,21 +253,37 @@ def _bad_reply(error: Exception) -> bool:
     return "failed to validate" in str(error).lower()
 
 
+# Tasks whose one general default would read as a real answer to anything it was asked.
+NO_GENERAL_REPLY = {"answer_handover", "explain_return", "parse_change"}
+
+
 class ReplayProvider:
-    """Serves fixtures/replay/<task>/<key>.json, falling back to <task>/default.json."""
+    """Serves a prepared reply: <task>/<key>.json for that exact prompt, else an entry of
+    <task>/scripted.json whose words are all in the prompt, else <task>/default.json.
+    strict (the offline demonstration): no general default for tasks that answer a question."""
 
     name = "replay"
 
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, strict: bool = False) -> None:
         self._dir = directory
+        self._strict = strict
 
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         exact = self._dir / task / f"{_key(task, system, prompt)}.json"
+        if exact.exists():
+            return schema.model_validate_json(exact.read_text(encoding="utf-8"))
+        scripted = self._dir / task / "scripted.json"
+        if scripted.exists():
+            for entry in json.loads(scripted.read_text(encoding="utf-8"))["replies"]:
+                if all(words in prompt for words in entry["when"]):
+                    return schema.model_validate(entry["reply"])
         fallback = self._dir / task / "default.json"
-        path = exact if exact.exists() else fallback
-        if not path.exists():
-            raise AIError(f"{task}: no recorded reply at {exact.name} or default.json")
-        return schema.model_validate_json(path.read_text(encoding="utf-8"))
+        if not fallback.exists() or (self._strict and task in NO_GENERAL_REPLY):
+            raise AIError(
+                f"{task}: the offline demonstration has no prepared reply for this. "
+                "It answers the steps in docs/demo.md."
+            )
+        return schema.model_validate_json(fallback.read_text(encoding="utf-8"))
 
 
 class RecordingProvider:
@@ -246,25 +310,52 @@ class HouseRules:
 
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         rules = (resources.files("shetu_api.ai") / "prompts" / "house_rules.md").read_text("utf-8")
-        return self._inner.generate(
+        result = self._inner.generate(
             task=task, system=f"{system}\n\n{rules}", prompt=prompt, schema=schema
         )
+        # Seen for real: a Korean syllable in the middle of a Bangla explanation. A name written
+        # that way in the input is not stray.
+        if stray := set(_FOREIGN.findall(result.model_dump_json())) - set(prompt):
+            raise StrayScriptError(f"{task}: unexpected characters in the reply: {sorted(stray)}")
+        return result
 
 
 class Gateway:
-    def __init__(self, provider: Provider) -> None:
+    def __init__(self, provider: Provider, total_seconds: float | None = None) -> None:
         self.provider = provider
+        self._total = total_seconds
 
     def run(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
+        started = time.monotonic()
+        deadline = _DEADLINE.set(started + self._total if self._total else None)
+        answered = _ANSWERED.set(None)
+        try:
+            result = self._attempts(task=task, system=system, prompt=prompt, schema=schema)
+            who = _ANSWERED.get() or Answered(self.provider.name.removesuffix("+record"))
+            if (answers := ANSWERS.get()) is not None:
+                answers.append(who)
+            log.info(
+                "ai.call",
+                task=task,
+                provider=who.provider,
+                backup=who.backup,
+                seconds=round(time.monotonic() - started, 2),
+            )
+            return result
+        finally:
+            _ANSWERED.reset(answered)
+            _DEADLINE.reset(deadline)
+
+    def _attempts(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         last: Exception | None = None
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            if attempt > 1 and _out_of_time():
+                break
             try:
-                result = self.provider.generate(
+                return self.provider.generate(
                     task=task, system=system, prompt=prompt, schema=schema
                 )
-                log.info("ai.call", task=task, provider=self.provider.name, attempt=attempt)
-                return result
-            except (ValidationError, json.JSONDecodeError) as exc:
+            except (ValidationError, json.JSONDecodeError, StrayScriptError) as exc:
                 last = exc
                 log.warning("ai.invalid_reply", task=task, attempt=attempt, error=str(exc)[:300])
             except AIError:
@@ -279,16 +370,24 @@ def _single(name: str, settings: Settings) -> Provider:
     if name == "gemini":
         if not settings.gemini_api_key:
             raise AIError("SHETU_GEMINI_API_KEY is not set")
-        return GeminiProvider(settings.gemini_api_key, settings.gemini_model)
+        return GeminiProvider(
+            settings.gemini_api_key, settings.gemini_model, settings.ai_timeout_seconds
+        )
     if name == "anthropic":
         if not settings.anthropic_api_key:
             raise AIError("SHETU_ANTHROPIC_API_KEY is not set")
-        return AnthropicProvider(settings.anthropic_api_key, settings.anthropic_model)
+        return AnthropicProvider(
+            settings.anthropic_api_key, settings.anthropic_model, settings.ai_timeout_seconds
+        )
     if name == "groq":
         if not settings.groq_api_key:
             raise AIError("SHETU_GROQ_API_KEY is not set")
         return OpenAICompatibleProvider(
-            "groq", settings.groq_base_url, settings.groq_api_key, settings.groq_model
+            "groq",
+            settings.groq_base_url,
+            settings.groq_api_key,
+            settings.groq_model,
+            settings.ai_timeout_seconds,
         )
     if name == "openrouter":
         if not settings.openrouter_api_key:
@@ -298,12 +397,17 @@ def _single(name: str, settings: Settings) -> Provider:
             settings.openrouter_base_url,
             settings.openrouter_api_key,
             settings.openrouter_model,
+            settings.ai_timeout_seconds,
         )
     if name == "local":
         return OpenAICompatibleProvider(
-            "local", settings.local_base_url, settings.local_api_key, settings.local_model
+            "local",
+            settings.local_base_url,
+            settings.local_api_key,
+            settings.local_model,
+            settings.local_timeout_seconds,
         )
-    return ReplayProvider(settings.replay_dir)
+    return ReplayProvider(settings.replay_dir, settings.replay_strict)
 
 
 class FallbackProvider:
@@ -316,9 +420,14 @@ class FallbackProvider:
     def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
         last: Exception | None = None
         invalid: Exception | None = None
-        for provider in self._providers:
+        for i, provider in enumerate(self._providers):
+            if i and _out_of_time():
+                log.warning("ai.out_of_time", task=task, skipped=provider.name)
+                break
             try:
-                return provider.generate(task=task, system=system, prompt=prompt, schema=schema)
+                result = provider.generate(task=task, system=system, prompt=prompt, schema=schema)
+                _ANSWERED.set(Answered(provider.name, backup=i > 0))
+                return result
             except (ValidationError, json.JSONDecodeError) as exc:
                 invalid = exc  # an unusable reply: another model may read it properly
                 log.warning("ai.fallback", task=task, failed=provider.name, error=str(exc)[:200])
@@ -332,7 +441,7 @@ class FallbackProvider:
 
 def build_provider(settings: Settings) -> Provider:
     if settings.ai_provider == "replay":
-        return ReplayProvider(settings.replay_dir)
+        return ReplayProvider(settings.replay_dir, settings.replay_strict)
     names = [settings.ai_provider] + [
         n.strip()
         for n in settings.ai_fallback.split(",")
@@ -354,7 +463,10 @@ def build_provider(settings: Settings) -> Provider:
 
 @lru_cache
 def get_gateway() -> Gateway:
-    return Gateway(build_provider(get_settings()))
+    settings = get_settings()
+    # A model on the organization's own machine can take minutes and costs nothing to wait for.
+    total = None if settings.ai_provider == "local" else settings.ai_total_seconds
+    return Gateway(build_provider(settings), total)
 
 
 class Embedder:

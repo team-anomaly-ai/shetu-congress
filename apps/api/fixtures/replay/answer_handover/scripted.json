@@ -1,0 +1,35 @@
+{
+ "_note": "Prepared replies for the offline demonstration (docs/demo.md), not live AI. Taken from what the free Groq model answered to these inputs on 15 December 2026; a few wrong words were corrected by hand. An entry is used only when every string in 'when' is in the prompt.",
+ "replies": [
+  {
+   "when": [
+    "QUESTION:\nWhen is the monthly payroll run?",
+    "[P3] Role Map: Monthly payroll run:",
+    "[P4] Interview, answer 1:"
+   ],
+   "reply": {
+    "answerable": true,
+    "answer": "The monthly payroll run is done on the 25th of every month.",
+    "cited": [
+     "P3",
+     "P4"
+    ]
+   }
+  },
+  {
+   "when": [
+    "QUESTION:\nPayroll kobe run korte hoy?",
+    "[P2] Role Map: Monthly payroll run:",
+    "[P3] Interview, answer 1:"
+   ],
+   "reply": {
+    "answerable": true,
+    "answer": "Payroll protimash er 25 tarikh e run korte hoy. Ei kaj ta monthly basis e hoy ar about 5 ghonta lagte pare.",
+    "cited": [
+     "P2",
+     "P3"
+    ]
+   }
+  }
+ ]
+}

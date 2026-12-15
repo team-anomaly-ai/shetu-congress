@@ -38,6 +38,13 @@ class Settings(BaseSettings):
     # Comma-separated providers to try, in order, when the main one fails.
     ai_fallback: str = ""
     ai_record: bool = False
+    # One model call may take this long, and a whole step with its retry and backups this long.
+    ai_timeout_seconds: float = 20
+    ai_total_seconds: float = 45
+    local_timeout_seconds: float = 600
+    # For the offline demonstration: a question with no prepared reply fails instead of getting a
+    # general one.
+    replay_strict: bool = False
     replay_dir: Path = API_ROOT / "fixtures" / "replay"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash"

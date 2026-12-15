@@ -1,0 +1,31 @@
+{
+ "_note": "Prepared replies for the offline demonstration (docs/demo.md), not live AI. Taken from what the free Groq model answered to these inputs on 15 December 2026; a few wrong words were corrected by hand. An entry is used only when every string in 'when' is in the prompt.",
+ "replies": [
+  {
+   "when": [
+    "Bank reconciliation, operating account: it is now done in the new bank portal.",
+    "\"ref\": \"D2\", \"title\": \"Bank reconciliation, operating account\""
+   ],
+   "reply": {
+    "kind": "duty_changed",
+    "duty_ref": "D2",
+    "person_id": null,
+    "effective_from": null,
+    "summary": "The bank reconciliation for the operating account is now done in the new bank portal."
+   }
+  },
+  {
+   "when": [
+    "Advance settlement er form ta change hoyeche, notun form use korte hobe.",
+    "\"ref\": \"D3\", \"title\": \"Staff advance settlements\""
+   ],
+   "reply": {
+    "kind": "duty_changed",
+    "duty_ref": "D3",
+    "person_id": null,
+    "effective_from": null,
+    "summary": "The staff advance settlement process now requires using a new form."
+   }
+  }
+ ]
+}

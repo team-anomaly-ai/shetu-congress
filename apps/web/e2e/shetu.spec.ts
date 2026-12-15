@@ -684,3 +684,24 @@ test("a report that would move nothing is held until the manager corrects it", a
   await expect(events.getByText("Change corrected", { exact: true })).toBeVisible();
   await expect(events).not.toContainText(/return\.|change\.|leave\./);
 });
+
+test("replies prepared in advance are never shown as live, and unsent words survive a reload", async ({
+  page,
+}) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-farhana?stage=during");
+  await expect(page.getByRole("banner").getByText("Prepared replies, not live AI")).toBeVisible();
+  await page.getByLabel("What changed?").fill("Half a sentence about the bank");
+  await page.reload();
+  await expect(page.getByLabel("What changed?")).toHaveValue("Half a sentence about the bank");
+});
+
+test("a sleeping server is explained while the page waits", async ({ page }) => {
+  await page.route("**/api/v1/personas", async (route) => {
+    await new Promise((done) => setTimeout(done, 7_000));
+    await route.continue();
+  });
+  await page.goto("/sign-in");
+  await expect(page.getByText(/Starting the server/)).toBeVisible({ timeout: 7_000 });
+  await expect(page.getByText(/Starting the server/)).toHaveCount(0, { timeout: 10_000 });
+});

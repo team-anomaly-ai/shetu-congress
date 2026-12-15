@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from scalar_fastapi import AgentScalarConfig, get_scalar_api_reference
 
 from shetu_api import __version__
-from shetu_api.ai.gateway import AIError, get_gateway
+from shetu_api.ai.gateway import ANSWERS, AIError, Answered, get_gateway
 from shetu_api.config import get_settings
 from shetu_api.db import Base, get_engine, get_sessionmaker
 from shetu_api.health import Check, run_checks, uptime_seconds
@@ -118,7 +118,15 @@ def create_app() -> FastAPI:
     async def safe_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
         """SECURITY: a cover link carries its secret in the address, so it must not be cached or
         sent on as a referrer; no response may be sniffed or framed."""
-        response = await call_next(request)
+        answers: list[Answered] = []
+        asked = ANSWERS.set(answers)
+        try:
+            response = await call_next(request)
+        finally:
+            ANSWERS.reset(asked)
+        if answers:  # who wrote the reply, so that a prepared one is never taken for a live one
+            last = answers[-1]
+            response.headers["X-Shetu-AI"] = last.provider + ("; backup" if last.backup else "")
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
@@ -131,6 +139,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Shetu-AI"],
     )
 
     def health(checks: list[Check]) -> Health:

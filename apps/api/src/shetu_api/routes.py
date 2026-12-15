@@ -598,6 +598,8 @@ def get_return(leave_id: str, session: SessionDep, me: Me) -> ReturnView:
 def explain_return(leave_id: str, session: SessionDep, me: Me, gw: GatewayDep) -> ReturnExplanation:
     leave = _leave(session, leave_id)
     _employee(leave, me)
+    if not leave.return_items:  # with nothing to compare, a model says nothing changed
+        raise HTTPException(status.HTTP_409_CONFLICT, "There is no return check to explain yet.")
     people = services.names(session, leave)
     check_ai_quota(me.id)
     result: ReturnExplanation = _ai(

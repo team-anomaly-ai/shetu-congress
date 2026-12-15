@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Choice } from "@/components/leave/duty-choice";
 import { Button, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { api, unwrap } from "@/lib/api/client";
+import { useDraft } from "@/lib/draft";
 
 /** A cover colleague tells the manager something changed. No account: the signed link is enough. */
 export function CoverReport({
@@ -17,7 +18,7 @@ export function CoverReport({
   managerName: string;
   duties: { duty_id: string; title: string }[];
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft(`change.cover.${token.split(".").slice(0, 2).join(".")}`);
   const [about, setAbout] = useState("");
   const report = useMutation({
     mutationFn: (t: string) =>

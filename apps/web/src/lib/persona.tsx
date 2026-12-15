@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 
 import { api, type Person, setApiToken, unwrap } from "@/lib/api/client";
+import { clearDrafts } from "@/lib/draft";
 
 const KEY = "shetu.session";
 
@@ -46,6 +47,9 @@ type PersonaState = {
   people: Person[];
   me: Person | null;
   ready: boolean;
+  // The list of accounts could not be loaded, and how to ask for it again.
+  failed: boolean;
+  retry: () => void;
   choose: (username: string | null, password?: string) => Promise<void>;
 };
 
@@ -62,7 +66,11 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
   );
   setApiToken(token);
 
-  const { data: people = [] } = useQuery({
+  const {
+    data: people = [],
+    isError: failed,
+    refetch,
+  } = useQuery({
     queryKey: ["personas"],
     queryFn: () => unwrap(api.GET("/api/v1/personas")),
   });
@@ -77,6 +85,7 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
         );
         nextToken = session.token;
       }
+      clearDrafts(); // one person's unsent words are not the next person's
       setApiToken(nextToken);
       write(nextToken);
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "personas" });
@@ -85,8 +94,15 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ people, me: people.find((p) => p.id === id) ?? null, ready, choose }),
-    [people, id, ready, choose],
+    () => ({
+      people,
+      me: people.find((p) => p.id === id) ?? null,
+      ready,
+      failed,
+      retry: () => void refetch(),
+      choose,
+    }),
+    [people, id, ready, failed, refetch, choose],
   );
   return <PersonaContext.Provider value={value}>{children}</PersonaContext.Provider>;
 }

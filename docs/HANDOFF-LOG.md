@@ -486,3 +486,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** No migration. A change approved by an older client without `revision` is refused if the report was corrected.
 - **Next person, start here:** `apps/api/src/shetu_api/changes.py` and `apps/api/tests/test_change_resolution.py`.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : demonstration reliability and AI transparency
+
+- **Did:** On `feat/demo-reliability`, on top of `fix/change-report-resolution`. Model calls have a 20 s limit each and 45 s per step; providers are skipped when time is up; the API names who answered (`X-Shetu-AI`) and the header of the app shows "Prepared replies, not live AI" or the last provider. The web client waits at most 90 s, explains a sleeping server after 5 s, retries reads (not refusals, never writes), shows a retry button if the list of accounts cannot load, and keeps unsent text in the interview, change report and handover question. `demo.ps1` starts the whole app offline with prepared replies; `docs/demo.md` has the script and the recovery table; a test plays the script against strict replay. The explanation of a return is refused when there is no return yet (it said "nothing changed"). A stray Hangul, kana or Chinese character in a live reply is asked for again. The health page lists no backup in replay mode.
+- **Left unfinished:** Pull request for review. `demo.ps1` has not been run with the network off. The Bangla of the prepared replies was corrected by hand where the model made mistakes (for example quarterly written as four-monthly); a Bangla reader should read them.
+- **Stubbed or fake:** Prepared replies, by design and labelled. Imran's explanation does not mention the change to his sub-grantee duty because the seed data does not put it in his return items; see the judge experience work.
+- **Broken or risky:** `max_retries` is zero now, so a rate-limited Groq moves to the next provider at once.
+- **Next person, start here:** `apps/api/tests/test_reliability.py` and `docs/demo.md`.
+- **Setup to refresh:** none.
