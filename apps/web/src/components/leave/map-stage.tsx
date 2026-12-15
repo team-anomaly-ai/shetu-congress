@@ -8,6 +8,7 @@ import { Illustration } from "@/components/illustration";
 import { Badge, Button, Empty, ErrorNote, Panel, PanelHeader, type Tone } from "@/components/shared";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { api, type Duty, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
+import { useDraft } from "@/lib/draft";
 import { formatTaka } from "@/lib/format";
 import { useLeaveAction } from "@/lib/leave";
 
@@ -88,7 +89,7 @@ function LanguageSwitch({
 
 function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const isEmployee = me.id === leave.employee.id;
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft(`interview.${leave.id}.${me.id}`);
   const [max, setMax] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);

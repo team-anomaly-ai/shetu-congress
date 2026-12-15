@@ -1,0 +1,33 @@
+{
+ "_note": "Prepared replies for the offline demonstration (docs/demo.md), not live AI. Taken from what the free Groq model answered to these inputs on 15 December 2026; a few wrong words were corrected by hand. An entry is used only when every string in 'when' is in the prompt. The Bangla was reviewed by the AI assistant that edited it, for natural workplace wording and the same meaning as the records. It has not been validated by a Bangla reader on the team.",
+ "replies": [
+  {
+   "when": [
+    "EMPLOYEE: Imran Kabir",
+    "  \"duty\": \"Quarterly grant budget review\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Field visits to sub-grantee offices\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Donor portal submissions\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Sub-grantee expense checks\",\n  \"outcome\": \"stays_with_cover\",\n  \"holder\": \"Jannat Ferdous\",\n  \"note\": \"Imran agreed this stays with Jannat.\",\n  \"employee_agreed\": true"
+   ],
+   "reply": {
+    "summary_en": "Welcome back, Imran. Your duties for the quarterly grant budget review, field visits to sub-grantee offices, and donor portal submissions are returning to you exactly as agreed. The sub-grantee expense checks will remain with Jannat Ferdous, as you previously agreed. Everything matches your handover plan, so we can proceed with closing your leave.",
+    "summary_bn": "স্বাগতম, ইমরান। আপনার ত্রৈমাসিক অনুদান বাজেট পর্যালোচনা, সহযোগী সংস্থাগুলোর অফিসে মাঠ পরিদর্শন এবং ডোনার পোর্টালে জমা দেওয়ার দায়িত্ব যেমন ঠিক হয়েছিল, তেমনই আপনার কাছে ফিরে আসছে। সহযোগী সংস্থাগুলোর ব্যয় যাচাইয়ের দায়িত্ব জান্নাত ফেরদৌসের কাছেই থাকছে, এতে আপনি আগেই সম্মতি দিয়েছিলেন। সবকিছু আপনার হ্যান্ডওভার পরিকল্পনার সঙ্গে মিলে যাচ্ছে, তাই আপনার ছুটির প্রক্রিয়া সম্পন্ন করা যাবে।"
+   }
+  },
+  {
+   "when": [
+    "EMPLOYEE: Nusrat Jahan",
+    "  \"duty\": \"Bank relationship contact\",\n  \"outcome\": \"stays_with_cover\",\n  \"holder\": \"Karim Hossain\",\n  \"note\": \"Kept by the cover person. Nobody asked the employee.\",\n  \"employee_agreed\": null",
+    "  \"duty\": \"Petty cash approvals above Tk 20,000\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Monthly donor reconciliation (Donor A)\",\n  \"outcome\": \"changed\",\n  \"holder\": null,\n  \"note\": \"How this is done changed during the leave: a new reporting template.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Quarterly VAT and TDS certificates\",\n  \"outcome\": \"stays_with_cover\",\n  \"holder\": \"Karim Hossain\",\n  \"note\": \"The employee agreed in month 4 that this can stay.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Annual audit preparation folder\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true",
+    "  \"duty\": \"Payroll sheet check for junior colleague\",\n  \"outcome\": \"returns\",\n  \"holder\": null,\n  \"note\": \"Returns to the employee unchanged.\",\n  \"employee_agreed\": true"
+   ],
+   "reply": {
+    "summary_en": "Welcome back, Nusrat. Before we go further, I need to flag that the Bank relationship contact duty is staying with Karim Hossain, and nobody asked your agreement on this. We will not close your leave until you decide how you want to handle that. Everything else is settled: Petty cash approvals above Tk 20,000, the Annual audit preparation folder, and the Payroll sheet check for your junior colleague all return to you unchanged. The Monthly donor reconciliation for Donor A also returns to you, but please note the process changed while you were away to use a new reporting template. Finally, the Quarterly VAT and TDS certificates will stay with Karim Hossain, as you agreed in month 4.",
+    "summary_bn": "ফিরে আসায় স্বাগতম, নুসরাত। আরও এগোনোর আগে একটি বিষয় জানানো দরকার: ব্যাংকের সঙ্গে যোগাযোগের দায়িত্ব করিম হোসেনের কাছেই থাকছে, অথচ এ বিষয়ে আপনার সম্মতি নেওয়া হয়নি। আপনি এ নিয়ে সিদ্ধান্ত না নেওয়া পর্যন্ত আপনার ছুটির প্রক্রিয়া সম্পন্ন করা যাবে না। বাকি সবকিছু ঠিক আছে: ২০,০০০ টাকার বেশি পেটি ক্যাশ অনুমোদন, বার্ষিক অডিট প্রস্তুতির ফোল্ডার এবং জুনিয়র সহকর্মীর জন্য payroll শিট যাচাই, এই তিনটিই অপরিবর্তিত অবস্থায় আপনার কাছে ফিরে আসছে। ডোনার এ-এর মাসিক হিসাব সমন্বয়ের দায়িত্বও আপনার কাছে ফিরছে, তবে আপনার অনুপস্থিতিতে এটি করার পদ্ধতি বদলেছে: এখন একটি নতুন রিপোর্টিং টেমপ্লেট ব্যবহার করা হচ্ছে। শেষে, ত্রৈমাসিক ভ্যাট ও টিডিএস সার্টিফিকেট করিম হোসেনের কাছেই থাকবে, কারণ আপনি চতুর্থ মাসে এতে সম্মতি দিয়েছিলেন।"
+   }
+  }
+ ]
+}

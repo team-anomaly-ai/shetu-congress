@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ArchLogo } from "@/components/arch-logo";
 import { CoverReport } from "@/components/cover-report";
 import { AskPanel } from "@/components/leave/ask-handover";
+import { AiSource } from "@/components/server-status";
 import { Button, Panel, PanelHeader } from "@/components/shared";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap } from "@/lib/api/client";
@@ -125,7 +126,10 @@ function CoverView() {
               </ul>
             </Panel>
 
+            <AiSource />
+
             <AskPanel
+              draftKey={`ask.cover.${token.split(".").slice(0, 2).join(".")}`}
               employeeName={b.employee_name}
               sources="handover for your duties"
               example={`${b.duties[0]?.title} kobe korte hoy?`}

@@ -2,10 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { Quote } from "lucide-react";
-import { useState } from "react";
-
 import { Button, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { api, type LeaveDetail, type Schemas, unwrap } from "@/lib/api/client";
+import { useDraft } from "@/lib/draft";
 
 const KIND_LABEL: Record<string, string> = {
   duty: "Role Map",
@@ -17,6 +16,7 @@ const KIND_LABEL: Record<string, string> = {
 export function AskHandover({ leave }: { leave: LeaveDetail }) {
   return (
     <AskPanel
+      draftKey={`ask.${leave.id}`}
       employeeName={leave.employee.name}
       sources="Role Map, interview, job description and cover plan"
       ask={(q) =>
@@ -33,6 +33,7 @@ export function AskHandover({ leave }: { leave: LeaveDetail }) {
 
 /** The panel itself; `ask` decides which endpoint answers (signed-in or a cover link). */
 export function AskPanel({
+  draftKey,
   employeeName,
   ask: askFn,
   sources = "Role Map, interview and job description",
@@ -42,8 +43,9 @@ export function AskPanel({
   sources?: string;
   example?: string;
   ask: (question: string) => Promise<Schemas["HandoverReply"]>;
+  draftKey: string;
 }) {
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useDraft(draftKey);
   const first = employeeName.split(" ")[0];
   const ask = useMutation({ mutationFn: askFn });
   const reply = ask.data;

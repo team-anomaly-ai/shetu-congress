@@ -41,10 +41,10 @@ def run_checks(settings: Settings) -> list[Check]:
     except Exception as exc:
         checks.append(Check("Database", False, f"Unreachable: {type(exc).__name__}"))
 
+    # Prepared replies have no backup: the gateway ignores the list when it is the main provider.
+    backups = [] if settings.ai_provider == "replay" else settings.ai_fallback.split(",")
     chain = [settings.ai_provider] + [
-        p.strip()
-        for p in settings.ai_fallback.split(",")
-        if p.strip() and p.strip() != settings.ai_provider
+        p.strip() for p in backups if p.strip() and p.strip() != settings.ai_provider
     ]
     for i, provider in enumerate(chain):
         configured = _key_for(provider, settings)

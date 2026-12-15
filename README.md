@@ -234,7 +234,8 @@ The model does seven narrow jobs, called by ordinary code rather than an agent f
 - **Grounding.** "Said" duties must carry the employee's exact words and "documented" duties the line of the job description. R1 verifies that the words exist; whether they describe the duty is for the people who see them side by side.
 - **Cited or refused.** A handover answer must cite a passage that was really retrieved, or it is refused and recorded for the manager.
 - **References, not free text.** The planner refers to duties by short refs and to people by known ids; unknown ids are discarded.
-- **Automatic fallback.** If the main provider is overloaded, rate-limited or down, the gateway retries on the next one in `SHETU_AI_FALLBACK`, so a live demo survives an outage.
+- **Automatic fallback, with a time limit.** If the main provider is overloaded, rate-limited or down, the gateway tries the next one in `SHETU_AI_FALLBACK`, so a live demo survives an outage. One call may take 20 seconds and a whole step 45 (`SHETU_AI_TIMEOUT_SECONDS`, `SHETU_AI_TOTAL_SECONDS`); the SDKs do not retry on their own, so the next provider is the retry. Each API reply carries an `X-Shetu-AI` header naming who wrote it (and `backup` if it was not the first provider), and the app shows the last one.
+- **Live or prepared, always said.** With `replay` as provider the app says "Prepared replies, not live AI" in the header. The offline demonstration ([docs/demo.md](docs/demo.md), `demo.ps1`) answers only the steps of its script and refuses anything else instead of improvising.
 - **One gateway.** [`ai/gateway.py`](apps/api/src/shetu_api/ai/gateway.py) is the only module that talks to a model. Swapping provider is a configuration change.
 - **A prompt library.** Prompts are reviewed files in [`ai/prompts/`](apps/api/src/shetu_api/ai/prompts), not strings scattered through code.
 - **Out of the model's hands.** It never computes dates or hours, never decides feasibility, never approves anything, and never sees a reason for leave.
@@ -347,6 +348,8 @@ API settings are environment variables prefixed with `SHETU_`, read from `apps/a
 | `SHETU_AI_PROVIDER` | `replay` | `groq`, `gemini`, `anthropic`, `openrouter`, `local` or `replay` |
 | `SHETU_AI_FALLBACK` | empty | Comma-separated providers to try in order if the main one fails, e.g. `gemini,anthropic` |
 | `SHETU_AI_RECORD` | `false` | Save every live reply under `fixtures/replay` for later replay |
+| `SHETU_AI_TIMEOUT_SECONDS` / `SHETU_AI_TOTAL_SECONDS` | `20` / `45` | Longest one model call, and longest one step with its retry and backups |
+| `SHETU_REPLAY_STRICT` | `false` | With `replay`: a question, change report or return explanation without a prepared reply fails instead of getting a general one (the offline demonstration) |
 | `SHETU_GEMINI_API_KEY` / `SHETU_GEMINI_MODEL` | – / `gemini-3.5-flash` | Google Gemini |
 | `SHETU_ANTHROPIC_API_KEY` / `SHETU_ANTHROPIC_MODEL` | – / `claude-sonnet-5-5` | Anthropic Claude |
 | `SHETU_GROQ_API_KEY` / `SHETU_GROQ_MODEL` | – / `qwen/qwen3.8-27b` | Groq |

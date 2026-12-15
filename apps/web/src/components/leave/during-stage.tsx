@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Badge, Button, Empty, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { api, type ChangeRequest, type LeaveDetail, type Person, unwrap } from "@/lib/api/client";
+import { useDraft } from "@/lib/draft";
 import { useLeaveAction } from "@/lib/leave";
 
 import { AskHandover } from "./ask-handover";
@@ -23,7 +24,7 @@ export function DuringStage({
   changes: ChangeRequest[];
 }) {
   const qc = useQueryClient();
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft(`change.${leave.id}`);
   const [about, setAbout] = useState("");
   const isManager = me.id === leave.manager.id;
   const canReport = isManager || leave.assignments.some((a) => a.cover_person_id === me.id);

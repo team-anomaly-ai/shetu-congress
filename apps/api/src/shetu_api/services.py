@@ -607,9 +607,10 @@ def reply_interview(session: Session, gw: Gateway, leave: Leave, text: str) -> N
 
 
 def _continue(session: Session, gw: Gateway, leave: Leave) -> None:
-    refresh_duties(session, gw, leave)
-    if sum(1 for t in leave.turns if t.speaker == Speaker.SHETU) < MAX_QUESTIONS:
-        ask_next(session, gw, leave)
+    with gw.operation():  # reading the answer and asking the next question share one time budget
+        refresh_duties(session, gw, leave)
+        if sum(1 for t in leave.turns if t.speaker == Speaker.SHETU) < MAX_QUESTIONS:
+            ask_next(session, gw, leave)
 
 
 def refresh_duties(session: Session, gw: Gateway, leave: Leave) -> None:

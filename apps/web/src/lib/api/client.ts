@@ -1,5 +1,6 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
+import { answeredBy, slowEnded, slowStarted } from "../status";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -44,7 +45,34 @@ const persona: Middleware = {
   },
 };
 
-export const api = createClient<paths>({ baseUrl: API_URL });
+// A read that takes this long is probably waking the sleeping server.
+const SLOW_MS = 5_000;
+// The API gives one model step 45 seconds and a whole operation 80; past this the answer is not coming.
+const GIVE_UP_MS = 90_000;
+
+async function watched(request: Request): Promise<Response> {
+  let slow = false;
+  const timer =
+    request.method === "GET" && typeof window !== "undefined"
+      ? setTimeout(() => {
+          slow = true;
+          slowStarted();
+        }, SLOW_MS)
+      : undefined;
+  try {
+    const response = await fetch(request, { signal: AbortSignal.timeout(GIVE_UP_MS) });
+    const ai = response.headers.get("x-shetu-ai");
+    if (ai) answeredBy(ai);
+    return response;
+  } catch {
+    throw new Error("The server did not answer. Check the connection and try again.");
+  } finally {
+    clearTimeout(timer);
+    if (slow) slowEnded();
+  }
+}
+
+export const api = createClient<paths>({ baseUrl: API_URL, fetch: watched });
 api.use(persona);
 
 /** Turns an openapi-fetch error body into a readable message. */
@@ -65,6 +93,16 @@ export function errorMessage(error: unknown): string {
   return "Something went wrong.";
 }
 
+/** A refusal from the API, with its status, so that only server trouble is tried again. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 /** Unwraps an openapi-fetch result, throwing a readable Error on failure. */
 export async function unwrap<T>(
   promise: Promise<{ data?: T; error?: unknown; response: Response }>,
@@ -72,7 +110,7 @@ export async function unwrap<T>(
   const { data, error, response } = await promise;
   // 204 No Content is a success with no body (for example, resetting the demo).
   if (error !== undefined || !response.ok || (data === undefined && response.status !== 204)) {
-    throw new Error(errorMessage(error) || `Request failed (${response.status}).`);
+    throw new ApiError(errorMessage(error) || `Request failed (${response.status}).`, response.status);
   }
   return data as T;
 }
