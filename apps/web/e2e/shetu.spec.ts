@@ -656,3 +656,31 @@ test("a return prepared early: the last days stay open and the leave closes only
   await page.getByRole("button", { name: "Close the leave" }).click();
   await expect(page.getByRole("button", { name: "Leave closed" })).toBeVisible();
 });
+
+// The recorded reading says Karim can no longer do the first duty, which Karim does not hold.
+test("a report that would move nothing is held until the manager corrects it", async ({ page }) => {
+  await signIn(page, "rafiq");
+  await page.goto("/leaves/leave-farhana?stage=during");
+  const said = "The reconciliation is done in the new bank portal.";
+  await page.getByLabel("What changed?").fill(said);
+  await page.getByRole("button", { name: "Report a change" }).click();
+  const report = page.getByRole("listitem").filter({ hasText: said });
+  await expect(report.getByText(/does not cover this responsibility/)).toBeVisible();
+  await expect(report.getByRole("button", { name: "Approve and update the plan" })).toBeDisabled();
+
+  const fix = report.getByRole("form", { name: "Correct this report" });
+  await fix.getByLabel("What kind of change").selectOption({ label: "Duty changed" });
+  await fix.getByLabel("Responsibility").selectOption({ label: "Bank reconciliation, operating account" });
+  await fix.getByLabel("In one sentence").fill("The reconciliation moved to the new bank portal.");
+  await fix.getByRole("button", { name: "Save correction" }).click();
+  await expect(report.getByText("Chosen by Rafiq Ahmed.")).toBeVisible();
+  await expect(report.getByText(said)).toBeVisible(); // the reported words are kept
+  await report.getByRole("button", { name: "Approve for the return check" }).click();
+  await expect(report.getByText("Approved", { exact: true })).toBeVisible();
+
+  await page.goto("/audit");
+  await page.getByRole("button", { name: /View all .*Farhana Islam/ }).click();
+  const events = page.getByRole("dialog");
+  await expect(events.getByText("Change corrected", { exact: true })).toBeVisible();
+  await expect(events).not.toContainText(/return\.|change\.|leave\./);
+});

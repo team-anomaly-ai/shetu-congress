@@ -67,6 +67,7 @@ def held_duties(leave: Leave, person_id: str) -> list[CoverDutyOut]:
             if a.cover_person_id == person_id and a.status == AssignmentStatus.APPROVED:
                 out.append(
                     CoverDutyOut(
+                        duty_id=d.id,
                         title=d.title,
                         detail=d.detail,
                         frequency=d.frequency,

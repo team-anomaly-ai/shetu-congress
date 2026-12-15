@@ -223,7 +223,7 @@ The model does seven narrow jobs, called by ordinary code rather than an agent f
 | `next_question` | Transcript, duties so far, job description | One question and the area it covers |
 | `extract_duties` | Transcript, job description | Duties with frequency, hours, evidence and exact quote |
 | `propose_cover` | Confirmed duties (as D1, D2…), candidates and their spare hours | One cover person per duty, with a reason |
-| `parse_change` | One sentence in any of the three languages | Kind of change, duty, person, effective date, summary |
+| `parse_change` | One sentence in any of the three languages, the duties and the team | Kind of change, duty, person, effective date, summary. A suggestion: code checks it and the manager can correct it |
 | `explain_return` | The return comparison computed by code | A summary in English and in Bangla |
 | `answer_handover` | A question and the passages search found | An answer with the passages it cites, or "not answerable" |
 | `contextualize` | The leave's passages, once per leave | One line of context per passage, to help search |
@@ -489,8 +489,9 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `PUT` | `/leaves/{id}/end` | manager | Move the last day until the leave closes (for an early return: yesterday at the earliest); added days wait for approval with the same colleague proposed, and later restarts are agreed again |
 | `GET` | `/leaves/{id}/outbox` | manager, HR | The messages cover colleagues would be sent, with their links |
 | `POST` | `/leaves/{id}/ask` | participants, HR | Ask the handover |
-| `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change, from the approval of the plan until the leave closes |
-| `POST` | `/changes/{id}/decision` | manager | Approve or reject a change; an approved change to a duty also updates the return check and asks the employee |
+| `GET` / `POST` | `/leaves/{id}/changes` | participants to read; manager or cover to report | List or report a change, from the approval of the plan until the leave closes. The reporter may name the duty (`duty_id`) |
+| `PATCH` | `/changes/{id}` | manager | Correct what a waiting report is about; the reported words are kept |
+| `POST` | `/changes/{id}/decision` | manager | Approve or reject a change; `409` if it moves work or changes a duty but names none. An approved change to a duty also updates the return check and asks the employee |
 | `GET` | `/leaves/{id}/away` | employee, manager, HR | Changes and unanswered questions, once the leave is over |
 | `GET` | `/leaves/{id}/return` | participants, HR | Return check, R8 and R11 results |
 | `POST` | `/leaves/{id}/return/explain` | employee | Explanation in English and Bangla |

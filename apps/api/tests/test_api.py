@@ -83,7 +83,17 @@ def test_full_flow_interview_cover_change_return(client: TestClient) -> None:
         json={"text": "Ami ar donor reconciliation korte parbo na"},
     ).json()
     assert change["parsed"]["kind"] == "cover_unavailable"
-    client.post(f"/api/v1/changes/{change['id']}/decision", headers=boss, json={"approve": True})
+    # The donor reconciliation is with Tanvir by now, so approving "Karim cannot" would move
+    # nothing. It is refused, and the manager says who it is really about.
+    decide = f"/api/v1/changes/{change['id']}/decision"
+    r = client.post(decide, headers=boss, json={"approve": True})
+    assert r.status_code == 409 and "does not cover" in r.json()["detail"]
+    fixed = {k: change["parsed"][k] for k in ("kind", "effective_from", "summary")}
+    fixed |= {"duty_id": change["parsed"]["duty_id"], "person_id": "tanvir", "revision": 0}
+    url = f"/api/v1/changes/{change['id']}"
+    assert client.patch(url, headers=boss, json=fixed).status_code == 200
+    r = client.post(decide, headers=boss, json={"approve": True, "revision": 1})
+    assert r.status_code == 200, r.json()
 
     # Return: the scripted fast-forward leaves one duty kept without her agreement (R8).
     view = client.post(f"{NUSRAT}/demo/fast-forward", headers=boss).json()

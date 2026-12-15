@@ -18,7 +18,7 @@
     },
     {
       "title": "Bank relationship contact",
-      "detail": "The bank's relationship manager contacts only her.",
+      "detail": "The bank's relationship manager contacts only the employee.",
       "frequency": "weekly",
       "hours_per_week": 2,
       "evidence": "said",

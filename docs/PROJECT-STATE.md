@@ -35,7 +35,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return: "While you were away" from the records, the return check and a lighter start (R11). The manager opens it in the last days of the leave and proposes what happens to each duty; the employee agrees, takes it back or disputes it; cover, changes and the last day stay open until the leave closes, and it cannot close until everything is settled and the employee is due back.
 - Front end: the redesigned workspace, with the stage bridge drawn and animated in the page, an audit activity grid and a status page for the API in the same style.
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
-- Quality: on 15 Dec CI ran 273 API tests (none skipped; 28 of them need PostgreSQL) and 33 browser tests. CI runs on every push.
+- Quality: on 15 Dec, 270 API tests and 34 browser tests passed locally; 28 more API tests need PostgreSQL and run in CI. CI runs on every push.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -106,9 +106,8 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 
 ## Known gaps
 
-- On the live model a typed change report may not be linked to a duty: two of two reports on 15 Dec were read as "Duty changed" with no duty, so approving them moves nothing and they do not reach the return check. Likely cause, not confirmed: `duty_ref`, `person_id` and `effective_from` are optional in `ParsedChange`. Fix this first. The seeded changes are linked and unaffected.
-- The audit page shows raw action names as headings for some events (`return.opened`, `return.proposed`, `return.dispute`, `leave.end_changed`, `demo.jumped`), and calls every agreement "Duty stays with cover", also when the duty returns changed.
-- One live cover reason used a gendered pronoun for a colleague; the planner prompt should ask for the name or "they".
+- Change reports: a local run on 15 Dec read nine of nine checklist sentences as expected on the free Groq model, once each. Run `docs/change-report-checks.md` on the live app after release. A wrong match is possible; it is shown on the card and the manager can correct it. A report approved before this fix with no duty stays a record only.
+- A title match works only when the duty title is written out in full.
 - The server's day is UTC, so a leave is due back from 06:00 in Dhaka. There is no organization time zone.
 - Saving spare hours locks the colleague, not the leave, unlike other plan edits.
 - A newly reported duty or date change is recorded only; the manager is not led to the next step.

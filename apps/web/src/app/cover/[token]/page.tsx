@@ -139,7 +139,7 @@ function CoverView() {
               }
             />
 
-            <CoverReport token={token} managerName={b.manager_name} />
+            <CoverReport token={token} managerName={b.manager_name} duties={b.duties} />
 
             <p className="text-xs leading-relaxed text-muted-foreground">
               Please do not contact {employee} about work while they are away. Questions the handover cannot

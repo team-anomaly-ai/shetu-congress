@@ -1,0 +1,1 @@
+When you write about a person, use their name or "they". Never write "he", "she", "him", "his" or "her" about them, even when a name seems to suggest it. Words you quote from someone stay exactly as they wrote them.

@@ -477,3 +477,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Left unfinished:** the live demo still holds the changes from these checks (three closed leaves). HR resets it: sign in as `farzana`, Leaves, "Reset demo data".
 - **Next person, start here:** `ParsedChange` in `apps/api/src/shetu_api/ai/schemas.py` and `ai/prompts/change_parser.md`.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : change reports link to a duty, audit headings, pronouns
+
+- **Did:** On `fix/change-report-resolution`. Cause of the live failure, confirmed by reading raw replies: the Groq model writes keys such as `"duty_ref "` or `"duty_ref null"`, the field was optional and unknown keys are ignored. The gateway now repairs keys, the prompt has multilingual examples and is given duty details, and `changes.py` blocks approval of an unlinked duty change (decision 30). The reporter can pick a duty; the manager can correct a waiting report (`PATCH /changes/{id}`); a report survives a model failure. Every audit action has a heading (a test keeps it so). Live models get `ai/prompts/house_rules.md` (no he or she).
+- **Left unfinished:** Pull request for review; do not merge before the leader says so. The live checklist in `docs/change-report-checks.md` has not been run on the live app.
+- **Stubbed or fake:** Nothing new. Replay still returns one fixed reading for any change report.
+- **Broken or risky:** No migration. A change approved by an older client without `revision` is refused if the report was corrected.
+- **Next person, start here:** `apps/api/src/shetu_api/changes.py` and `apps/api/tests/test_change_resolution.py`.
+- **Setup to refresh:** none.
