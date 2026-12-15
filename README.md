@@ -29,7 +29,7 @@
 
 <p align="center">
   <a href="https://shetu-congress.vercel.app"><b>Live app</b></a> ·
-  <a href="https://youtu.be/XpyHd9gYYn0">Video (3 min)</a> ·
+  <a href="https://youtu.be/Ci3E9ws1YRg">Video (3 min)</a> ·
   <a href="https://shetu-api.onrender.com">API status</a> ·
   <a href="https://shetu-api.onrender.com/docs">API reference</a> ·
   <a href="#using-the-demo">Demo guide</a>

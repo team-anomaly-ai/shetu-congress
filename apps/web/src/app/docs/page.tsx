@@ -447,7 +447,7 @@ export default function DocsPage() {
               </a>
             </li>
             <li>
-              <a className="underline underline-offset-2" href="https://youtu.be/XpyHd9gYYn0">
+              <a className="underline underline-offset-2" href="https://youtu.be/Ci3E9ws1YRg">
                 The three-minute video
               </a>
             </li>

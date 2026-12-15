@@ -531,3 +531,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The sample dates count from the reset day, so the demo needs another HR reset on 25 or 26 Dec; do not reset without the leader's yes.
 - **Next person, start here:** `docs/PROJECT-STATE.md` (Known gaps), then `docs/demo.md` for the timing log. Do not start new work before the leader lifts the pause.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : final video uploaded
+
+- **Did:** The final video (2:59, for the 3:01 limit) is on YouTube: https://youtu.be/Ci3E9ws1YRg. Hasan recorded both parts of the voice. The README, the `/docs` page and `docs/PROJECT-STATE.md` (S3) now link to it. The video project lives outside this repository.
+- **Left unfinished:** The thumbnail is still the November one. Whether the portal's video field should point to the new link is the leader's call.
+- **Stubbed or fake:** The screens in the video come from the offline build with prepared replies; the video says so.
+- **Broken or risky:** none.
+- **Next person, start here:** nothing; development stays paused.
+- **Setup to refresh:** none.

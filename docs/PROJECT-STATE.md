@@ -24,7 +24,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 
 - Web: https://shetu-congress.vercel.app
 - API: https://shetu-api.onrender.com (reference at `/docs`, health at `/healthz`)
-- Pitch video: https://youtu.be/XpyHd9gYYn0
+- Video (final, 15 Dec, 2:59): https://youtu.be/Ci3E9ws1YRg (the November pitch video was https://youtu.be/XpyHd9gYYn0)
 
 ## What works now
 
@@ -104,7 +104,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | A5 | Pitch | Name the first pilot after the Congress, honestly: one team to approach (a university department, an NGO finance team or one bank branch), who asked, when, and what was agreed. Do not claim a pilot that is not agreed | 14 Dec | Not started | | Our mentor asked for 2 to 3 lines on this in the submission |
 | S1 | Pitch | Rebuild the deck around what is new (rules, maker-checker, return guard) and name the rival handover tools | 14 Dec | Not started | | |
 | S2 | Pitch | Write the 3-minute pitch, choose the presenter and the Bangla and English mix, rehearse | 24 Dec | Not started | | |
-| S3 | Pitch | Refresh the pitch video and thumbnail with the new features | 20 Dec | Not started | | |
+| S3 | Pitch | Refresh the pitch video and thumbnail with the new features | 20 Dec | Done | Ahmad, 15 Dec | New video uploaded 15 Dec (https://youtu.be/Ci3E9ws1YRg), 2:59 for the 3:01 limit, voice by Hasan, screens from the offline build with prepared replies (said in the video). The thumbnail is still the November one with the older design |
 | A1 | Admin | Join one finalist WhatsApp group; pick a free-transport boarding station on the dashboard if you want to ride | This week | Not started | | Per person |
 | A2 | Admin | Email the mentor: ask what to strengthen and whether a 24 Dec package exists | Today | Not started | | |
 | A3 | Admin | Ask the organisers whether a remote member can take part on Congress Day | This week | Not started | | |
@@ -129,7 +129,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 - `demo.ps1 -SkipBuild` has not been run with the network off.
 - No real interviews yet (E2). The evaluation (D1) is on synthetic employees only, and its matches have not been checked by a person.
 - Local models were measured (D1) and are much weaker than the hosted one; none has been used in the demo (D5).
-- The pitch video shows the old design (S3).
+- The video thumbnail still shows the November design.
 - Free AI tiers have daily limits: heavy testing on 14 Dec used up the local Groq and Gemini keys. Do not run live evaluations on the demo's keys near Congress Day.
 - On a phone the leave calendar opens at April, so today is off screen.
 - The redesign has not been checked on a real phone, Safari or a projector (U6, U10).
