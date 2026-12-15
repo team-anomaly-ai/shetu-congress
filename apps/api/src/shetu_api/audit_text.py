@@ -69,6 +69,9 @@ def sentence(
             return f"{actor} approved the cover plan{made}."
         case "change.reported":
             return f"{actor} reported a change{about}"
+        case "change.corrected":
+            what = f"is about {duty}" if detail.get("duty_id") else "is a general note"
+            return f"{actor} corrected a reported change: it {what}."
         case "change.approved":
             return f"{actor} approved a change{about}"
         case "change.rejected":

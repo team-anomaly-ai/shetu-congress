@@ -159,6 +159,11 @@ class ChangeOut(ORM):
     status: ChangeStatus
     created_by_id: str
     created_at: datetime
+    # plan: approving takes work off a colleague. return: it goes into the return check.
+    # record: it is noted and nothing else changes.
+    effect: Literal["plan", "return", "record"] = "record"
+    # Why it cannot be approved as it reads now. None when it can, or when it is decided.
+    blocker: str | None = None
 
 
 class AwayItemOut(BaseModel):
@@ -258,15 +263,34 @@ class InterviewLanguageIn(BaseModel):
 
 class ChangeIn(BaseModel):
     text: str = Field(min_length=3, max_length=1000)
+    # The responsibility the reporter picked, if they picked one.
+    duty_id: str | None = None
+
+
+class ChangeCorrectionIn(BaseModel):
+    """What the manager says a reported change is about. revision: the reading being corrected."""
+
+    kind: Literal["cover_unavailable", "duty_changed", "new_duty", "date_change", "other"]
+    duty_id: str | None = None
+    person_id: str | None = None
+    effective_from: date | None = None
+    summary: str = Field(min_length=3, max_length=500)
+    revision: int
 
 
 class CoverChangeReply(BaseModel):
     summary: str
     decided_by: str
+    # The responsibility it was linked to; None means the manager will choose it.
+    duty_title: str | None = None
+    # False when the model could not read it; it is then recorded as written.
+    read: bool = True
 
 
 class ChangeDecision(BaseModel):
     approve: bool
+    # The reading that was approved. A report the manager has corrected needs its number.
+    revision: int | None = None
 
 
 class ReturnDecision(BaseModel):
@@ -356,6 +380,7 @@ class MandatoryLeaveReport(BaseModel):
 
 
 class CoverDutyOut(BaseModel):
+    duty_id: str
     title: str
     detail: str
     frequency: str

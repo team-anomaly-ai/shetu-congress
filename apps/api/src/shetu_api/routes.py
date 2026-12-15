@@ -39,6 +39,7 @@ from shetu_api.schemas import (
     AuditOut,
     AvailabilityIn,
     AwayItemOut,
+    ChangeCorrectionIn,
     ChangeDecision,
     ChangeIn,
     ChangeOut,
@@ -87,6 +88,8 @@ def _ai[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The AI step failed: {exc}") from exc
     except services.PlanChangedError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except services.UnknownChoiceError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
 def _step[**P, R](fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
@@ -495,16 +498,17 @@ def cover_approve(leave_id: str, body: ApproveIn, session: SessionDep, me: Me) -
 
 
 @router.get("/leaves/{leave_id}/changes", response_model=list[ChangeOut], tags=["Changes"])
-def list_changes(leave_id: str, session: SessionDep, me: Me) -> list[ChangeRequest]:
+def list_changes(leave_id: str, session: SessionDep, me: Me) -> list[ChangeOut]:
     leave = _leave(session, leave_id)
     require(can_view(session, leave, me), "You are not part of this leave.")
-    return sorted(leave.changes, key=lambda c: c.created_at, reverse=True)
+    newest = sorted(leave.changes, key=lambda c: c.created_at, reverse=True)
+    return [services.change_out(session, c) for c in newest]
 
 
 @router.post("/leaves/{leave_id}/changes", response_model=ChangeOut, tags=["Changes"])
 def post_change(
     leave_id: str, body: ChangeIn, session: SessionDep, me: Me, gw: GatewayDep
-) -> ChangeRequest:
+) -> ChangeOut:
     leave = _leave(session, leave_id)
     require(
         me.id == leave.manager_id or is_cover_on(session, leave, me),
@@ -512,8 +516,23 @@ def post_change(
     )
     _reporting(leave)
     check_ai_quota(me.id)
-    change: ChangeRequest = _ai(services.report_change, session, gw, leave, body.text, me)
-    return change
+    change: ChangeRequest = _ai(
+        services.report_change, session, gw, leave, body.text, me, duty_id=body.duty_id
+    )
+    return services.change_out(session, change)
+
+
+@router.patch("/changes/{change_id}", response_model=LeaveDetail, tags=["Changes"])
+def change_correction(
+    change_id: str, body: ChangeCorrectionIn, session: SessionDep, me: Me
+) -> LeaveDetail:
+    """The manager corrects what a waiting report is about, before deciding it."""
+    change = session.get(ChangeRequest, change_id)
+    if change is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Change not found.")
+    _manager(change.leave, me)
+    _ai(services.correct_change, session, change, body, me)
+    return services.leave_detail(session, change.leave)
 
 
 @router.get("/leaves/{leave_id}/away", response_model=list[AwayItemOut], tags=["Return"])
@@ -537,7 +556,7 @@ def change_decision(
     if change is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Change not found.")
     _manager(change.leave, me)
-    if problem := services.change_problem(session, change, body.approve):
+    if problem := services.change_problem(session, change, body.approve, body.revision):
         raise HTTPException(status.HTTP_409_CONFLICT, problem)
     services.decide_change(session, change, body.approve, me)
     return services.leave_detail(session, change.leave)
@@ -816,9 +835,21 @@ def cover_change(
     _reporting(leave)
     check_ai_quota(person.id)
     change: ChangeRequest = _ai(
-        services.report_change, session, gw, leave, body.text, person, own_only=True
+        services.report_change,
+        session,
+        gw,
+        leave,
+        body.text,
+        person,
+        own_only=True,
+        duty_id=body.duty_id,
     )
-    return CoverChangeReply(summary=change.parsed["summary"], decided_by=leave.manager.name)
+    return CoverChangeReply(
+        summary=change.parsed["summary"],
+        decided_by=leave.manager.name,
+        duty_title=change.parsed.get("duty_title"),
+        read=not change.parsed.get("unread"),
+    )
 
 
 @router.post("/cover/{token}/ask", response_model=HandoverReply, tags=["Cover link"])

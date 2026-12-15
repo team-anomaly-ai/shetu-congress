@@ -1,5 +1,8 @@
 """The audit log records changes to duties and reads as sentences."""
 
+import re
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -20,6 +23,7 @@ ACTIONS = [
     "assignment.changed",
     "cover.approved",
     "change.reported",
+    "change.corrected",
     "change.approved",
     "change.rejected",
     "handover_question_answered",
@@ -27,8 +31,13 @@ ACTIONS = [
     "return.needs_set",
     "return.phasing_accepted",
     "return.phasing_approved",
+    "return.opened",
+    "return.proposed",
     "return.agree",
+    "return.dispute",
     "return.return",
+    "leave.end_changed",
+    "demo.jumped",
     "leave.closed",
 ]
 
@@ -39,6 +48,18 @@ def test_every_action_reads_as_a_sentence_even_with_no_detail(action: str) -> No
     assert text.startswith("Nusrat Jahan ")
     assert text.endswith(".")
     assert action not in text
+
+
+def test_the_audit_page_has_a_heading_for_every_action() -> None:
+    """The page once showed "return.opened" as a heading. An action with a sentence needs one."""
+    root = Path(__file__).parents[2]
+    page = root / "web" / "src" / "app" / "(workspace)" / "audit" / "page.tsx"
+    code = (root / "api" / "src" / "shetu_api" / "audit_text.py").read_text(encoding="utf-8")
+    written = set(re.findall(r'case "([a-z_.]+)":', code))
+    assert written >= set(ACTIONS)
+    listed = page.read_text(encoding="utf-8").split("const actions")[1].split("\n};")[0]
+    headed = set(re.findall(r'^\s+"?([a-z_.]+)"?: \[', listed, re.M))
+    assert written - headed == set()
 
 
 def test_the_sentence_names_the_duty_the_person_and_the_maker() -> None:

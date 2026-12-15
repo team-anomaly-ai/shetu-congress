@@ -13,7 +13,7 @@
     {
       "duty_ref": "D3",
       "cover_person_id": "ritu",
-      "rationale": "Ritu has explicit skills in thesis supervision, making her the ideal candidate for supervising final-year project groups."
+      "rationale": "Ritu has explicit skills in thesis supervision, making Ritu the ideal candidate for supervising final-year project groups."
     },
     {
       "duty_ref": "D4",
@@ -23,12 +23,12 @@
     {
       "duty_ref": "D5",
       "cover_person_id": "mehedi",
-      "rationale": "Since Mehedi is covering the teaching duties, it is logical for him to also hold the associated weekly office hours for students."
+      "rationale": "Since Mehedi is covering the teaching duties, it is logical for Mehedi to also hold the associated weekly office hours for students."
     },
     {
       "duty_ref": "D6",
       "cover_person_id": "mehedi",
-      "rationale": "Mehedi is covering the course instruction, so he should also handle the setting and grading of assessments for those specific courses."
+      "rationale": "Mehedi is covering the course instruction, so Mehedi should also handle the setting and grading of assessments for those specific courses."
     }
   ]
 }

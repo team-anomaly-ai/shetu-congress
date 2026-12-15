@@ -11,8 +11,10 @@ from typing import Any, Literal
 from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
+from shetu_api import changes
 from shetu_api.ai import tasks
-from shetu_api.ai.gateway import Gateway
+from shetu_api.ai.gateway import AIError, Gateway
+from shetu_api.ai.schemas import ParsedChange
 from shetu_api.config import get_settings
 from shetu_api.domain import compliance, rules
 from shetu_api.models import (
@@ -38,6 +40,8 @@ from shetu_api.return_items import colleague_lost, duty_changed, withdraw_restar
 from shetu_api.schemas import (
     AwayItemOut,
     CapacityOut,
+    ChangeCorrectionIn,
+    ChangeOut,
     CommitmentOut,
     FindingOut,
     FitOut,
@@ -305,6 +309,10 @@ def plan_makers(session: Session, leave: Leave) -> list[str]:
 
 def plan_maker_id(session: Session, leave: Leave) -> str | None:
     return next(iter(plan_makers(session, leave)), None)
+
+
+class UnknownChoiceError(Exception):
+    """A duty or person that is not one of the choices."""
 
 
 class PlanChangedError(Exception):
@@ -844,29 +852,55 @@ def report_change(
     text: str,
     actor: Person,
     own_only: bool = False,
+    duty_id: str | None = None,
 ) -> ChangeRequest:
-    """own_only: the report can be about the actor's own duties and nobody else's (a cover link)."""
+    """own_only: the report can be about the actor's own duties and nobody else's (a cover link).
+    duty_id: the responsibility the reporter picked, if they picked one."""
     refs = _refs(leave)
     people = team(session, leave)
     if own_only:
         refs = {r: d for r, d in refs.items() if _holds(d, actor.id)}
         people = [actor]
+    # A colleague who signed in may pick only a duty they hold. The manager may pick any.
+    may_pick = {d.id for d in refs.values() if actor.id == leave.manager_id or _holds(d, actor.id)}
+    if duty_id is not None and duty_id not in may_pick:
+        raise UnknownChoiceError("Choose one of the responsibilities in the list.")
+    shown = [
+        {"ref": r, "title": d.title, "detail": d.detail[:240], "held_by": _held_by(d)}
+        for r, d in refs.items()
+    ]
     session.commit()  # no transaction is open while the model reads
-    parsed = tasks.parse_change(
-        gw,
-        text=f"(written by {actor.name}) {text}",  # so "ami" or "I" has a name
-        today=today(),
-        duties=[{"ref": r, "title": d.title} for r, d in refs.items()],
-        people=[{"id": p.id, "name": p.name} for p in people],
-    )
+    unread = False
+    try:
+        parsed = tasks.parse_change(
+            gw,
+            text=f"(written by {actor.name}) {text}",  # so "ami" or "I" has a name
+            today=today(),
+            duties=shown,
+            people=[{"id": p.id, "name": p.name} for p in people],
+        )
+    except AIError:
+        # The report is what matters. It is kept as written and a person reads it.
+        unread = True
+        parsed = ParsedChange(kind="other", summary=text)
     data = parsed.model_dump(mode="json")
-    duty = refs.get(parsed.duty_ref or "")
+    refs = _refs(leave)  # read again: the session was committed
+    if own_only:
+        refs = {r: d for r, d in refs.items() if _holds(d, actor.id)}
+    duty, how = changes.match_duty(
+        refs,
+        text,
+        kind=parsed.kind,
+        read_ref=parsed.duty_ref,
+        chosen=next((d for d in refs.values() if d.id == duty_id), None),
+        own_only=own_only,
+    )
+    if data["person_id"] not in {p.id for p in people}:
+        data["person_id"] = None  # not someone the model was given
     if own_only:
         # SECURITY: whatever the model read into the sentence, approving this can only take work
         # from the person who sent it.
         data["person_id"] = actor.id
-        if duty is None and len(refs) == 1 and parsed.kind == "cover_unavailable":
-            duty = next(iter(refs.values()))
     lock_leave(session, leave)  # it may have closed, or the duty moved on, in the meantime
     if problem := report_problem(leave):
         raise PlanChangedError(problem)
@@ -874,11 +908,80 @@ def report_change(
         raise PlanChangedError("You no longer cover a duty on this leave.")
     data["duty_id"] = duty.id if duty else None
     data["duty_title"] = duty.title if duty else None
+    data |= {"match": how, "unread": unread, "revision": 0}
     change = ChangeRequest(leave_id=leave.id, raw_text=text, parsed=data, created_by_id=actor.id)
     session.add(change)
     audit(session, actor, "change.reported", leave, kind=parsed.kind, summary=parsed.summary)
     session.commit()
     return change
+
+
+def _held_by(duty: Duty) -> list[str]:
+    return sorted(
+        {
+            a.cover_person_id
+            for a in duty.assignments
+            if a.cover_person_id and a.status == AssignmentStatus.APPROVED
+        }
+    )
+
+
+def _names(session: Session) -> dict[str, str]:
+    return {p.id: p.name for p in session.scalars(select(Person))}
+
+
+def change_out(session: Session, change: ChangeRequest) -> ChangeOut:
+    """A change as the screens show it: what approving does, and why it cannot yet be approved."""
+    out = ChangeOut.model_validate(change)
+    out.effect = changes.effect_of(str(change.parsed.get("kind")))
+    if change.status == ChangeStatus.PROPOSED:
+        out.blocker = changes.blocker(change.leave, change.parsed, today(), _names(session))
+    return out
+
+
+def correct_change(
+    session: Session, change: ChangeRequest, body: ChangeCorrectionIn, actor: Person
+) -> None:
+    """The manager says what a report is really about. The words reported are never edited, and
+    the first reading is kept beside the correction."""
+    leave = change.leave
+    lock_leave(session, leave)
+    if change.status != ChangeStatus.PROPOSED:
+        raise PlanChangedError("This change was already decided. Report a new change instead.")
+    if problem := report_problem(leave):
+        raise PlanChangedError(problem)
+    before = dict(change.parsed)
+    if body.revision != before.get("revision", 0):
+        raise PlanChangedError("This report was corrected meanwhile. Read it again.")
+    duty = next((d for d in _refs(leave).values() if d.id == body.duty_id), None)
+    if body.duty_id is not None and duty is None:
+        raise UnknownChoiceError("Choose one of the responsibilities of this leave.")
+    if body.person_id is not None and body.person_id not in {p.id for p in team(session, leave)}:
+        raise UnknownChoiceError("Choose someone from this team.")
+    kept = ("kind", "duty_id", "duty_title", "person_id", "effective_from", "summary")
+    change.parsed = before | {
+        "read": before.get("read") or {k: before.get(k) for k in kept},
+        "kind": body.kind,
+        "duty_id": duty.id if duty else None,
+        "duty_title": duty.title if duty else None,
+        "person_id": body.person_id,
+        "effective_from": body.effective_from.isoformat() if body.effective_from else None,
+        "summary": body.summary.strip(),
+        "match": "manager" if duty else None,
+        "unread": False,
+        "revision": body.revision + 1,
+    }
+    audit(
+        session,
+        actor,
+        "change.corrected",
+        leave,
+        change_id=change.id,
+        kind=body.kind,
+        duty_id=duty.id if duty else None,
+        summary=body.summary.strip(),
+    )
+    session.commit()
 
 
 def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
@@ -909,7 +1012,9 @@ def while_away(session: Session, leave: Leave) -> list[AwayItemOut]:
     return sorted(items, key=lambda i: i.at.replace(tzinfo=None))
 
 
-def change_problem(session: Session, change: ChangeRequest, approve: bool) -> str | None:
+def change_problem(
+    session: Session, change: ChangeRequest, approve: bool, revision: int | None = None
+) -> str | None:
     """Why this decision cannot be taken, or None. Each change is decided once, because approving
     one can take a duty off a colleague and a later "reject" would not give it back."""
     lock_leave(session, change.leave)
@@ -917,6 +1022,12 @@ def change_problem(session: Session, change: ChangeRequest, approve: bool) -> st
         return f"This change was already {change.status.value}. Report a new change instead."
     if approve and change.leave.status not in REPORTING:
         return "The leave is not running, so this change can only be rejected."
+    if approve:
+        # An approval counts only for the reading that was on the screen, checked against the
+        # plan as it is now.
+        if (revision or 0) != change.parsed.get("revision", 0):
+            return "This report was corrected meanwhile. Read it again."
+        return changes.blocker(change.leave, change.parsed, today(), _names(session))
     return None
 
 

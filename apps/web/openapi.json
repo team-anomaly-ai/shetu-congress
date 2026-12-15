@@ -1237,6 +1237,75 @@
     }
    }
   },
+  "/api/v1/changes/{change_id}": {
+   "patch": {
+    "tags": [
+     "Changes"
+    ],
+    "summary": "Change Correction",
+    "description": "The manager corrects what a waiting report is about, before deciding it.",
+    "operationId": "change_correction_api_v1_changes__change_id__patch",
+    "parameters": [
+     {
+      "name": "change_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Change Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangeCorrectionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeaveDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/leaves/{leave_id}/away": {
    "get": {
     "tags": [
@@ -2577,11 +2646,89 @@
     "title": "CapacityOut",
     "description": "One colleague's hours during this leave. Facts about time, never a rating."
    },
+   "ChangeCorrectionIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "cover_unavailable",
+       "duty_changed",
+       "new_duty",
+       "date_change",
+       "other"
+      ],
+      "title": "Kind"
+     },
+     "duty_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duty Id"
+     },
+     "person_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Person Id"
+     },
+     "effective_from": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effective From"
+     },
+     "summary": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Summary"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "summary",
+     "revision"
+    ],
+    "title": "ChangeCorrectionIn",
+    "description": "What the manager says a reported change is about. revision: the reading being corrected."
+   },
    "ChangeDecision": {
     "properties": {
      "approve": {
       "type": "boolean",
       "title": "Approve"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revision"
      }
     },
     "type": "object",
@@ -2597,6 +2744,17 @@
       "maxLength": 1000,
       "minLength": 3,
       "title": "Text"
+     },
+     "duty_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duty Id"
      }
     },
     "type": "object",
@@ -2631,6 +2789,27 @@
       "type": "string",
       "format": "date-time",
       "title": "Created At"
+     },
+     "effect": {
+      "type": "string",
+      "enum": [
+       "plan",
+       "return",
+       "record"
+      ],
+      "title": "Effect",
+      "default": "record"
+     },
+     "blocker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Blocker"
      }
     },
     "type": "object",
@@ -2773,6 +2952,22 @@
      "decided_by": {
       "type": "string",
       "title": "Decided By"
+     },
+     "duty_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duty Title"
+     },
+     "read": {
+      "type": "boolean",
+      "title": "Read",
+      "default": true
      }
     },
     "type": "object",
@@ -2784,6 +2979,10 @@
    },
    "CoverDutyOut": {
     "properties": {
+     "duty_id": {
+      "type": "string",
+      "title": "Duty Id"
+     },
      "title": {
       "type": "string",
       "title": "Title"
@@ -2835,6 +3034,7 @@
     },
     "type": "object",
     "required": [
+     "duty_id",
      "title",
      "detail",
      "frequency",

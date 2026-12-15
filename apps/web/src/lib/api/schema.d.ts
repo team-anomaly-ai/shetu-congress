@@ -336,6 +336,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/changes/{change_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Correction
+         * @description The manager corrects what a waiting report is about, before deciding it.
+         */
+        patch: operations["change_correction_api_v1_changes__change_id__patch"];
+        trace?: never;
+    };
     "/api/v1/leaves/{leave_id}/away": {
         parameters: {
             query?: never;
@@ -810,15 +830,40 @@ export interface components {
             /** Commitments */
             commitments: components["schemas"]["CommitmentOut"][];
         };
+        /**
+         * ChangeCorrectionIn
+         * @description What the manager says a reported change is about. revision: the reading being corrected.
+         */
+        ChangeCorrectionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cover_unavailable" | "duty_changed" | "new_duty" | "date_change" | "other";
+            /** Duty Id */
+            duty_id?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Summary */
+            summary: string;
+            /** Revision */
+            revision: number;
+        };
         /** ChangeDecision */
         ChangeDecision: {
             /** Approve */
             approve: boolean;
+            /** Revision */
+            revision?: number | null;
         };
         /** ChangeIn */
         ChangeIn: {
             /** Text */
             text: string;
+            /** Duty Id */
+            duty_id?: string | null;
         };
         /** ChangeOut */
         ChangeOut: {
@@ -838,6 +883,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Effect
+             * @default record
+             * @enum {string}
+             */
+            effect: "plan" | "return" | "record";
+            /** Blocker */
+            blocker?: string | null;
         };
         /**
          * ChangeStatus
@@ -908,9 +961,18 @@ export interface components {
             summary: string;
             /** Decided By */
             decided_by: string;
+            /** Duty Title */
+            duty_title?: string | null;
+            /**
+             * Read
+             * @default true
+             */
+            read: boolean;
         };
         /** CoverDutyOut */
         CoverDutyOut: {
+            /** Duty Id */
+            duty_id: string;
             /** Title */
             title: string;
             /** Detail */
@@ -2187,6 +2249,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_correction_api_v1_changes__change_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeCorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveDetail"];
                 };
             };
             /** @description Validation Error */

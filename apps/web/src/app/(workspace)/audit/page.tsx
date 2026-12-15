@@ -33,13 +33,20 @@ const actions: Record<string, [string, LucideIcon, string]> = {
   "availability.answered": ["Spare hours recorded", Clock3, "blue"],
   "assignment.changed": ["Assignment changed", History, "amber"],
   "change.reported": ["Change reported", MessageSquareText, "amber"],
+  "change.corrected": ["Change corrected", ClipboardList, "amber"],
   "change.approved": ["Change approved", CircleCheck, "green"],
   "change.rejected": ["Change rejected", CircleX, "rose"],
-  "return.agree": ["Duty stays with cover", RotateCcw, "green"],
+  "return.opened": ["Return check opened", RotateCcw, "blue"],
+  "return.proposed": ["Return proposal", ClipboardList, "blue"],
+  // Agreeing can be to a changed duty that comes back, so the heading does not say it stays.
+  "return.agree": ["Employee agreed", CircleCheck, "green"],
+  "return.dispute": ["Employee disputed", CircleX, "rose"],
   "return.return": ["Duty taken back", RotateCcw, "green"],
   "return.needs_set": ["Return needs set", ClipboardList, "blue"],
   "return.phasing_accepted": ["Phasing accepted", CircleCheck, "green"],
   "return.phasing_approved": ["Phasing approved", CircleCheck, "green"],
+  "leave.end_changed": ["Last day moved", CalendarDays, "amber"],
+  "demo.jumped": ["Demo date jump", CalendarDays, "amber"],
   "leave.closed": ["Leave closed", CircleCheck, "rose"],
   "duty.confirmed": ["Duty confirmed", CircleCheck, "green"],
   "duty.edited": ["Duty edited", ClipboardList, "blue"],
@@ -51,7 +58,8 @@ const actions: Record<string, [string, LucideIcon, string]> = {
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 function actionFor(event: Event): [string, LucideIcon, string] {
-  return actions[event.action] ?? [event.action, History, "blue"];
+  // Never the internal name. A test keeps this list complete (test_audit.py).
+  return actions[event.action] ?? ["Activity", History, "blue"];
 }
 
 export default function AuditPage() {

@@ -116,7 +116,9 @@ export function computeStages(leave: LeaveDetail, changes: ChangeRequest[] = [],
             label: "During leave",
             verb: "Hold the plan",
             state: openChanges ? "blocked" : "active",
-            note: openChanges ? `${openChanges} change waiting` : "No open changes",
+            note: openChanges
+              ? `${openChanges} ${openChanges === 1 ? "change" : "changes"} waiting`
+              : "No open changes",
           }
         : {
             id: "during",

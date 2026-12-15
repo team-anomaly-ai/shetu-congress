@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Area = Literal[
     "recurring_reports",
@@ -67,6 +67,14 @@ class PassageContexts(BaseModel):
 
 
 class ParsedChange(BaseModel):
+    # The model is asked for every key, so that leaving one out is not the easy reply. Code still
+    # accepts a missing one and leaves the report for a person to resolve.
+    model_config = ConfigDict(
+        json_schema_extra={
+            "required": ["kind", "duty_ref", "person_id", "effective_from", "summary"]
+        }
+    )
+
     kind: Literal["cover_unavailable", "duty_changed", "new_duty", "date_change", "other"]
     duty_ref: str | None = None
     person_id: str | None = None

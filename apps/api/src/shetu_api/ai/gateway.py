@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 from functools import lru_cache
+from importlib import resources
 from pathlib import Path
 from typing import Any, Protocol, TypeVar, cast
 
@@ -136,7 +137,11 @@ class OpenAICompatibleProvider:
             {"role": "user", "content": prompt},
         ]
         content = self._complete(task, messages, json_schema)
-        return schema.model_validate_json(_clean_json(content))
+        reply = json.loads(_clean_json(content))
+        tidy = _tidy_keys(reply)
+        if tidy != reply:
+            log.warning("ai.keys_repaired", task=task, provider=self.name)
+        return schema.model_validate_json(json.dumps(tidy))
 
     def _complete(
         self, task: str, messages: list[dict[str, str]], json_schema: dict[str, object]
@@ -177,6 +182,24 @@ class OpenAICompatibleProvider:
         return response.choices[0].message.content or ""
 
 
+def _tidy_keys(value: Any) -> Any:
+    """AI NOTE: our Groq model sometimes writes a key as "duty_ref " or "duty_ref null". A schema
+    ignores a key it does not know, so the value was lost without a word and a change report came
+    out with no duty. A correctly spelled key is never overwritten by a repaired one."""
+    if isinstance(value, list):
+        return [_tidy_keys(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    out: dict[str, Any] = {}
+    for key, v in value.items():
+        name = key.strip()
+        if v is None:
+            name = name.removesuffix(" null").strip()
+        if name == key or name not in value:
+            out[name] = _tidy_keys(v)
+    return out
+
+
 def _bad_reply(error: Exception) -> bool:
     """A 400 about this one reply, not about what the server supports."""
     return "failed to validate" in str(error).lower()
@@ -211,6 +234,21 @@ class RecordingProvider:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(result.model_dump_json(indent=2), encoding="utf-8")
         return result
+
+
+class HouseRules:
+    """Adds the rules every live model follows (prompts/house_rules.md) to each task's own prompt.
+    A recorded reply is found by the task prompt alone, so recordings keep matching."""
+
+    def __init__(self, inner: Provider) -> None:
+        self._inner = inner
+        self.name = inner.name
+
+    def generate(self, *, task: str, system: str, prompt: str, schema: type[T]) -> T:
+        rules = (resources.files("shetu_api.ai") / "prompts" / "house_rules.md").read_text("utf-8")
+        return self._inner.generate(
+            task=task, system=f"{system}\n\n{rules}", prompt=prompt, schema=schema
+        )
 
 
 class Gateway:
@@ -308,7 +346,7 @@ def build_provider(settings: Settings) -> Provider:
             if name == settings.ai_provider:
                 raise
             log.warning("ai.fallback_unavailable", provider=name)
-    provider: Provider = chain[0] if len(chain) == 1 else FallbackProvider(chain)
+    provider: Provider = HouseRules(chain[0] if len(chain) == 1 else FallbackProvider(chain))
     if settings.ai_record:
         provider = RecordingProvider(provider, settings.replay_dir)
     return provider
