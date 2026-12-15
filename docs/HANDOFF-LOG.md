@@ -522,3 +522,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Two leaves can show the same step (Nusrat or Mahmud for cover and approval, Nusrat or Farhana for the Return Guard); a visitor who switches accounts by hand can land on a leave their account may not read, and the bar then falls back to plain words.
 - **Next person, start here:** `apps/web/src/lib/tour-guide.ts` and `apps/web/e2e/tour-states.spec.ts`.
 - **Setup to refresh:** none.
+
+### 2026-12-15: Ahmad Maruf Hossain : release of pull requests 29 to 31, portal note, documents
+
+- **Did:** Merged pull requests 29 (`13b3c62`), 30 (`196b9b7`) and 31 (`df8437f`) into `main` with merge commits, in that order, each after CI was green on the reviewed commit; checked the API, database and web app after each deploy with synthetic requests only. After pull request 31 the shared demo was reset once by HR, with the leader's yes, after checking that no teammate had added anything: Shirin closed, Imran returning, Farhana on leave with one change waiting, Nusrat planning (interview not started), Mahmud planning (ready for approval). Saved the judge access note on the portal (Proof tab, 7:30 PM) and checked it after a reload. This entry and `docs/PROJECT-STATE.md` and the README test counts were brought in line with the code (337 API tests: 309 passed and 28 skipped locally; 83 browser tests).
+- **Left unfinished:** Development is paused on purpose to conserve the usage allowance. The non-critical tour issues under Known gaps are not fixed. No person has timed the tour (`docs/demo.md`). The final submission video waits for the voice recordings and the maximum length.
+- **Stubbed or fake:** Prepared replies, labelled. Nothing new.
+- **Broken or risky:** The sample dates count from the reset day, so the demo needs another HR reset on 25 or 26 Dec; do not reset without the leader's yes.
+- **Next person, start here:** `docs/PROJECT-STATE.md` (Known gaps), then `docs/demo.md` for the timing log. Do not start new work before the leader lifts the pause.
+- **Setup to refresh:** none.
