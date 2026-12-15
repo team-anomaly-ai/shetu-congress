@@ -558,7 +558,10 @@ def change_decision(
     _manager(change.leave, me)
     if problem := services.change_problem(session, change, body.approve, body.revision):
         raise HTTPException(status.HTTP_409_CONFLICT, problem)
-    services.decide_change(session, change, body.approve, me)
+    try:
+        services.decide_change(session, change, body.approve, me)
+    except services.PlanChangedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return services.leave_detail(session, change.leave)
 
 

@@ -16,7 +16,8 @@ from shetu_api.ai.schemas import ParsedChange
 from shetu_api.changes import match_duty
 from shetu_api.config import get_settings
 from shetu_api.db import get_sessionmaker
-from shetu_api.models import ChangeRequest
+from shetu_api.models import ChangeRequest, Leave
+from shetu_api.services import today
 from tests.conftest import as_
 from tests.test_returns import BOSS, LEAVE, _answer, _end_in, _item, _open, _propose, _view
 
@@ -361,3 +362,109 @@ def test_an_approved_change_reaches_the_return_check_and_asks_again(
     after = _item(_view(client), item["id"])
     assert after["outcome"] == "changed" and after["employee_agreed"] is None
     assert "new bank portal" in after["note"] and after["revision"] > item["revision"]
+
+
+# --- the plan moves while the model reads ---------------------------------------------------------
+
+
+def _move_duty_during_reading(
+    monkeypatch: pytest.MonkeyPatch, title: str, to: str | None, **read: Any
+) -> None:
+    """The model reads the report as `read`, and while it reads, the plan changes: every approved
+    assignment of the duty called `title` passes to `to` (or to nobody)."""
+    parsed = ParsedChange.model_validate({"kind": "duty_changed", "summary": "It changed."} | read)
+
+    def reading(*args: Any, **kwargs: Any) -> ParsedChange:
+        with get_sessionmaker()() as s:
+            leave = s.get(Leave, "leave-farhana")
+            assert leave is not None
+            duty = next(d for d in leave.duties if d.title == title)
+            for a in duty.assignments:
+                a.cover_person_id = to
+            s.commit()
+        return parsed
+
+    monkeypatch.setattr(tasks, "parse_change", reading)
+
+
+def _link_of(client: TestClient, person: str) -> str:
+    box = client.get(f"{LEAVE}/outbox", headers=as_(BOSS)).json()
+    return next(m["link"] for m in box if m["person_id"] == person).removeprefix("/cover/")
+
+
+@pytest.mark.parametrize("picked", [True, False], ids=["reporter picked it", "model matched it"])
+def test_a_duty_that_moved_while_the_model_read_is_not_attached_to_the_reporter(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, picked: bool
+) -> None:
+    """Nabila holds two duties and reports on payroll. While the model reads, payroll passes to
+    Arman. She still holds another duty, so the old check let the report through, linked to a duty
+    she no longer holds."""
+    payroll = _duty_id(client, PAYROLL)
+    ref = _ref(client, monkeypatch, PAYROLL)
+    _move_duty_during_reading(monkeypatch, PAYROLL, "arman", kind="cover_unavailable", duty_ref=ref)
+    body: dict[str, Any] = {"text": "Payroll will be late next month."}
+    if picked:
+        body["duty_id"] = payroll
+    r = client.post(f"/api/v1/cover/{_link_of(client, 'nabila')}/changes", json=body)
+    assert r.status_code == 200, r.text
+
+    listed = client.get(f"{LEAVE}/changes", headers=as_(BOSS)).json()
+    change = next(c for c in listed if c["raw_text"] == body["text"])
+    assert change["parsed"]["duty_id"] is None and change["parsed"]["match"] is None
+    assert change["parsed"]["duty_moved"] is True
+    assert "changed while the report was being read" in change["blocker"]
+    assert _decide(client, change).status_code == 409  # a person chooses the duty first
+
+
+def test_a_report_about_a_duty_still_held_keeps_its_link(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ref = _ref(client, monkeypatch, PAYROLL)
+    _stub(monkeypatch, kind="duty_changed", duty_ref=ref)
+    change = _report(client, "Payroll has a new format.", who="nabila", duty_id=None)
+    assert change["parsed"]["duty_title"] == PAYROLL and change["parsed"]["duty_moved"] is False
+
+
+def test_a_colleague_who_lost_every_duty_while_the_model_read_is_told_so(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _move_duty_during_reading(monkeypatch, RECON, "arman", kind="other")
+    r = client.post(f"/api/v1/cover/{_link_of(client, 'karim')}/changes", json={"text": "Note."})
+    assert r.status_code == 409 and "no longer cover" in r.json()["detail"]
+
+
+# --- the colleague an approval is about -----------------------------------------------------------
+
+
+def test_an_unnamed_colleague_is_resolved_and_a_later_return_arrangement_is_kept(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Karim alone covers reconciliation. The report does not name him. Arman was proposed to keep
+    the duty after the leave. Approving must take the duty from Karim and leave Arman's agreed
+    arrangement alone."""
+    ref = _ref(client, monkeypatch, RECON)
+    _end_in(5)
+    item = next(i for i in _open(client)["items"] if i["duty_title"] == RECON)
+    assert _propose(client, item, outcome="stays_with_cover", holder_id="arman").status_code == 200
+    item = _item(_view(client), item["id"])
+    assert _answer(client, item, "agree").status_code == 200
+    agreed = _item(_view(client), item["id"])
+    assert agreed["holder_id"] == "arman" and agreed["employee_agreed"] is True
+
+    _stub(monkeypatch, kind="cover_unavailable", duty_ref=ref, person_id=None)
+    change = _report(client, "The reconciliation cannot be covered from tomorrow.")
+    assert change["parsed"]["person_id"] is None and change["blocker"] is None
+    assert _decide(client, change).status_code == 200
+
+    after = _item(_view(client), item["id"])
+    assert after["holder_id"] == "arman" and after["employee_agreed"] is True
+    assert after["revision"] == agreed["revision"]
+    recon = _duty_id(client, RECON)
+    detail = client.get(LEAVE, headers=as_(BOSS)).json()
+    mine = [a for a in detail["assignments"] if a["duty_id"] == recon]
+    assert not any(a["cover_person_id"] == "karim" and a["ends_on"] >= str(today()) for a in mine)
+
+    decided = _again(client, change)
+    assert decided["parsed"]["person_id"] == "karim"  # the person who was resolved is on record
+    log = client.get(f"{LEAVE}/audit", headers=as_(BOSS)).json()
+    assert any(e["action"] == "change.approved" and "karim" in str(e) for e in log)

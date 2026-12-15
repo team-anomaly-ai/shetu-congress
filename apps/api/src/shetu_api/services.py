@@ -901,17 +901,44 @@ def report_change(
         # SECURITY: whatever the model read into the sentence, approving this can only take work
         # from the person who sent it.
         data["person_id"] = actor.id
+    matched_id = duty.id if duty else None
     lock_leave(session, leave)  # it may have closed, or the duty moved on, in the meantime
     if problem := report_problem(leave):
         raise PlanChangedError(problem)
     if own_only and not any(_holds(d, actor.id) for d in leave.duties):
         raise PlanChangedError("You no longer cover a duty on this leave.")
+    # The model took seconds. The duty the report was linked to is checked again, as it is now: it
+    # must still be in the plan, and a colleague must still hold it. If it moved on, the words are
+    # kept and the link is dropped, so a person picks the duty again; nothing is attached to a duty
+    # the reporter no longer holds, and nothing is lost.
+    now = {d.id: d for d in _refs(leave).values()}
+    duty = now.get(matched_id) if matched_id else None
+    # A cover link, or a duty the reporter picked, is limited to duties they hold. A signed-in
+    # colleague whose words the model matched may name any duty, and the manager decides.
+    must_hold = own_only or how == "reporter"
+    if (
+        duty is not None
+        and must_hold
+        and not (actor.id == leave.manager_id or _holds(duty, actor.id))
+    ):
+        duty = None
+    duty_moved = matched_id is not None and duty is None
+    if duty_moved:
+        how = None
     data["duty_id"] = duty.id if duty else None
     data["duty_title"] = duty.title if duty else None
-    data |= {"match": how, "unread": unread, "revision": 0}
+    data |= {"match": how, "unread": unread, "revision": 0, "duty_moved": duty_moved}
     change = ChangeRequest(leave_id=leave.id, raw_text=text, parsed=data, created_by_id=actor.id)
     session.add(change)
-    audit(session, actor, "change.reported", leave, kind=parsed.kind, summary=parsed.summary)
+    audit(
+        session,
+        actor,
+        "change.reported",
+        leave,
+        kind=parsed.kind,
+        summary=parsed.summary,
+        duty_moved=duty_moved,
+    )
     session.commit()
     return change
 
@@ -1032,30 +1059,48 @@ def change_problem(
 
 
 def decide_change(session: Session, change: ChangeRequest, approve: bool, actor: Person) -> None:
+    p = dict(change.parsed)
+    duty = session.get(Duty, p["duty_id"]) if p.get("duty_id") else None
+    start = date.fromisoformat(p["effective_from"]) if p.get("effective_from") else today()
+    person: str | None = None
+    if approve and p.get("kind") == "cover_unavailable" and duty is not None:
+        # The colleague is named once, here, and used for the plan, the return check and the audit
+        # record. A report that did not name them is resolved only when exactly one person holds
+        # the duty; the check before this call already refused anything less certain.
+        person = changes.affected_person(duty, p, start)
+        if person is None:
+            raise PlanChangedError("Choose who can no longer hold this responsibility.")
+        p["person_id"] = person
+        change.parsed = p
     change.status = ChangeStatus.APPROVED if approve else ChangeStatus.REJECTED
-    p = change.parsed
-    if approve and p.get("kind") == "cover_unavailable" and p.get("duty_id"):
-        duty = session.get(Duty, p["duty_id"])
-        start = date.fromisoformat(p["effective_from"]) if p.get("effective_from") else today()
-        if duty:
-            for a in list(duty.assignments):
-                if a.cover_person_id == p.get("person_id") or p.get("person_id") is None:
-                    if a.starts_on >= start:
-                        a.cover_person_id, a.status = None, AssignmentStatus.PROPOSED
-                    elif a.ends_on >= start:
-                        session.add(
-                            Assignment(
-                                duty_id=duty.id,
-                                cover_person_id=None,
-                                starts_on=start,
-                                ends_on=a.ends_on,
-                                rationale="Needs a new owner after a reported change.",
-                            )
+    if person is not None and duty is not None:
+        for a in list(duty.assignments):
+            if a.cover_person_id == person:
+                if a.starts_on >= start:
+                    a.cover_person_id, a.status = None, AssignmentStatus.PROPOSED
+                elif a.ends_on >= start:
+                    session.add(
+                        Assignment(
+                            duty_id=duty.id,
+                            cover_person_id=None,
+                            starts_on=start,
+                            ends_on=a.ends_on,
+                            rationale="Needs a new owner after a reported change.",
                         )
-                        a.ends_on = start - timedelta(days=1)
-            colleague_lost(change.leave, duty.id, p.get("person_id"), start)
+                    )
+                    a.ends_on = start - timedelta(days=1)
+        colleague_lost(change.leave, duty.id, person, start)
     if approve and p.get("kind") == "duty_changed" and p.get("duty_id"):
         duty_changed(change.leave, p["duty_id"], str(p.get("summary") or change.raw_text))
     action = "change.approved" if approve else "change.rejected"
-    audit(session, actor, action, change.leave, change_id=change.id, summary=p.get("summary"))
+    audit(
+        session,
+        actor,
+        action,
+        change.leave,
+        change_id=change.id,
+        summary=p.get("summary"),
+        duty_id=p.get("duty_id"),
+        person_id=person,
+    )
     session.commit()
