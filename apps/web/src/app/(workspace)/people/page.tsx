@@ -4,6 +4,7 @@ import { JobTitle } from "@/components/job-title";
 import { ShieldCheck } from "lucide-react";
 import { LeaveStatus } from "@/components/leave-status";
 import { Avatar, PageHeader } from "@/components/shared";
+import { coverHoursOn } from "@/lib/cover-hours";
 import { ROLE_LABEL } from "@/lib/labels";
 import { useWorkspace } from "@/lib/overview";
 import { usePersona } from "@/lib/persona";
@@ -16,16 +17,12 @@ export default function PeoplePage() {
   if (!me) return null;
 
   const team = people.filter((p) => p.organization === me.organization);
-  const hours = new Map<string, number>();
+  // The server dates cover in UTC, so the page does too.
+  const hours = coverHoursOn(rows, new Date().toISOString().slice(0, 10));
   const statusBadges = new Map<string, React.ReactNode>();
   for (const { leave } of rows) {
     if (leave.status === "active" || leave.status === "returning")
       statusBadges.set(leave.employee.id, <LeaveStatus status={leave.status} />);
-    for (const a of leave.assignments) {
-      const d = leave.duties.find((x) => x.id === a.duty_id);
-      if (a.cover_person_id && d)
-        hours.set(a.cover_person_id, (hours.get(a.cover_person_id) ?? 0) + d.hours_per_week);
-    }
   }
 
   return (
@@ -102,8 +99,8 @@ export default function PeoplePage() {
 
       <p className="text-xs text-muted-foreground">
         <ShieldCheck aria-hidden className="mr-2 inline size-4 text-leaf" />
-        Shetu never scores or ranks people. Cover hours add up weekly assignments across all plans you can
-        see, including past plans.
+        Shetu never scores or ranks people. Cover hours are the approved weekly cover each person holds today,
+        on the leaves you can see.
       </p>
     </div>
   );

@@ -124,6 +124,8 @@
   html {
     @apply font-sans;
     scrollbar-color: var(--color-line-strong) transparent;
+    /* Keep the scrollbar's space on short pages too, or the page moves sideways when a view grows. */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -135,6 +137,12 @@
     background: var(--color-blush);
     color: var(--color-crimson-deep);
   }
+}
+
+/* Dialogs and selects lock scrolling and pad the body by the scrollbar's width. The gutter above
+   already holds that space, so the padding would move the page a second time. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
