@@ -779,7 +779,9 @@ test("the tour can be started from the sidebar and ended at any step", async ({ 
   await page.getByRole("button", { name: "Practice on shared data" }).click();
   const tour = page.getByRole("region", { name: "Guided tour" });
   await expect(tour).toContainText("step 1 of 8");
-  await expect(tour.getByRole("button", { name: "Continue as Rafiq" })).toBeVisible();
+  // Step 1 is Rafiq's, so starting it signs in as Rafiq. Check where it settles, not the short
+  // moment before the sign-in answers.
+  await expect(tour).toContainText("You are Rafiq Ahmed");
   await tour.getByRole("button", { name: "End tour" }).click();
   await expect(tour).toHaveCount(0);
 });
