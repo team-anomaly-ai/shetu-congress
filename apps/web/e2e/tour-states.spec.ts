@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext, type Page, request, test } from "@playwright/test";
 
-// The quick guided tour runs on shared synthetic leaves, so a visitor may arrive after someone else
+// The shared practice tour runs on shared synthetic leaves, so a visitor may arrive after someone else
 // has done part of it, or all of it. These tests put the real API in each of those states, then
 // open the tour in a browser and read what it says. The offline demonstration (prepared replies)
 // is what runs here; the live-AI wording is checked with a mocked health response.
@@ -350,4 +350,16 @@ test("phone visitors can jump to Farhana, keep their draft and review the seeded
   await expect(guide).not.toContainText("from another visitor");
   await expect(guide).not.toContainText("overloads");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("signing in as someone else mid-tour says how to carry on", async ({ page }) => {
+  await startTour(page);
+  await toStep(page, 2);
+  await page.goto("/sign-in?user=farzana");
+  await page.getByLabel("Password").fill("shetu-demo-2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(bar(page)).toContainText("Press Continue as Nusrat to carry on.");
+  await expect(bar(page)).not.toContainText("Opening this step");
+  await bar(page).getByRole("button", { name: "Continue as Nusrat" }).click();
+  await expect(bar(page)).toContainText("You are Nusrat Jahan");
 });

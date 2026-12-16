@@ -3,8 +3,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * The quick guided tour: a short path over the real screens and rules, for a judge with little
- * time. It is not a second app, and it never changes or resets data. Each step names the demo
+ * Practice on shared data: a short path over the real screens and rules. The guided tour at
+ * /tour is the separate simulation. This one never changes or resets data by itself. Each step names the demo
  * account, the page and what to notice. What it says is worked out from the leave as it is now
  * (lib/tour-guide.ts), because an earlier visitor may already have done part of it.
  *
@@ -35,7 +35,7 @@ export const TOUR: TourStep[] = [
     who: "rafiq",
     title: "See who needs help",
     notice:
-      "Start with “Needs your attention”. Follow Nusrat before leave and Farhana while she’s away. Next step switches demo accounts without completing tasks. Actions on the page affect shared demo data.",
+      "Start with “Needs your attention”. Follow Nusrat before leave and Farhana during leave. Next step switches demo accounts without completing tasks. Actions on the page affect shared demo data.",
     leaves: [],
   },
   {

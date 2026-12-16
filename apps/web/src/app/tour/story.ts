@@ -45,7 +45,8 @@ export const choices: Record<Decision, string> = {
 const endings: Record<Decision, string> = {
   return: "Nusrat took the bank contact duty back. The Return Guard has cleared.",
   agree: "Nusrat agreed to leave the bank contact duty with Karim. The Return Guard has cleared.",
-  dispute: "Nusrat challenged the transfer. The manager must resolve it with her before closing the leave.",
+  dispute:
+    "Nusrat challenged the transfer. The manager must resolve it with Nusrat before closing the leave.",
 };
 type Scene = {
   leave: LeaveDetail;
@@ -88,7 +89,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "map",
       target: '[role="tablist"]',
       title: "Meet Nusrat",
-      hint: "Nusrat is going on leave for six months. Follow her work across these four stages. Tap the highlight or use the guide. Nothing is saved.",
+      hint: "Nusrat is going on leave for six months. Follow the work across these four stages. Tap the highlight or use the guide. Nothing is saved.",
       action: "Find the interview",
     },
     {
@@ -97,7 +98,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "map",
       target: '[data-tour="interview"]',
       title: "Start with the employee",
-      hint: "Nusrat knows which tasks are missing from her written role. Start her interview to see a sample answer.",
+      hint: "Nusrat knows which tasks are missing from the written job description. Start the interview to see a sample answer.",
       action: "Start the interview",
     },
     {
@@ -107,7 +108,7 @@ export function story(decision: Decision | null): Scene[] {
       target: "form:has(#answer)",
       draft: answer,
       title: "A deadline in Banglish",
-      hint: "Nusrat says she checks Donor A’s expenses before the 10th every month. Send this prepared answer to see what Shetu finds.",
+      hint: "In Banglish, Nusrat says Donor A’s expenses get checked before the 10th every month. Send this prepared answer to see what Shetu finds.",
       action: "Send sample answer",
     },
     {
@@ -116,7 +117,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "map",
       target: '[data-duty="' + duty.id + '"]',
       title: "Check the evidence",
-      hint: "This task came from Nusrat’s own words. The quote stays with the duty. For this example, she confirms all six duties.",
+      hint: "This task came from Nusrat’s own words. The quote stays with the duty. For this example, Nusrat confirms all six duties.",
       action: "Confirm and switch to Rafiq",
     },
     {
@@ -134,7 +135,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "cover",
       target: '[data-cover="karim"] > header',
       title: "Karim is 4 hours over",
-      hint: "He has 8 hours free each week. This plan needs 9, and he already spends 3 covering Farhana. Approval is blocked.",
+      hint: "Karim has 8 hours free each week. This plan asks for 9, and 3 already go to covering Farhana. Approval is blocked.",
       action: "Find a task to move",
     },
     {
@@ -143,7 +144,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "cover",
       target: '[data-assignment="' + duty.id + '"]',
       title: "Move the four-hour task",
-      hint: "Tanvir has five hours left and can cover the donor reconciliation. Try moving this duty to him.",
+      hint: "Tanvir has five hours left and can cover the donor reconciliation. Try moving this duty to Tanvir.",
       action: "Reassign to Tanvir",
     },
     {
@@ -161,7 +162,7 @@ export function story(decision: Decision | null): Scene[] {
       stage: "cover",
       target: ".plan-approval",
       title: "An independent review",
-      hint: "Farzana can approve this plan as HR. The checks pass and she didn’t prepare it. This example won’t write to the audit log.",
+      hint: "Farzana can approve this plan as HR. The checks pass and Farzana didn’t prepare it. This example won’t write to the audit log.",
       action: "Approve sample plan",
     },
     {
@@ -171,7 +172,7 @@ export function story(decision: Decision | null): Scene[] {
       target: "form:has(#ask)",
       draft: question,
       title: "Find the deadline",
-      hint: "Nusrat is away. Tanvir can ask the handover instead of calling her.",
+      hint: "Nusrat is away. Tanvir can ask the handover instead of calling Nusrat.",
       action: "Ask the handover",
     },
     {
@@ -201,7 +202,7 @@ export function story(decision: Decision | null): Scene[] {
       target: ".tour-guard header",
       view: guard,
       title: "Why can’t Rafiq close the leave?",
-      hint: "Nusrat has agreed to the new template. A different duty, bank calls, stayed with Karim without her agreement. Return Guard blocks closure.",
+      hint: "Nusrat has agreed to the new template. A different duty, bank calls, stayed with Karim, and nobody asked Nusrat. Return Guard blocks closure.",
       action: "Switch to Nusrat",
     },
     {

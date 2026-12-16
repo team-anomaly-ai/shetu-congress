@@ -684,3 +684,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The guide can lag a shared change by six seconds. Mobile checks use an emulated viewport.
 - **Next person, start here:** Try skipping the interview, going back from cover, and jumping to Farhana’s handover on a phone. Do not reset the shared demo.
 - **Setup to refresh:** No database or environment changes.
+
+### 2026-12-16: Ahmad Maruf Hossain : guided tour reviewed, pull request opened
+
+- **Did:** Applied the patch above on `feat/in-app-tour` from `099faea` with no conflicts. Fixed two things found in review: the shared practice bar stayed on "Opening this step" after signing in as another account (test added), and new tour text used gendered pronouns (AGENTS.md rule 8). Prettier, ESLint, TypeScript, the build and 100 browser tests pass. All 15 simulation steps were checked at 1440 and 390 pixels with no API request or page error.
+- **Left unfinished:** Not merged. Set D25 to Done after the merge.
+- **Stubbed or fake:** As in the entry above: the simulation is scripted.
+- **Broken or risky:** On a phone the highlight overlay stops the visitor scrolling, so the bottom of a tall panel can stay behind the guide card. The judge note saved on the portal mentions the quick guided tour; after the merge the sign-in button with that wording opens the simulation, not the live app. The root `Suspense` in `layout.tsx` is required for the build (`/cover/[token]` fails without it).
+- **Next person, start here:** The leader reviews the pull request. Try the tour on a real phone.
+- **Setup to refresh:** none.

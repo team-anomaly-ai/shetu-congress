@@ -304,18 +304,20 @@ function TourBody({ n }: { n: number }) {
               <div className="min-w-0 flex-1 text-sm leading-snug [overflow-wrap:anywhere]">
                 <p className="text-[13px] text-ink-2">
                   <b>
-                    {here ? "You are" : "Switching to"} {who}
+                    {here ? "You are" : busy ? "Switching to" : "This step is for"} {who}
                   </b>{" "}
                   · {role} {SHORT_MODE[mode] && <span title={modeLine(mode)}>({SHORT_MODE[mode]})</span>}
                   {review && <span className="text-leaf"> · Completed</span>}
                 </p>
                 <p>
-                  {pending
-                    ? "Opening this step…"
-                    : (guide?.text ??
-                      (s.stage
-                        ? "We couldn’t load this leave. Choose a different step from the tour menu."
-                        : s.notice))}
+                  {!here && !busy
+                    ? `Press Continue as ${who.split(" ")[0]} to carry on.`
+                    : pending
+                      ? "Opening this step…"
+                      : (guide?.text ??
+                        (s.stage
+                          ? "We couldn’t load this leave. Choose a different step from the tour menu."
+                          : s.notice))}
                 </p>
                 {canFill && (
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px]">
