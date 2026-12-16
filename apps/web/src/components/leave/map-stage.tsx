@@ -203,7 +203,12 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
       {isEmployee && (
         <div className="border-t border-line p-3">
           {leave.turns.length === 0 ? (
-            <Button onClick={() => start.mutate(undefined)} busy={start.isPending} className="w-full">
+            <Button
+              data-tour="interview"
+              onClick={() => start.mutate(undefined)}
+              busy={start.isPending}
+              className="w-full"
+            >
               Start the interview
             </Button>
           ) : leave.interview_done ? (
@@ -211,7 +216,12 @@ function Interview({ leave, me }: { leave: LeaveDetail; me: Person }) {
               Interview complete. Review your Role Map and confirm it.
             </p>
           ) : leave.turns.at(-1)?.speaker === "employee" ? (
-            <Button onClick={() => start.mutate(undefined)} busy={start.isPending} className="w-full">
+            <Button
+              data-tour="interview"
+              onClick={() => start.mutate(undefined)}
+              busy={start.isPending}
+              className="w-full"
+            >
               Continue the interview
             </Button>
           ) : (
@@ -311,7 +321,7 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const pending = leave.duties.filter((d) => d.evidence === "suggested" && !d.confirmed).length;
 
   return (
-    <Panel className="decision-panel">
+    <Panel className="decision-panel tour-role-map">
       <PanelHeader
         title="Role Map"
         description={`Every duty carries its evidence: ${isEmployee ? "your" : `${leave.employee.name.split(" ")[0]}'s`} exact words, the job description, or a suggestion ${isEmployee ? "you" : "they"} must confirm.`}
@@ -348,7 +358,7 @@ function RoleMap({ leave, me }: { leave: LeaveDetail; me: Person }) {
             const ev = EVIDENCE[d.evidence];
             const Icon = ev.icon;
             return (
-              <li key={d.id} className="grid gap-1.5 px-5 py-3.5">
+              <li data-duty={d.id} key={d.id} className="grid gap-1.5 px-5 py-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="min-w-0 basis-full text-[13px] font-bold sm:flex-1 sm:basis-0">
                     {d.title}

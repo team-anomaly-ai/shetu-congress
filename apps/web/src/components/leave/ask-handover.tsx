@@ -1,10 +1,13 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Quote } from "lucide-react";
 import { Button, ErrorNote, Panel, PanelHeader } from "@/components/shared";
 import { api, type LeaveDetail, type Schemas, unwrap } from "@/lib/api/client";
 import { useDraft } from "@/lib/draft";
+
+export const SampleReply = createContext<Schemas["HandoverReply"] | null>(null);
 
 const KIND_LABEL: Record<string, string> = {
   duty: "Role Map",
@@ -48,7 +51,7 @@ export function AskPanel({
   const [question, setQuestion] = useDraft(draftKey);
   const first = employeeName.split(" ")[0];
   const ask = useMutation({ mutationFn: askFn });
-  const reply = ask.data;
+  const reply = useContext(SampleReply) ?? ask.data;
 
   return (
     <Panel className="message-panel self-start">
@@ -92,6 +95,7 @@ export function AskPanel({
                 ? "rounded-lg border border-line bg-panel p-3"
                 : "rounded-lg border border-crimson/30 bg-blush/50 p-3"
             }
+            data-tour="citation"
             aria-live="polite"
           >
             <p className="text-[13px] leading-relaxed">{reply.answer}</p>

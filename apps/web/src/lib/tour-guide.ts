@@ -30,6 +30,8 @@ export type GuideState = "todo" | "waiting" | "done" | "gone";
 export type Guide = {
   state: GuideState;
   text: string;
+  /** Zero-based step that can unblock this one. */
+  prerequisite?: number;
   /** A sentence worth typing now. Absent when the box is not the next thing to use. */
   type?: string;
   /** The step needs nothing, but the leave is still in play (a plan with nothing to fix). */
@@ -73,7 +75,7 @@ const list = (xs: string[]) =>
 function whatFails(l: LeaveDetail): string {
   const fails = coverFailures(l);
   const said = fails.map((f) => `${f.rule} ${RULE_NAME[f.rule] ?? ""}: ${f.message}`.trim());
-  return `${said.join(" ")} Fix what each rule names: raise a colleague's available hours, update an old answer, or give a duty to someone else.`;
+  return `${said.join(" ")} Check availability or reassign the duty.`;
 }
 
 /**
@@ -95,7 +97,13 @@ function interviewStep(l: LeaveDetail, mode: AiMode): Guide {
   if (l.status !== "planning" || (l.turns.length > 0 && pending === 0 && l.duties.length > 0)) {
     return {
       state: "done",
-      text: `An earlier visitor already finished this interview. ${plural(l.duties.length, "duty is", "duties are")} mapped and each keeps its evidence. Open the Role Map and open a duty to see the quote or document behind it.`,
+      text: `This interview is complete. Select a duty in the Role Map to see the evidence.`,
+    };
+  }
+  if (l.turns.at(-1)?.speaker === "employee" && !l.interview_done && !pending) {
+    return {
+      state: "todo",
+      text: "Your answer is saved. Press Continue the interview to get the next question.",
     };
   }
   if (l.turns.length === 0) {
@@ -103,20 +111,20 @@ function interviewStep(l: LeaveDetail, mode: AiMode): Guide {
       state: "todo",
       text:
         mode === "live"
-          ? `Press Start the interview and describe the work in a sentence or two. A live model reads it, so the duties it finds will differ from run to run. Confirm each duty: only the employee confirms.`
-          : `Press Start the interview, then send the sentence. The replies are recorded, so the duties are the same each time. Each duty keeps its evidence: the employee's own words, the job description, or a question to confirm. Confirm the duties.`,
+          ? `Press Start the interview. Describe a task Nusrat handles each month. A live model reads it, so the duties it finds can vary.`
+          : `Press Start the interview. A sample answer will appear here when the first question is ready.`,
       type: SAMPLE.interview,
     };
   }
   if (pending > 0) {
     return {
       state: "todo",
-      text: `The interview for ${n} has already been started by another visitor. ${plural(pending, "duty waits", "duties wait")} for the employee's answer: confirm or reject each one. Each keeps its evidence.`,
+      text: `The interview for ${n} is in progress. ${plural(pending, "duty waits", "duties wait")} for the employee's answer: confirm or reject each one. Each keeps its evidence.`,
     };
   }
   return {
     state: "todo",
-    text: `The interview for ${n} is under way and has no duties yet. Send the next answer, or the sentence below, and confirm what it finds.`,
+    text: `${mode === "live" ? "Use the sample or write your own reply." : "Use the sample below."} Press Send answer, then check the duties in the Role Map.`,
     type: SAMPLE.interview,
   };
 }
@@ -126,12 +134,13 @@ function coverStep(l: LeaveDetail, mode: AiMode): Guide {
   if (planApproved(l) || l.status !== "planning") {
     return {
       state: "done",
-      text: `The cover plan for ${n} is already approved by an earlier visitor (${plural(l.assignments.length, "assignment", "assignments")}). Open the Cover plan to read each assignment and its reason.`,
+      text: `The cover plan for ${n} is already approved (${plural(l.assignments.length, "assignment", "assignments")}). Open the Cover plan to read each assignment and its reason.`,
     };
   }
   if (l.duties.length === 0 || pendingSuggestions(l) > 0) {
     return {
       state: "waiting",
+      prerequisite: 1,
       text: `${n}'s Role Map is not finished, so there is nothing to cover yet. Finish the interview (step 2) first.`,
     };
   }
@@ -140,8 +149,8 @@ function coverStep(l: LeaveDetail, mode: AiMode): Guide {
       state: "todo",
       text:
         mode === "live"
-          ? `Press Propose cover. A live model chooses a colleague for each duty, then the rules check the plan. What it proposes, and what fails, can differ from run to run: read the findings that appear.`
-          : `Press Propose cover. The proposal is recorded, so it fails the same way each time. Read the findings that appear.`,
+          ? `Press Propose cover. Compare each person’s assigned hours with their available hours. Check any warnings before approval.`
+          : `Press Propose cover. The proposal is recorded, so you can compare assigned hours with available hours.`,
     };
   }
   const fails = coverFailures(l);
@@ -172,18 +181,23 @@ function approvalStep(l: LeaveDetail): Guide {
     };
   }
   if (l.assignments.length === 0) {
-    return { state: "waiting", text: `There is no plan to approve yet. Propose cover first (step 3).` };
+    return {
+      state: "waiting",
+      prerequisite: 2,
+      text: `There is no plan to approve yet. Propose cover first (step 3).`,
+    };
   }
   if (coverFailures(l).length > 0) {
     return {
       state: "waiting",
+      prerequisite: 2,
       text: `Approval stays locked while a cover rule fails. Fix the plan in step 3; the Approve button names the rule that still stops it.`,
     };
   }
   const maker = l.plan_maker?.name ?? "The person who prepared the plan";
   return {
     state: "todo",
-    text: `${maker} prepared this plan, so rule R12 stops them approving it. A different person approves: HR does. Press Approve plan; the approval goes into the audit log.`,
+    text: `${maker} prepared this plan, so rule R12 stops them approving it. Review the assignments, then press Approve plan if they look right.`,
   };
 }
 
@@ -202,8 +216,8 @@ function askStep(l: LeaveDetail, mode: AiMode): Guide {
     state: "todo",
     text:
       mode === "live"
-        ? `Ask the handover while ${n} is away. A live model answers only from the handover and cites where each part came from; if nothing supports an answer it must refuse. Then ask what the office wifi password is: it is not in the handover.`
-        : `Ask the handover while ${n} is away. The answer is recorded for exactly this question and cites where it came from. Then ask what the office wifi password is: it is not in the handover, so Shetu says so without asking a model.`,
+        ? `Ask the handover while ${n} is away. A live model answers only from the handover. Send the sample question and check the sources under the answer.`
+        : `Ask the handover while ${n} is away. Press Ask and check the sources. The answer is recorded for exactly this question.`,
     type: SAMPLE.ask,
   };
 }
@@ -224,7 +238,7 @@ function changeStep(l: LeaveDetail, changes: ChangeRequest[] | undefined, mode: 
   if (open.length > 0) {
     return {
       state: "todo",
-      text: `A change is already waiting from another visitor: "${open[0].raw_text}". The card shows which duty it touches and what approving does. Approve or reject it, then open the Audit log to see who decided and when.`,
+      text: `A change is waiting for review: "${open[0].raw_text}". Check the duty on the card, then approve or reject the change.`,
     };
   }
   return {
@@ -242,12 +256,13 @@ function guardStep(l: LeaveDetail, changes: ChangeRequest[] | undefined, ret: Re
   if (l.status === "closed") {
     return {
       state: "done",
-      text: `${n}'s leave is closed: its Return Guard was resolved by an earlier visitor. Open the Return check to read what was decided, and the Audit log for who decided it.`,
+      text: `${n}'s leave is closed: its Return Guard was resolved. Open the Return check to read what was decided, and the Audit log for who decided it.`,
     };
   }
   if (l.status === "planning") {
     return {
       state: "waiting",
+      prerequisite: 3,
       text: `${n}'s leave is not running yet: approve the cover plan first (step 4).`,
     };
   }
@@ -256,12 +271,13 @@ function guardStep(l: LeaveDetail, changes: ChangeRequest[] | undefined, ret: Re
     if (open > 0) {
       return {
         state: "waiting",
+        prerequisite: l.id === "leave-farhana" ? 5 : undefined,
         text: `${plural(open, "reported change waits", "reported changes wait")} for a decision, and the demonstration jump refuses while one does. Decide it in During leave, then come back.`,
       };
     }
     return {
       state: "todo",
-      text: `Press Jump to the return day (demo). The jump is scripted by code, not by AI, in both modes. It leaves one duty with a colleague without the employee's agreement, so the leave cannot close until ${n} decides.`,
+      text: `Press Jump to the return day (demo). This is scripted by code, not by AI. It leaves one duty with a colleague without the employee's agreement, so the leave cannot close until ${n} decides.`,
     };
   }
   const waiting = (ret?.items ?? []).filter(needsAnswer);
@@ -283,25 +299,29 @@ function decisionStep(l: LeaveDetail, ret: ReturnView | undefined, mode: AiMode)
   if (l.status === "closed") {
     return {
       state: "done",
-      text: `${n}'s leave is closed: the decision was made by an earlier visitor and the manager closed the leave.`,
+      text: `${n}'s leave is closed: the employee’s decision is recorded and the manager closed the leave.`,
     };
   }
   if (l.status !== "returning") {
-    return { state: "waiting", text: `There is no Return Guard to answer yet. The previous step opens it.` };
+    return {
+      state: "waiting",
+      prerequisite: 6,
+      text: `There is no Return Guard to answer yet. The previous step opens it.`,
+    };
   }
   const waiting = (ret?.items ?? []).filter(needsAnswer);
   if (ret !== undefined && waiting.length === 0) {
     return {
       state: "done",
-      text: `The Return Guard is already clear, so there is nothing for the employee to decide. The manager can now close the leave.`,
+      text: `The Return Guard is already clear, so there is nothing for the employee to decide. The manager can check whether the leave is ready to close.`,
     };
   }
   return {
     state: "todo",
     text:
       mode === "live"
-        ? `Press Explain: a live model describes what changed in Bangla and English, so its wording will differ from run to run. Then press Return it to me, or agree that it stays. The Return Guard clears and the manager can close the leave.`
-        : `Press Explain to read what changed in Bangla and English (the explanation is recorded). Then press Return it to me, or agree that it stays. The Return Guard clears and the manager can close the leave.`,
+        ? `Press Explain: a live model describes what changed in Bangla and English, so its wording will differ from run to run. Then press Return it to me, or agree that it stays. Repeat for any other duties waiting for a decision.`
+        : `Press Explain to read what changed in Bangla and English (the explanation is recorded). Then press Return it to me, or agree that it stays. Repeat for any other duties waiting for a decision.`,
   };
 }
 

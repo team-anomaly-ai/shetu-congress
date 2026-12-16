@@ -44,6 +44,7 @@ function subscribe(listener: () => void) {
 }
 
 type PersonaState = {
+  simulation?: boolean;
   people: Person[];
   me: Person | null;
   ready: boolean;
@@ -105,6 +106,24 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
     [people, id, ready, failed, refetch, choose],
   );
   return <PersonaContext.Provider value={value}>{children}</PersonaContext.Provider>;
+}
+
+export function SimulatedPersona({ me, children }: { me: Person; children: React.ReactNode }) {
+  return (
+    <PersonaContext.Provider
+      value={{
+        me,
+        people: [me],
+        ready: true,
+        failed: false,
+        simulation: true,
+        retry: () => {},
+        choose: async () => {},
+      }}
+    >
+      {children}
+    </PersonaContext.Provider>
+  );
 }
 
 export function usePersona(): PersonaState {

@@ -106,11 +106,26 @@ function SignIn() {
             <ArchLogo className="h-6 w-auto" />
             <span className="text-lg font-semibold">Shetu</span>
           </div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">Sign in to Shetu</h1>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            Each account sees only what its role allows, and every permission is checked on the server.
+          <h1 className="text-2xl font-semibold tracking-[-0.02em]">Try Shetu</h1>
+          <div className="mt-4 rounded-xl border border-line bg-white p-4">
+            <p className="font-bold">Follow Nusrat’s handover</p>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">
+              Follow the highlights on the real screens. No sign-in, live AI or saved changes.
+            </p>
+            <a
+              href="/tour"
+              className="inline-flex min-h-10 items-center rounded-lg bg-crimson px-4 text-sm font-bold text-white hover:bg-crimson-ink"
+            >
+              Take the guided tour →
+            </a>
+          </div>
+          <h2 className="mt-5 text-lg font-semibold">Sign in to Shetu</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            The live workspace is shared. Changes here affect other visitors.
           </p>
-
+          <StartTour className="mt-2 text-sm font-semibold text-crimson-ink underline underline-offset-4">
+            Practice on shared data
+          </StartTour>
           <form className="mt-5 grid gap-3" onSubmit={signIn}>
             <label className="grid gap-1.5 text-xs font-semibold text-ink-2">
               Username
@@ -156,9 +171,6 @@ function SignIn() {
             <span className="font-semibold text-foreground">Demo accounts for judges.</span> Pick one to fill
             the form. Every demo account uses the password{" "}
             <span className="font-semibold whitespace-nowrap text-foreground">{DEMO_PASSWORD}</span>.{" "}
-            <StartTour className="font-semibold text-crimson-ink underline underline-offset-4">
-              Short on time? Take the quick guided tour.
-            </StartTour>
           </p>
 
           <Command className="mt-3 rounded-xl border bg-card">

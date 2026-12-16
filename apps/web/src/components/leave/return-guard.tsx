@@ -32,7 +32,7 @@ export function ReturnGuard({
 
   if (waiting.length === 0) {
     return (
-      <Panel className="border-leaf/30 bg-leaf-soft/60">
+      <Panel className="tour-guard border-leaf/30 bg-leaf-soft/60">
         <div className="flex items-start gap-3 px-5 py-4">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden />
           <div>
@@ -48,7 +48,7 @@ export function ReturnGuard({
   }
 
   return (
-    <Panel className="border-crimson/40">
+    <Panel className="tour-guard border-crimson/40">
       <header className="flex items-start gap-3 border-b border-rose/60 bg-blush px-5 py-4 text-crimson-ink">
         <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
         <div>

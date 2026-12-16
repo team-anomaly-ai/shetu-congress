@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -28,10 +29,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${jakarta.variable} ${hind.variable}`}>
       <body>
-        <Providers>
-          <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
-          <Toaster position="bottom-right" />
-        </Providers>
+        <Suspense>
+          <Providers>
+            <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+            <Toaster position="bottom-right" />
+          </Providers>
+        </Suspense>
       </body>
     </html>
   );

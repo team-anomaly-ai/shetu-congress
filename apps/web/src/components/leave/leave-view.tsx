@@ -19,7 +19,7 @@ import { DuringStage } from "./during-stage";
 import { MapStage } from "./map-stage";
 import { ReturnStage } from "./return-stage";
 
-export function LeaveView({ id }: { id: string }) {
+export function LeaveView({ id, previewStage }: { id: string; previewStage?: StageId }) {
   const { me, ready } = usePersona();
   const leave = useLeave(id, me?.id);
   const changes = useChanges(id, me?.id);
@@ -53,7 +53,7 @@ export function LeaveView({ id }: { id: string }) {
 
   const l = leave.data;
   const stages = computeStages(l, changes.data, ret.data);
-  const selected = picked ?? initialStage ?? STAGE_ORDER[currentStageIndex(stages)];
+  const selected = previewStage ?? picked ?? initialStage ?? STAGE_ORDER[currentStageIndex(stages)];
 
   return (
     <div className="grid gap-5 [&>*]:min-w-0">
@@ -105,6 +105,7 @@ export function LeaveView({ id }: { id: string }) {
           panel for the cover plan while the employee is still talking. */}
       <div
         role="tabpanel"
+        data-tour-leave={l.id}
         id={`panel-${selected}`}
         aria-labelledby={`tab-${selected}`}
         onPointerDownCapture={() => setPicked(selected)}

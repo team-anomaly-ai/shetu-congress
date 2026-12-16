@@ -398,6 +398,8 @@ Then set `SHETU_AI_PROVIDER=local` and `SHETU_LOCAL_MODEL=shetu-qwen3-4b` and re
 
 ## Using the demo
 
+Choose **Take the guided tour** on sign-in or in the sidebar to explore the Shetu workspace at `/tour` with sample data. Each highlight advances a prepared example without signing in or saving changes. **Practice on shared data** opens the live workspace, where actions can change shared records.
+
 The app opens on a sign-in page with synthetic demo accounts. Every permission is still checked on the server.
 
 | Account | Role | Try this |

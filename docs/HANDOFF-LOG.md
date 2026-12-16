@@ -675,3 +675,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** With a pop-up open on a wide screen, the reserved scrollbar space stays undimmed (a thin strip on the right).
 - **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
 - **Setup to refresh:** none.
+
+### 2026-12-16: Guided tour navigation and hints
+
+- **Did:** Prepared a local patch against 099faea. Added a guided simulation over the workspace components at `/tour`. The separate live path is labelled Practice on shared data. Added step selection, role and progress cues, links back to prerequisites, and “Show me where” on the real leave screens. Sample text respects existing drafts. Removed guesses about who created shared records. See docs/demo.md.
+- **Left unfinished:** No deployment. Check the live walkthrough after release.
+- **Stubbed or fake:** The simulation uses scripted choices and outcomes. Local browser tests use prepared replies. The live-mode test mocks the health response.
+- **Broken or risky:** The guide can lag a shared change by six seconds. Mobile checks use an emulated viewport.
+- **Next person, start here:** Try skipping the interview, going back from cover, and jumping to Farhana’s handover on a phone. Do not reset the shared demo.
+- **Setup to refresh:** No database or environment changes.

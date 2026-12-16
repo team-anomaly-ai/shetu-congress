@@ -130,7 +130,7 @@ const bar = (page: Page) => page.getByRole("region", { name: "Guided tour" });
 
 async function startTour(page: Page) {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: /quick guided tour/ }).click();
+  await page.getByRole("button", { name: /Practice on shared data/ }).click();
   await expect(bar(page)).toContainText("step 1 of 8");
 }
 
@@ -156,8 +156,12 @@ test("fresh data: the tour starts at the interview and says which AI it is using
   await expect(bar(page)).toContainText("Prepared replies: the AI answers are recorded, not live AI.");
   await toStep(page, 2);
   await expect(page).toHaveURL(/leave-nusrat\?stage=map/);
-  await expect(bar(page)).toContainText("Press Start the interview, then send the sentence");
-  await expect(bar(page).getByRole("button", { name: "Type it for me" })).toBeVisible();
+  await expect(bar(page)).toContainText("Press Start the interview");
+  const sample = bar(page).getByRole("button", { name: "Type it for me" });
+  await expect(sample).toHaveCount(0);
+  await page.getByRole("button", { name: "Start the interview" }).click();
+  await sample.click();
+  await expect(page.locator("#answer")).toHaveValue(/Donor A/);
   await bar(page).getByRole("button", { name: "Next step" }).click();
   await expect(bar(page)).toContainText("Finish the interview (step 2) first");
 });
@@ -172,21 +176,17 @@ test("live AI: the tour says a model is answering and drops the recorded wording
   await toStep(page, 2);
   await expect(bar(page)).toContainText("(Live AI)");
   await expect(bar(page)).toContainText("Live AI: a model answers now, so wording and proposals can differ");
-  await expect(bar(page)).toContainText(
-    "A live model reads it, so the duties it finds will differ from run to run",
-  );
+  await expect(bar(page)).toContainText("A live model reads it, so the duties it finds can vary");
   await expect(bar(page)).not.toContainText("Prepared replies");
   await expect(bar(page)).not.toContainText("the replies are recorded");
 });
 
-test("an interview another visitor already started: the tour says so and offers no sentence", async ({
-  page,
-}) => {
+test("an interview already started: the tour says so and offers no sentence", async ({ page }) => {
   test.setTimeout(90_000);
   await interview(1);
   await startTour(page);
   await toStep(page, 2);
-  await expect(bar(page)).toContainText("has already been started by another visitor");
+  await expect(bar(page)).toContainText("is in progress");
   await expect(bar(page).getByRole("button", { name: "Type it for me" })).toHaveCount(0);
   // Another visitor finishes the confirmations while the tour is open: the words follow.
   const me = await login("nusrat");
@@ -195,7 +195,7 @@ test("an interview another visitor already started: the tour says so and offers 
     await ok(me.patch(`/api/v1/duties/${duty.id}`, { data: { confirmed: true } }));
   }
   await me.dispose();
-  await expect(bar(page)).toContainText("An earlier visitor already finished this interview", {
+  await expect(bar(page)).toContainText("This interview is complete", {
     timeout: 20_000,
   });
 });
@@ -248,7 +248,7 @@ test("the plan was already approved: the cover steps open Mahmud's leave instead
   await startTour(page);
   await toStep(page, 3);
   await expect(page).toHaveURL(/leave-mahmud\?stage=cover/);
-  await expect(bar(page)).not.toContainText("already approved by an earlier visitor");
+  await expect(bar(page)).not.toContainText("already approved");
   await bar(page).getByRole("button", { name: "Next step" }).click();
   await expect(bar(page)).toContainText("step 4 of 8");
   await expect(page).toHaveURL(/leave-mahmud\?stage=cover/);
@@ -261,7 +261,7 @@ test("a Return Guard that is already resolved, and a leave that has closed, are 
   await finishEverything();
   await startTour(page);
   await toStep(page, 2);
-  await expect(bar(page)).toContainText("An earlier visitor already finished this interview");
+  await expect(bar(page)).toContainText("This interview is complete");
   await toStep(page, 5);
   await expect(page).toHaveURL(/leave-farhana\?stage=during/);
   await expect(bar(page)).toContainText("Ask the handover is closed");
@@ -269,12 +269,12 @@ test("a Return Guard that is already resolved, and a leave that has closed, are 
   await expect(bar(page)).toContainText("While Farhana was away");
   await expect(bar(page)).toContainText("decided during it");
   await bar(page).getByRole("button", { name: "Next step" }).click();
-  await expect(bar(page)).toContainText("is closed: its Return Guard was resolved by an earlier visitor");
+  await expect(bar(page)).toContainText("is closed: its Return Guard was resolved");
   await expect(bar(page)).toContainText("HR can press Reset demo data");
   await expect(bar(page)).toContainText("The tour never resets anything");
   await bar(page).getByRole("button", { name: "Next step" }).click();
   await expect(bar(page)).toContainText("step 8 of 8");
-  await expect(bar(page)).toContainText("the decision was made by an earlier visitor");
+  await expect(bar(page)).toContainText("the employee’s decision is recorded");
   // Starting again only moves the tour; the leaves stay closed.
   const again = bar(page).getByRole("button", { name: "Back to step 1" });
   await expect(again).toBeVisible();
@@ -319,4 +319,35 @@ test("partway through: the Return Guard is waiting, and the tour names the duty"
   await bar(page).getByRole("button", { name: "Next step" }).click();
   await expect(bar(page)).toContainText("You are Nusrat Jahan");
   await expect(bar(page)).toContainText("Press Explain");
+});
+
+test("the tour recovers from skipping the interview and locates the real action", async ({ page }) => {
+  await startTour(page);
+  await toStep(page, 3);
+  const guide = bar(page);
+  await guide.getByRole("button", { name: "Go to step 2" }).click();
+  await expect(page).toHaveURL(/leave-nusrat\?stage=map/);
+  await guide.getByRole("button", { name: "Show me where" }).click();
+  await expect(page.getByRole("button", { name: "Start the interview" })).toBeFocused();
+});
+
+test("phone visitors can jump to Farhana, keep their draft and review the seeded change", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startTour(page);
+  const guide = bar(page);
+  await guide.getByRole("combobox").selectOption("4");
+  await expect(page).toHaveURL(/leave-farhana\?stage=during/);
+  const question = page.getByRole("tabpanel").locator("#ask");
+  await question.fill("Keep this draft");
+  await guide.getByRole("button", { name: "Type it for me" }).click();
+  await expect(guide).toContainText("Your draft was kept");
+  await expect(question).toHaveValue("Keep this draft");
+  await expect(question).toBeFocused();
+  await guide.getByRole("button", { name: "Next step" }).click();
+  await expect(guide).toContainText("waiting for review");
+  await expect(guide).not.toContainText("from another visitor");
+  await expect(guide).not.toContainText("overloads");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

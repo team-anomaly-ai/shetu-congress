@@ -32,7 +32,7 @@ export function WhileAway({ leave, me }: { leave: LeaveDetail; me: Person }) {
   const items = away.data ?? [];
 
   return (
-    <Panel>
+    <Panel className="tour-history">
       <PanelHeader
         title={isEmployee ? "While you were away" : `While ${leave.employee.name.split(" ")[0]} was away`}
         description="Changes reported during the leave, and questions the handover could not answer. Taken from the records, not written by AI."

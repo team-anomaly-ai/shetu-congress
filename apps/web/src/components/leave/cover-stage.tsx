@@ -166,6 +166,7 @@ export function CoverStage({
           <div className="flex flex-wrap gap-2">
             {isManager && leave.status === "planning" && (
               <Button
+                data-tour="propose"
                 variant={hasPlan ? "secondary" : "primary"}
                 onClick={() => propose.mutate(undefined)}
                 busy={propose.isPending}
@@ -307,6 +308,7 @@ export function CoverStage({
             const units = Math.max(cap ?? 0, used, 1);
             return (
               <section
+                data-cover={pid}
                 aria-label={name}
                 key={pid ?? "unassigned"}
                 data-job={pid ? jobCategory(person?.job_title ?? "").tone : "rose"}
@@ -401,7 +403,11 @@ export function CoverStage({
                         (c) => duty && (c.parsed as { duty_title?: string }).duty_title === duty.title,
                       );
                       return (
-                        <li key={a.id} className="grid min-w-0 gap-2 p-4 text-[13px] sm:p-5">
+                        <li
+                          data-assignment={a.duty_id}
+                          key={a.id}
+                          className="grid min-w-0 gap-2 p-4 text-[13px] sm:p-5"
+                        >
                           <div>
                             <h4 className="text-[15px] font-bold">{duty?.title ?? "Duty"}</h4>
                             <p className="mt-1 text-ink-2 first-letter:uppercase">

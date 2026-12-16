@@ -14,7 +14,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { usePersona } from "@/lib/persona";
 
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  const { me, ready, people, failed, retry } = usePersona();
+  const { me, ready, people, failed, retry, simulation } = usePersona();
   const router = useRouter();
   const signedOut = ready && people.length > 0 && !me;
 
@@ -68,7 +68,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
             </span>
           </span>
         </header>
-        <TourBar />
+        {!simulation && <TourBar />}
         <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <p className="mb-3 text-xs text-muted-foreground md:hidden">
             {me.organization.replace(" (synthetic)", "")}

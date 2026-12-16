@@ -13,18 +13,32 @@ For Congress Day, when the network or a model service cannot be relied on. Every
 
 Every start deletes `apps/api/demo.db` and builds the synthetic data again. The dates are counted from today, so the story reads correctly on any day. Sign in with the password shown on the sign-in page.
 
-## The quick guided tour
+## Guided simulation
 
-On the sign-in page, "Short on time? Take the quick guided tour" (also in the sidebar) walks eight steps over the real screens: the overview, the interview, an overloaded colleague, the independent approval, a cited answer, a change report, the Return Guard and the employee's decision. A bar under the header says who you are and what to do next; "Continue as X" switches the demo account, "Type it for me" fills in the exact prepared sentence, Escape or "End tour" leaves. The tour is not a separate front end: it drives the same screens, rules and permissions as the steps below, on the same synthetic data.
+Choose **Take the guided tour** from sign-in or the sidebar, or open `/tour` in the web app. Tap a highlighted area or use the guide. The same workspace components render 15 prepared steps from a synthetic leave. The underlying controls are inert. A separate in-memory cache supplies the data and no API is needed. Back revisits a step. Restart or reload clears your choices. Exit or Escape leaves the tour.
 
-**Which AI is running.** The bar always says. With prepared replies (`SHETU_AI_PROVIDER=replay`, the offline demonstration) the title ends "(Prepared replies, not live AI)" and the bar says the answers are recorded. With a live model it says "(Live AI)" and that wording and proposals can differ. The two modes use different instructions: with prepared replies the tour says exactly what the recorded plan will do (Karim Hossain over capacity, move the reconciliation to Tanvir); with a live model it describes the plan and findings actually in front of you, because the model may propose something else. The demonstration jump (step 7) is scripted by code in both modes.
+Follow Nusrat’s leave through Nusrat’s interview, cover planning, independent approval, a handover question, a reported change and Return Guard. Try all three employee choices. Jumping ahead supplies prepared events for earlier stages. It never supplies the employee’s final decision.
+
+These are scripted examples. Use the separate shared workspace to verify actual model calls, rule enforcement and persistence.
+
+## Practice on shared data
+
+Select **Practice on shared data** above the sign-in form or in the sidebar. The eight steps use the real app. The tour switches demo accounts and shows your current role. Nusrat shows how a handover starts. Farhana shows what happens during leave. Check the name in the guide when another example is available.
+
+- Open the step number to jump to a topic. **Next step** changes screens without submitting or approving anything. The progress line shows your position, not completed tasks.
+- **Show me where** brings the relevant control or section into view. If a step needs earlier work, use **Go to step …** to return to it. **Reopen step** brings you back after navigating away.
+- In the interview, select **Start the interview** first. Once the question appears, **Type it for me** puts the sample in an empty answer box and leaves existing text alone. Review the text before sending. The same shortcut works for handover questions and new change reports.
+- When a change is already waiting, review it first. Once the queue is clear, the sample for a new report is available. Decisions affect the shared demo.
+- Press Escape or **End tour** to leave. The last demo account stays signed in.
+
+**Which AI is running.** Expand the bar to see the mode beside your role. With prepared replies (`SHETU_AI_PROVIDER=replay`, the offline demonstration) the guide says "(Prepared replies, not live AI)". With a live model it says "(Live AI)" and that wording and proposals can differ. The two modes use different instructions: with prepared replies the tour says exactly what the recorded plan will do (Karim Hossain over capacity, move the reconciliation to Tanvir); with a live model it describes the plan and findings actually in front of you, because the model may propose something else. The demonstration jump (step 7) is scripted by code in both modes.
 
 **It never resets the demo.** The leaves are shared, so a second visitor may arrive after someone finished part or all of the story. The tour reads each leave every few seconds and words each step for what is true now:
 
 | What the visitor finds | What the tour says |
 |---|---|
 | Fresh data | The steps as written |
-| Interview already started | Confirm the duties still waiting; no sample sentence |
+| Interview already started | Review pending duties, or use the sample if the first answer box is ready |
 | Interview done, plan not proposed | Press Propose cover |
 | A plan that fails differently than the recorded one | The findings of that plan, in its own words |
 | A plan that passes | Nothing to fix; go on to the approval |
