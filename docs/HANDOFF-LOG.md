@@ -548,4 +548,101 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Stubbed or fake:** Nothing.
 - **Broken or risky:** Two account-switching browser tests are unreliable against `next dev` (see Known gaps).
 - **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
+### 2026-12-16: Tonni : local calendar preview (U21)
+
+- **Did:** Compared the original Overview with a rose notebook header and ruled calendar on local main at `ed1adb4`. Used Playwright in Chrome as the synthetic manager at 1440, 1280, 390 and 320 px. The preview file `apps/web/public/out/leave-calendar.html` is local and Git-ignored. No commits or pushes.
+- **Left unfinished:** Visual review and real device checks pending. Shared development remains paused.
+- **Stubbed or fake:** Local synthetic records and prepared replies. The preview styles the running Overview.
+- **Broken or risky:** Next dev logged an instant navigation validation error on the original Overview and in the preview. Narrow screens scroll sideways for additional dates.
+- **Next person, start here:** On this machine open `/out/leave-calendar.html?v=journal` and compare Original and Notebook on Overview.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : local Overview card colors (U22)
+
+- **Did:** Added Overview → Card colors with 40 soft and 48 core swatches in 14 families. Preview, save or reset each summary or leave card and the attention, calendar and held duties headers. Existing calendar bars, progress and badges keep their status colors. All 87 Playwright tests passed on a production build with a separate test database. Checked employee and cover views on the local dev server too. Prettier, ESLint, TypeScript and build passed.
+- **Left unfinished:** Local review pending. Shared development remains paused. No commit, push or deployment.
+- **Stubbed or fake:** Synthetic demo records and prepared AI replies. Color preferences use browser storage per account and do not sync between devices.
+- **Broken or risky:** Next dev's existing instant navigation warning can obstruct the account switcher. Keyboard activation worked. Blocked browser storage limits saved choices to the current view.
+- **Next person, start here:** Open Overview → Card colors. Try a dark color on one leave, save, reload and check the status and progress. Use Reset card and Save colors to restore the default. The U21 notebook preview was dropped.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : dashboard palette extension design (U23)
+
+- **Did:** Reviewed the four workspace pages. Tonni selected coordinated defaults with personal overrides. Saved the proposed design in local commit `915ba61` on `codex/dashboard-colors`.
+- **Left unfinished:** Short design approval, implementation and testing. No push or deployment.
+- **Stubbed or fake:** No new interface or data in this step.
+- **Broken or risky:** The existing U22 picker is in the working tree and is outside the design commit.
+- **Next person, start here:** Read `docs/superpowers/specs/2026-12-16-dashboard-colors-design.md`. After design approval, plan the work around the U22 picker.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : shared dashboard colors (U23)
+
+- **Did:** Applied the approved design on local `codex/dashboard-colors`. Overview and Leaves share stable leave colors. People, Mandatory leave and Audit log each have editable headers and name columns. The palette supports all 88 swatches, preview, reset and separate account choices. Protected neutral badges and unrelated edits from other tabs. Checked the synthetic manager at desktop and phone widths. Prettier, ESLint, TypeScript, production build and all 92 Playwright tests passed with an isolated test API.
+- **Left unfinished:** Local visual review. No push, deployment or change to main.
+- **Stubbed or fake:** Tests use synthetic data and replay. Preferences stay in this browser.
+- **Broken or risky:** The existing Next dev instant navigation warning still appears. Real phone checks remain open.
+- **Next person, start here:** Change a leave on Overview and open Leaves. Check Card colors on People, Mandatory leave and Audit log. Include the new palette, picker and tests when packaging U22 and U23.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : fixed leave status colors (U24)
+
+- **Did:** Removed the picker and saved color overrides across the workspace at Tonni's request. Both leave lists use green for Closed, gold for Returning, rose for On leave and orange for Planning, with lighter stage panels. Preserved the reviewed Overview metrics, calendar, People, Mandatory leave and Audit log colors. Prettier, ESLint, TypeScript, build and all three targeted browser checks passed.
+- **Left unfinished:** Local review. No push or deployment.
+- **Stubbed or fake:** Synthetic manager data and prepared replies.
+- **Broken or risky:** Previous browser color settings are ignored. The existing Next dev Insight badge remains.
+- **Next person, start here:** Review both Planning cards on /leaves and the pinned employee column on /audit. U24 supersedes the earlier picker design and plan.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : softer leave cards (U25)
+
+- **Did:** Lightened the four status pairs in the shared leave list and updated browser expectations. Reviewed all four colors as the synthetic manager. Three focused Playwright checks, formatting, lint and production build passed.
+- **Left unfinished:** Local visual review. No push or deployment.
+- **Stubbed or fake:** Synthetic data with prepared replies.
+- **Broken or risky:** No new issues observed.
+- **Next person, start here:** Compare Leaves with the same cards below the Overview calendar.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : Leaves view switch (U26)
+
+- **Did:** Added compact Tiles and a switch back to detailed Cards on Leaves only. Both use the same filtered rows, colors, stage bridge and leave links. Reviewed both views as the synthetic manager. All five demo leaves fit in the preview at 965 by 747. Four targeted browser tests passed along with formatting, lint and the production build.
+- **Left unfinished:** Local review only. No push or deployment.
+- **Stubbed or fake:** Synthetic data and prepared replies.
+- **Broken or risky:** A fresh page load starts in Tiles. Narrow screens and longer lists may require scrolling.
+- **Next person, start here:** Choose Planning on /leaves, switch to Cards and back, then select a tile to open the leave.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : Leaves list (U27)
+
+- **Did:** Replaced Tiles with List after Tonni clarified the reference. One linked row per leave, with employee, status, dates, current stage, bridge and manager. The same information stacks within rows on small screens. Verified the synthetic manager view and the List and Cards switch. Four focused Playwright tests, formatting, lint and production build passed.
+- **Left unfinished:** Local review. No push or deployment.
+- **Stubbed or fake:** Synthetic data and prepared replies.
+- **Broken or risky:** No new issues observed. Phone layout checked with browser emulation.
+- **Next person, start here:** Open /leaves, filter to Planning, switch views and open a row. Overview still shows cards.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : Leaves list spacing (U28)
+
+- **Did:** Reduced vertical padding to 6px and desktop column padding to 12px in List only. Kept narrower table cells at 8px horizontally. Reviewed the local manager screen. The focused Playwright test checked desktop and phone padding, filters, view switching and opening a row. Formatting, lint and production build passed.
+- **Left unfinished:** Local review only. No push or deployment.
+- **Stubbed or fake:** Synthetic demo records.
+- **Broken or risky:** No new issues observed.
+- **Next person, start here:** Check the row spacing on /leaves at the intended display width.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : Overview card details (U29)
+
+- **Did:** Made the four manager and HR totals keyboard-accessible buttons. Each opens the records counted, with dates and direct links to the leave or cover plan. Rebalanced the illustrations in square frames. Checked the local manager view and ran six focused browser tests, lint, formatting and a production build.
+- **Left unfinished:** Local review only. No push or deployment.
+- **Stubbed or fake:** Synthetic demo records. The zero-count browser test supplies an empty list.
+- **Broken or risky:** Kept the existing counting rules. Duties count assigned cover on active leaves, including proposals. Each entry shows whether it is proposed or approved.
+- **Next person, start here:** Open Overview as a manager or HR and select Plans awaiting approval or Duties held by cover.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : Overview attention color (U30)
+
+- **Did:** Changed the attention header to #F1C9A7 with a matching border, dividers and hover tint. Reviewed the manager view. Both Overview browser tests, lint and formatting passed.
+- **Left unfinished:** Local review only. No push or deployment.
+- **Stubbed or fake:** Synthetic demo records.
+- **Broken or risky:** No issues observed.
+- **Next person, start here:** Check the warm header alongside the four summary cards on Overview.
 - **Setup to refresh:** none.

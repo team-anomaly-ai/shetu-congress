@@ -1,28 +1,28 @@
-# Shetu dashboard colors
+# Shetu dashboard colors and navigation
 
-Extend the reviewed Overview palette to four workspace pages. People should recognize the same leave on either page and quickly find the names, dates and actions in a table.
+## Reviewed direction
 
-## Approaches
+Use one set of solid colors across accounts. During local review the team tried personal overrides and chose fixed colors instead. There is no color picker or saved palette. Keep the crimson navigation, cream background, type and bridge artwork.
 
-Tonni chose **A, coordinated defaults with personal overrides**. Every account starts with a consistent view and can change individual colors. **B, manual selection only**, would keep the original neutral pages until each user set them up.
+## Leave status
 
-## Proposed defaults
+The same status should look familiar in the calendar, People, Leaves and the leave detail header. Use the lighter tint for the stage panel, status label and calendar bar. Keep approval and rule warnings separate from the leave status.
 
-| Page | Color treatment | What stays distinct |
+| Leave status | Card | Tint |
 | --- | --- | --- |
-| Overview and Leaves | Each leave keeps one background on both pages. Use mist #D8E8E5, lavender #E4DDF0, blush #F0D5D9, blue #D5E5ED and peach #F0D9C8 as the default set. | Status badges, filter tabs, bridge and stage details keep their own colors. |
-| People | Lavender #D8CBEA table header and a pale lavender name column. | Keep job family icons and colors, access roles, skills, hours and On leave badges legible. |
-| Mandatory leave | Blue #C5D9E8 table header and a pale blue employee column. | Keep Scheduled, Too short and Not scheduled totals and indicators independent of the picker. |
-| Audit log | Dusty rose #EAC6D0 activity header, blush #F0D5D9 date headers and a lighter employee column. | Keep event colors, details, pinned names and dates, and both scroll directions. |
+| Closed | #BBD2BF | #D4E5D9 |
+| Returning | #F1DCA0 | #F8EAC4 |
+| On leave | #EAC6D0 | #F4DCE2 |
+| Planning | #F1C9A7 | #F8DFC9 |
 
-Keep the reviewed Overview summary defaults in rose, lavender, apricot and sage, with gold for attention and blue for the calendar header. Use stable leave IDs for default selection and saved overrides. Filtering, sorting or changing stage must never change a leave's background.
+## Workspace
 
-## Controls and limits
-
-Reuse **Card colors** in each page header with the same 88 swatches, keyboard controls, preview, cancel, save and reset. Offer individual leave cards or the page's header and employee column. On phones, carry the employee tint to the name area and the table header color to the existing field labels where the table stacks. Keep text contrast at least 4.5 to 1. Use solid fills and keep table bodies quiet.
-
-Saved choices take priority and remain local to the account and browser. Reset restores the chosen item's coordinated default. Saving on one page preserves all other choices. No changes to data, permissions, routes, layouts, brand elements or workflows.
+- Overview uses a soft tangerine attention header, white task rows and a blue calendar header. The four manager and HR buttons open lists of the records behind their counts. Leave rows link to the current stage. Plans and assignments open Cover plan.
+- On leave follows the active status. Starting within 60 days lists planned starts from today through day 60 in local calendar order. Plans awaiting approval includes blocked proposals and excludes historical ones. Cover assignments counts individual assignments with a named colleague on active leaves and shows the proposed or approved state.
+- Leaves opens in the compact List view. Switching to Cards keeps the status filter. Overview keeps the full cards.
+- People uses lavender and Mandatory leave uses blue. Keep employee columns lightly tinted and carry the table heading color to the field labels on phones.
+- Audit log uses a rose activity header with lighter dates and employee names. Keep event details, pinned headings and scrolling in both directions.
 
 ## Review checks
 
-Check matching leave colors in both directions, reload, filter, reset and account switching. Verify narrow screens, keyboard access, darkest and lightest swatches, audit scrolling, grouped event details and existing actions for each role. Review locally before any publication.
+Check keyboard and phone access, zero counts, date boundaries, status consistency, record links and role-specific actions. Use the isolated replay database for tests that change demo records. Publish to the redesign branch for teammate review.
