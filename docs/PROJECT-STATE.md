@@ -2,7 +2,7 @@
 
 The first file every person and every AI assistant reads. If it disagrees with the code or with `origin/main`, the code wins: fix this file.
 
-Last updated: 2026-12-16 (Ahmad: cover hours, sideways shift, README pictures).
+Last updated: 2026-12-17 (Ahmad: the guided tour and the two ways in are live, pull request 32).
 
 A readable copy of this status for the team lives in the team's shared document. This file is the source of truth for AI assistants; when you change a task here, tell the member so the shared document can follow.
 
@@ -38,7 +38,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Return Guard (R8): the return stage opens with a panel that shows what blocks closing a leave and what the employee must still answer; the manager cannot close a leave while a decision is open.
 - Guided simulation: 15 highlights on the workspace screens at `/tour`, using sample data and prepared replies. No API calls or stored responses. Highlights scroll and the guide docks at the bottom on narrow screens. See `docs/demo.md`.
 - Practice on shared data: a short bar over the real screens (eight steps, started by **Try the live app** on the sign-in page or from the sidebar). It words each step from the leave's current state, switches demo accounts for the visitor, never resets data, and can go back to step 1. HR's "Reset demo data" is the only restore. The header says whether the AI is live or "Prepared replies, not live AI". Notes and the state table are in `docs/demo.md`.
-- Quality: on 15 Dec, 309 API tests passed and 28 were skipped locally (the 28 need PostgreSQL and run in CI; 337 in all), and on 16 Dec 108 browser tests passed on the `feat/in-app-tour` branch (Playwright, six spec files, including 30 tour-wording unit tests, 3 cover-hour unit tests, 11 shared-practice tests that drive the real API and 11 tests of the simulation and the two ways in). CI runs on every push and was green on `main` at `df8437f`.
+- Quality: on 15 Dec, 309 API tests passed and 28 were skipped locally (the 28 need PostgreSQL and run in CI; 337 in all), and on 17 Dec 108 browser tests passed on `main` (Playwright, six spec files, including 30 tour-wording unit tests, 3 cover-hour unit tests, 11 shared-practice tests that drive the real API and 11 tests of the simulation and the two ways in). CI runs on every push and was green on `main` at `fc9001f`.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -78,7 +78,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | D22 | Front end | API status and health pages in the redesign's style | Before 26 Dec | Done | Ahmad, 14 Dec | The API reference, sign-in, cover link and `/docs` pages already matched |
 | D23 | Product | Return Guard: a panel that shows what blocks closing a leave and what is still open; R8 enforced in the API | Before 26 Dec | Done | Ahmad, 15 Dec | Merged in pull requests 29 and 30 (`13b3c62`, `196b9b7`) and live. Checks on the live app were synthetic only |
 | D24 | Product | Offline demonstration with prepared replies, a repeatable quick guided tour on shared data, and honest labels for live or prepared AI | Before 26 Dec | Done | Ahmad, 15 Dec | Merged in pull request 31 (`df8437f`) and live. Demo data was reset by HR once afterwards with the leader's yes. No person has timed the tour yet; the log is in `docs/demo.md` |
-| D25 | Product | Clarify the tour and locate actions | Requested 16 Dec | In progress | Ahmad, 16 Dec | In a pull request from `feat/in-app-tour`, not merged or released. See `docs/demo.md` for the controls. |
+| D25 | Product | Clarify the tour and locate actions | Requested 16 Dec | Done | Ahmad, 17 Dec | Merged in pull request 32 (`fc9001f`) and live. Checked on the live site at six screen sizes with emulated touch, not on a real phone. See `docs/demo.md` for the controls. |
 | D26 | Product | Cover messages: Copy link and Open in email on the cover plan screen | Before 26 Dec | Done | Ahmad, 16 Dec | The manager sends it from their own mail app; Shetu sends no email and stores no address. The full link is now part of the message |
 | E1 | Evidence | Test the interview in all four language modes and log every failure; this feeds D1 | 10 Dec | In progress | Ahmad, 10 Dec | Done through D1's persona runs in a first pass; a hand test is still welcome |
 | E2 | Evidence | 5 to 8 interviews (HR, managers, people who returned from leave) with consent, no names and no medical details; make one product change because of them | 14 Dec | Not started | | |

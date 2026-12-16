@@ -702,3 +702,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Touch scrolling was tested with emulated finger events, not on a real phone. The sidebar inside the app still says "Practice on shared data", on purpose.
 - **Next person, start here:** The leader reviews the pull request and tries the tour on a real phone.
 - **Setup to refresh:** none.
+
+### 2026-12-17: Ahmad Maruf Hossain : pull request 32 merged and checked on the live site
+
+- **Did:** Merged pull request 32 into `main` (`fc9001f`, same tree as the reviewed head `5512d1d`); CI passed on `main` and Vercel deployed it. The API has no change and did not restart. Checked on https://shetu-congress.vercel.app: API health (database and AI providers ok); both ways in; all 15 steps and three endings at six screen sizes; Return Guard blocks at step 13, clears after returning or keeping the duty and stays blocked after a dispute; swipe, tap, Hide, Show, Restart and Exit at 320 and 390 wide. The simulation sent no API request, signed out or signed in, and the audit log read the same before and after. No demo reset and no model call; the only write requests were the demo sign-ins behind **Try the live app**.
+- **Left unfinished:** `docs/images/sign-in.png` still shows the old sign-in page.
+- **Stubbed or fake:** The simulation is scripted.
+- **Broken or risky:** Not tried on a real phone. Starting practice from the sidebar can show "Press Continue as Rafiq" for a moment while the sign-in answers.
+- **Next person, start here:** Try `/tour` on a real phone.
+- **Setup to refresh:** none.
