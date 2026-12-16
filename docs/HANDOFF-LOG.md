@@ -548,6 +548,8 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Stubbed or fake:** Nothing.
 - **Broken or risky:** Two account-switching browser tests are unreliable against `next dev` (see Known gaps).
 - **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
+- **Setup to refresh:** none.
+
 ### 2026-12-16: Tonni : local calendar preview (U21)
 
 - **Did:** Compared the original Overview with a rose notebook header and ruled calendar on local main at `ed1adb4`. Used Playwright in Chrome as the synthetic manager at 1440, 1280, 390 and 320 px. The preview file `apps/web/public/out/leave-calendar.html` is local and Git-ignored. No commits or pushes.
@@ -645,4 +647,13 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Stubbed or fake:** Synthetic demo records.
 - **Broken or risky:** No issues observed.
 - **Next person, start here:** Check the warm header alongside the four summary cards on Overview.
+- **Setup to refresh:** none.
+
+### 2026-12-16: Tonni : workspace review (U31)
+
+- **Did:** Aligned Overview labels, the 60-day window, approval counts and leave status colors. Checked sidebar destinations and compared List and Cards links with the API for manager, HR, employee and cover accounts at 320, 768 and 1440 px. All four external links on the documentation page returned HTTP 200 after redirects. Integrated d94f243 without editing the cover message component. Prettier, ESLint, TypeScript, the production build and 91 Playwright checks passed.
+- **Left unfinished:** Teammate review and merge of wip/redesign. No production deployment.
+- **Stubbed or fake:** Synthetic records, isolated test database and replay AI. No email sent.
+- **Broken or risky:** The responsive checks used Chrome viewport sizes. Physical devices remain unverified.
+- **Next person, start here:** Compare wip/redesign with main, open the four Overview totals and follow a leave from both List and Cards.
 - **Setup to refresh:** none.

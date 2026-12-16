@@ -2,7 +2,7 @@
 
 The first file every person and every AI assistant reads. If it disagrees with the code or with `origin/main`, the code wins: fix this file.
 
-Last updated: 2026-12-15, evening (Ahmad).
+Last updated: 2026-12-16 (Tonni, workspace branch review).
 
 A readable copy of this status for the team lives in the team's shared document. This file is the source of truth for AI assistants; when you change a task here, tell the member so the shared document can follow.
 
@@ -102,7 +102,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | U17 | Front end | Cover link errors and synthetic notice | P0 | Done | Tonni, 12 Dec | Inactive links have a heading and synthetic notice. Network and 503 failures offer retry. All five checks passed, 15 browser tests. Final axe run found zero violations in 36 scans. Manual contrast review pending. |
 | U18 | Front end | Package the approved interactive mockup for review | 14 Dec | Done | Tonni, 14 Dec | The mockup is in git history (removed 14 Dec once built). The prototype merged in pull request 21. All interactions use synthetic examples. The live app is unchanged. |
 | U19 | Front end | Build the redesign mockup into the real screens, after teammate review. Merge `origin/main` first | Before 26 Dec | Done | Tonni, 14 Dec | Merged in pull request 26 and live on 14 Dec. Audit log has bottom scrolling and pinned names and dates. Only the current sidebar page has a cream highlight. Keeps the account switch, interview stage pinning and sign-in fixes from pull request 22. |
-| U21 | Front end | Preview notebook styling on the Overview leave calendar locally | Local review | Done | Tonni, 16 Dec | Local visual study only. Rose header, bridge bookmark and ruled grid. Review pending. No change to the shared app. |
+| U21 | Front end | Preview notebook styling on the Overview leave calendar locally | Local review | Done | Tonni, 16 Dec | Dropped after local review. The shared app keeps the calendar layout. |
 | U22 | Front end | Local Overview card color picker with 88 colors | Local review | Done | Tonni, 16 Dec | Superseded by U24. Overview retains its default colors. |
 | U23 | Front end | Carry Overview colors into Leaves, People, Mandatory leave and Audit log | Local review | Done | Tonni, 16 Dec | U24 keeps the reviewed table colors and removes customization. |
 | U24 | Front end | Fix leave card colors by status and remove color customization everywhere | Local review | Done | Tonni, 16 Dec | Fixed pairs on Overview and Leaves. Preserved all three table palettes. Three targeted browser checks and production build passed. Local only. |
@@ -112,7 +112,7 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | U28 | Front end | Tighten Leaves List padding | Local review | Done | Tonni, 16 Dec | Rows and headers use 6px vertical padding. Desktop columns use 12px horizontal padding. Local only. |
 | U29 | Front end | Open the records behind Overview totals and refine the four illustrations | Local review | Done | Tonni, 16 Dec | All four cards open matching records with links to the leave or cover plan. Counts and colors preserved. Local only. |
 | U30 | Front end | Warm the Overview attention panel | Local review | Done | Tonni, 16 Dec | Soft tangerine header, warm border and white body. Local only. |
-| U31 | Front end | Verify and share the reviewed dashboard and workspace changes | Branch review | In progress | Tonni, 16 Dec | Check production build, role flows, links and visual consistency before publishing to wip/redesign. |
+| U31 | Front end | Verify and share the reviewed dashboard and workspace changes | Branch review | Done | Tonni, 16 Dec | Reviewed U21–U30 for wip/redesign. Production build, 91 Playwright checks and four role checks passed. Teammate review and merge pending. |
 | A5 | Pitch | Name the first pilot after the Congress, honestly: one team to approach (a university department, an NGO finance team or one bank branch), who asked, when, and what was agreed. Do not claim a pilot that is not agreed | 14 Dec | Not started | | Our mentor asked for 2 to 3 lines on this in the submission |
 | S1 | Pitch | Rebuild the deck around what is new (rules, maker-checker, return guard) and name the rival handover tools | 14 Dec | Not started | | |
 | S2 | Pitch | Write the 3-minute pitch, choose the presenter and the Bangla and English mix, rehearse | 24 Dec | Not started | | |
