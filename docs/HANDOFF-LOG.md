@@ -540,3 +540,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** none.
 - **Next person, start here:** nothing; development stays paused.
 - **Setup to refresh:** none.
+
+### 2026-12-16: Ahmad Maruf Hossain : copy and email buttons for cover links
+
+- **Did:** On the cover plan screen, each cover colleague's message now has the full private link in it, a Copy link button and an Open in email button (a `mailto:` with subject and message, no address), and a line saying anyone with the link can open it. `components/leave/outbox.tsx`; assertions added to the cover-link test. No API change.
+- **Left unfinished:** Nothing. Real email sending is not built and was deliberately left for a pilot (needs a mail service, addresses on people and a key on the server).
+- **Stubbed or fake:** Nothing.
+- **Broken or risky:** Two account-switching browser tests are unreliable against `next dev` (see Known gaps).
+- **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
+- **Setup to refresh:** none.

@@ -173,6 +173,7 @@ Three roles are always named in the same order: **the employee is the person She
 - A live rules inspector; approval unlocks only when every rule passes
 - Load bars showing each person's weekly cover hours against their total spare hours, with the cover they already hold on other leaves
 - Changes during leave reported in one sentence and decided in one click
+- Each cover colleague's private link can be copied, or opened as a ready message in the manager's own mail app; Shetu emails nothing itself
 
 **For cover colleagues**
 - A signed link to a phone page with their own duties and the employee's words about them; no account needed

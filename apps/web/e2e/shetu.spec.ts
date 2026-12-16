@@ -255,6 +255,16 @@ test("a cover colleague opens their signed link with no account and asks the han
   const href = await page.getByRole("link", { name: /Open Karim/ }).getAttribute("href");
   expect(href).toMatch(/^\/cover\//);
 
+  // Shetu sends nothing: the manager copies the link or sends the message from their own mail app.
+  const url = new URL(href!, page.url()).href;
+  const mail = await page.getByRole("link", { name: "Open in email" }).getAttribute("href");
+  expect(mail).toMatch(/^mailto:\?subject=You%20are%20covering%20for%20Farhana/);
+  expect(decodeURIComponent(mail!)).toContain(`Your private link: ${url}`);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByText("Link copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+
   const fresh = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await fresh.newPage();
   await phone.goto(href!);
