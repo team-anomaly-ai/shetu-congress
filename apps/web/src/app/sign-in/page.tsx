@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/command";
 import { ROLE_LABEL } from "@/lib/labels";
 import { DEMO_PASSWORD, usePersona } from "@/lib/persona";
+import { useAiMode } from "@/lib/ai-mode";
 
 /** For a first visit: who to sign in as, what to look at, and where that is. */
 const SUGGESTED = [
@@ -43,6 +44,7 @@ function SignIn() {
   const { people, choose } = usePersona();
   const router = useRouter();
   const params = useSearchParams();
+  const ai = useAiMode();
   const [username, setUsername] = useState(params.get("user") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -107,25 +109,44 @@ function SignIn() {
             <span className="text-lg font-semibold">Shetu</span>
           </div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em]">Try Shetu</h1>
-          <div className="mt-4 rounded-xl border border-line bg-white p-4">
-            <p className="font-bold">Follow Nusrat’s handover</p>
+          <section className="mt-4 rounded-xl border border-line bg-white p-4">
+            <h2 className="font-bold">Guided tour</h2>
             <p className="mt-1 mb-3 text-sm text-muted-foreground">
-              Follow the highlights on the real screens. No sign-in, live AI or saved changes.
+              Follow Nusrat’s handover in 15 steps with{" "}
+              <b className="text-ink">prepared replies, not live AI</b>. No sign-in, and nothing is saved.
             </p>
             <a
               href="/tour"
               className="inline-flex min-h-10 items-center rounded-lg bg-crimson px-4 text-sm font-bold text-white hover:bg-crimson-ink"
             >
-              Take the guided tour →
+              Take the guided tour
             </a>
-          </div>
+          </section>
+          <section className="mt-3 rounded-xl border border-line bg-white p-4">
+            <h2 className="font-bold">Live app</h2>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">
+              The real shared workspace.{" "}
+              <b className="text-ink">
+                {ai === "live"
+                  ? "It works with live AI."
+                  : ai === "prepared"
+                    ? "It supports live AI. This copy is set to prepared replies."
+                    : "It supports live AI."}
+              </b>{" "}
+              Changes are saved and other visitors see them. You start as a demo manager, with a short guide
+              you can close.
+            </p>
+            <StartTour
+              autoFocus={params.get("from") === "tour"}
+              className="inline-flex min-h-10 items-center rounded-lg border-2 border-crimson bg-white px-4 text-sm font-bold text-crimson-ink hover:bg-blush disabled:opacity-70"
+            >
+              Try the live app
+            </StartTour>
+          </section>
           <h2 className="mt-5 text-lg font-semibold">Sign in to Shetu</h2>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            The live workspace is shared. Changes here affect other visitors.
+            Or sign in with any demo account and explore the live app on your own.
           </p>
-          <StartTour className="mt-2 text-sm font-semibold text-crimson-ink underline underline-offset-4">
-            Practice on shared data
-          </StartTour>
           <form className="mt-5 grid gap-3" onSubmit={signIn}>
             <label className="grid gap-1.5 text-xs font-semibold text-ink-2">
               Username

@@ -693,3 +693,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** On a phone the highlight overlay stops the visitor scrolling, so the bottom of a tall panel can stay behind the guide card. The judge note saved on the portal mentions the quick guided tour; after the merge the sign-in button with that wording opens the simulation, not the live app. The root `Suspense` in `layout.tsx` is required for the build (`/cover/[token]` fails without it).
 - **Next person, start here:** The leader reviews the pull request. Try the tour on a real phone.
 - **Setup to refresh:** none.
+
+### 2026-12-16: Ahmad Maruf Hossain : demo entry and the tour on phones
+
+- **Did:** On `feat/in-app-tour` (pull request 32). Sign-in now offers **Take the guided tour** and **Try the live app**, each with a sentence on how they differ; the tour's last step offers the live app too. The highlight now lives inside a scrolling layer, so it can be swiped or wheeled while the workspace stays inert, and the guide docks at the bottom where it cannot sit beside the highlight. 108 browser tests pass, covering 320x568, 360x800, 390x844, 768x1024, 1366x768 and 1920x1080.
+- **Left unfinished:** Not merged. Retake `docs/images/sign-in.png` from the live site after the merge.
+- **Stubbed or fake:** The simulation is scripted.
+- **Broken or risky:** Touch scrolling was tested with emulated finger events, not on a real phone. The sidebar inside the app still says "Practice on shared data", on purpose.
+- **Next person, start here:** The leader reviews the pull request and tries the tour on a real phone.
+- **Setup to refresh:** none.

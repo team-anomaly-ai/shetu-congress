@@ -127,6 +127,10 @@
     /* Keep the scrollbar's space on short pages too, or the page moves sideways when a view grows. */
     scrollbar-gutter: stable;
   }
+  /* The guided tour scrolls inside its own layer: the page must not reserve a second scrollbar. */
+  html:has([data-tour-scroller]) {
+    scrollbar-gutter: auto;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: 14px;

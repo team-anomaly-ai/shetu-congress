@@ -17,13 +17,15 @@ Every start deletes `apps/api/demo.db` and builds the synthetic data again. The 
 
 Choose **Take the guided tour** from sign-in or the sidebar, or open `/tour` in the web app. Tap a highlighted area or use the guide. The same workspace components render 15 prepared steps from a synthetic leave. The underlying controls are inert. A separate in-memory cache supplies the data and no API is needed. Back revisits a step. Restart or reload clears your choices. Exit or Escape leaves the tour.
 
+Swipe or scroll to read a tall highlight; the workspace underneath stays switched off. A highlight taller than the screen is for reading, so tapping it does nothing and the guide's button moves on. Where there is no room beside the highlight, the guide docks at the bottom and **Hide** puts its text away. The last step offers **Try the live app**, which goes to the sign-in page; nothing opens until the visitor chooses it there.
+
 Follow Nusrat’s leave through Nusrat’s interview, cover planning, independent approval, a handover question, a reported change and Return Guard. Try all three employee choices. Jumping ahead supplies prepared events for earlier stages. It never supplies the employee’s final decision.
 
 These are scripted examples. Use the separate shared workspace to verify actual model calls, rule enforcement and persistence.
 
 ## Practice on shared data
 
-Select **Practice on shared data** above the sign-in form or in the sidebar. The eight steps use the real app. The tour switches demo accounts and shows your current role. Nusrat shows how a handover starts. Farhana shows what happens during leave. Check the name in the guide when another example is available.
+Select **Try the live app** on the sign-in page, or **Practice on shared data** in the sidebar. The eight steps use the real app. The tour switches demo accounts and shows your current role. Nusrat shows how a handover starts. Farhana shows what happens during leave. Check the name in the guide when another example is available.
 
 - Open the step number to jump to a topic. **Next step** changes screens without submitting or approving anything. The progress line shows your position, not completed tasks.
 - **Show me where** brings the relevant control or section into view. If a step needs earlier work, use **Go to step …** to return to it. **Reopen step** brings you back after navigating away.

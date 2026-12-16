@@ -741,7 +741,7 @@ test("the guided tour walks the real screens, switches accounts, types a sentenc
   page,
 }) => {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: /Practice on shared data/ }).click();
+  await page.getByRole("button", { name: /Try the live app/ }).click();
   const tour = page.getByRole("region", { name: "Guided tour" });
   await expect(tour).toContainText("step 1 of 8");
   await expect(page).toHaveURL(/\/$/);
@@ -853,7 +853,7 @@ for (const [width, height] of [
   test(`the tour and the main screens fit a projector at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/sign-in");
-    await page.getByRole("button", { name: /Practice on shared data/ }).click();
+    await page.getByRole("button", { name: /Try the live app/ }).click();
     await expect(page.getByRole("region", { name: "Guided tour" })).toBeVisible();
     for (const path of ["/", "/leaves/leave-nusrat?stage=cover", "/leaves/leave-farhana?stage=during"]) {
       await page.goto(path);

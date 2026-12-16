@@ -58,11 +58,30 @@ function useGo() {
 }
 
 /** Starts the tour from the first step. For the sign-in page and the sidebar. */
-export function StartTour({ className, children }: { className?: string; children?: React.ReactNode }) {
+export function StartTour({
+  className,
+  children,
+  autoFocus,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+  autoFocus?: boolean;
+}) {
   const go = useGo();
+  const [busy, setBusy] = useState(false);
   return (
-    <button type="button" className={className} onClick={() => void go(0)}>
-      {children ?? "Practice on shared data"}
+    <button
+      type="button"
+      className={className}
+      autoFocus={autoFocus}
+      disabled={busy}
+      onClick={() => {
+        setBusy(true);
+        void go(0).finally(() => setBusy(false));
+      }}
+    >
+      {/* The free server can take most of a minute to wake, so say that something is happening. */}
+      {busy ? "Opening\u2026" : (children ?? "Practice on shared data")}
     </button>
   );
 }

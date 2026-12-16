@@ -130,7 +130,7 @@ const bar = (page: Page) => page.getByRole("region", { name: "Guided tour" });
 
 async function startTour(page: Page) {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: /Practice on shared data/ }).click();
+  await page.getByRole("button", { name: /Try the live app/ }).click();
   await expect(bar(page)).toContainText("step 1 of 8");
 }
 
