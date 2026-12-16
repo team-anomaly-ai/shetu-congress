@@ -18,13 +18,22 @@ export function PanelHeader({
   title,
   description,
   actions,
+  className,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  className?: string;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+    <header
+      className={clsx(
+        "flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5",
+        className &&
+          "rounded-t-xl text-ink [&_a]:text-inherit [&_a:focus-visible]:outline-current [&_p]:text-inherit",
+        className,
+      )}
+    >
       <div className="min-w-0 flex-1 basis-40">
         <h2 className="text-lg leading-6 font-bold tracking-tight">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}

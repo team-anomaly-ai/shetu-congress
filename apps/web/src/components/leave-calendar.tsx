@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/labels";
 import type { LeaveRow } from "@/lib/overview";
 
+import { leaveSurfaces } from "./leave-status";
 import { Avatar } from "./shared";
 
 const DAY = 86_400_000;
@@ -120,10 +121,11 @@ export function LeaveCalendar({ rows }: { rows: LeaveRow[] }) {
                         href={`/leaves/${l.id}`}
                         className={clsx(
                           "@container absolute top-1/2 h-6 -translate-y-1/2 rounded border text-xs leading-[22px] font-semibold whitespace-nowrap transition-[filter] hover:brightness-95",
-                          l.status === "active" && "border-rose bg-[#f2d9df] text-crimson-deep",
-                          l.status === "planning" && "border-gold/40 bg-[#fae7ad] text-gold-ink",
-                          l.status === "returning" && "border-line-strong bg-[#ebe5dd] text-ink-2",
-                          l.status === "closed" && "border-leaf/20 bg-leaf-soft text-leaf",
+                          leaveSurfaces[l.status].tint,
+                          l.status === "active" && "border-rose text-crimson-deep",
+                          l.status === "planning" && "border-[#d5804e]/50 text-[#81411b]",
+                          l.status === "returning" && "border-gold/40 text-gold-ink",
+                          l.status === "closed" && "border-leaf/20 text-leaf",
                         )}
                         style={{ left: `${Math.min(left, 100 - width)}%`, width: `${width}%` }}
                       >

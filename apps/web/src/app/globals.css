@@ -184,6 +184,13 @@
   --wash: #ebe4da;
   --tint: #fcfaf7;
 }
+/* The job icons keep their shapes on the stronger leave status backgrounds. */
+.leave-card .job-title {
+  color: inherit;
+}
+.leave-card a:focus-visible {
+  outline-color: currentColor;
+}
 .job-title {
   color: var(--job);
   display: flex;
@@ -350,6 +357,24 @@ button:disabled {
   color: var(--color-ink);
 }
 
+.roster-people {
+  --roster-heading: #d8cbea;
+  --roster-name: #e4ddf0;
+}
+.roster-compliance {
+  --roster-heading: #c5d9e8;
+  --roster-name: #d5e5ed;
+}
+.roster thead th,
+.roster .roster-label {
+  background-color: var(--roster-heading);
+  color: var(--color-ink);
+}
+.roster td:first-child {
+  background-color: color-mix(in srgb, var(--roster-name) 46%, white);
+  color: var(--color-ink);
+}
+
 /* Keep each person's details together when a table would put actions off screen. */
 @media (width < 40rem) {
   .roster,
@@ -369,7 +394,8 @@ button:disabled {
     overflow-wrap: anywhere;
   }
   .roster td:first-child {
-    padding-bottom: 0.25rem;
+    margin: -0.875rem -0.875rem 0.25rem;
+    padding: 0.875rem;
   }
   .roster td:empty {
     display: none;
@@ -381,8 +407,11 @@ button:disabled {
     text-align: left;
   }
   .roster-label {
-    color: var(--muted-foreground);
-    font-weight: 500;
+    align-self: start;
+    margin-right: 0.625rem;
+    border-radius: var(--radius-sm);
+    padding: 0.125rem 0.375rem;
+    font-weight: 600;
   }
 }
 

@@ -56,25 +56,34 @@ const drawings = {
   ),
   away: (
     <>
-      <path fill="#fff7f8" d="M16 47q-2-7 6-12l55-21q6-2 4 5L60 60q-3 6-8 1L40 48l-8 7-2-11z" />
-      <path d="M31 45l47-28-38 31m-8 7 8-7M8 60q3-9 14-8" strokeDasharray="3 3" />
+      <path fill="#fff7f8" d="M23 34 77 8q3-1 2 3L61 62q-1 3-4 1L42 49l-9 8-2-15-8-3q-5-2 0-5Z" />
+      <path fill="#efb4bb" d="M33 57l-2-15L77 10 41 48Z" />
+      <path d="M16 60q2-11 12-10" strokeDasharray="3 4" />
     </>
   ),
   calendar: (
     <>
-      <g transform="rotate(8 56 40)">
-        <rect x="23" y="12" width="54" height="47" rx="6" fill="#fffbf0" />
-        <path d="M23 25H77M36 7v11M64 7v11M34 35H39M47 35H52M60 35H65M34 46H39M47 46H52" strokeWidth="3" />
+      <g transform="rotate(8 48 35)">
+        <rect x="21" y="11" width="49" height="49" rx="6" fill="#fffbf0" />
+        <path d="M21 25H70M33 6v11M58 6v11M31 35H35M43 35H47M55 35H59M31 46H35M43 46H47" strokeWidth="3" />
       </g>
-      <path d="M58 51H90M80 41l10 10-10 10" strokeWidth="3" />
+      <path d="M55 51H79M70 42l9 9-9 9" strokeWidth="3" />
     </>
   ),
   waiting: (
     <>
-      <path fill="#fff7df" d="M23 6h48v9q0 11-16 19 16 9 16 21v8H23v-8q0-12 16-21-16-8-16-19Z" />
-      <path d="M20 6H74M20 63H74" strokeWidth="4" />
-      <path fill="#dfa443" stroke="none" d="M29 18h36q-4 8-18 15-14-7-18-15M29 58h36L47 47Z" />
-      <path d="M47 35v6" strokeDasharray="2 3" />
+      <path fill="#fff7df" d="M30 7h40v8q0 11-15 20 15 9 15 20v8H30v-8q0-11 15-20-15-9-15-20Z" />
+      <path d="M27 7H73M27 63H73" strokeWidth="4" />
+      <path fill="#dfa443" stroke="none" d="M34 18h32q-4 8-16 15-12-7-16-15M34 59h32L50 47Z" />
+      <path d="M50 35v6" strokeDasharray="2 3" />
+    </>
+  ),
+  coverFolder: (
+    <>
+      <path fill="#acdaba" d="M19 58V16q0-6 6-6h15l7 8h25v40Z" />
+      <rect x="26" y="23" width="41" height="32" rx="2" fill="white" />
+      <path fill="#eafaf1" d="M19 60l9-30h53l-9 30Z" />
+      <path d="M41 45l6 6 12-13" strokeWidth="3.5" />
     </>
   ),
   folder: (
@@ -86,15 +95,23 @@ const drawings = {
     </>
   ),
 };
+const wideViewBoxes: Partial<Record<keyof typeof drawings, string>> = {
+  bridge: "0 0 250 174",
+  attention: "0 0 106 60",
+  chat: "0 0 100 70",
+  folder: "0 0 100 70",
+};
+
 export function Illustration({ name, className }: { name: keyof typeof drawings; className?: string }) {
+  const wide = wideViewBoxes[name];
   return (
     <svg
       aria-hidden
-      viewBox={name === "bridge" ? "0 0 250 174" : name === "attention" ? "0 0 106 60" : "0 0 100 70"}
+      viewBox={wide ?? "15 0 70 70"}
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth={wide ? 1.9 : 2.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

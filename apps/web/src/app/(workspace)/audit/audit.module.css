@@ -23,14 +23,15 @@
   padding: 6px;
 }
 .grid th {
+  color: var(--color-ink);
   padding: 12px 10px;
   font-weight: 650;
 }
 .grid thead th {
+  background: #f0d5d9;
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #f6eeeb;
   border-top: 1px solid var(--grid);
 }
 .grid thead th:not(:first-child) {
@@ -40,17 +41,17 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  background: #fdf5f6;
   text-align: left;
   min-width: var(--employee);
   width: var(--employee);
   border-right: 2px solid #dec7c9;
   overflow-wrap: anywhere;
 }
+.grid tbody th {
+  background: color-mix(in srgb, #f0d5d9 46%, white);
+}
 .grid thead th:first-child {
   z-index: 3;
-  background: #f4e2e5;
-  color: var(--wine);
 }
 .grid td {
   height: 6.8rem;

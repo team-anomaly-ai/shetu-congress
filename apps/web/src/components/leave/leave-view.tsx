@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { Avatar, Empty, Panel } from "@/components/shared";
 import { formatDate, weeksBetween } from "@/lib/format";
-import { LeaveStatus } from "@/components/leaves-table";
+import { LeaveStatus } from "@/components/leave-status";
 import { JobTitle } from "@/components/job-title";
 import { useChanges, useLeave, useReturn } from "@/lib/leave";
 import { usePersona } from "@/lib/persona";

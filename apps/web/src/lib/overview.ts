@@ -57,14 +57,18 @@ export function useWorkspace(me: Person | null) {
   return { rows, loading };
 }
 
+/** After the last day, cover that was never approved is history and nobody's task. */
+export function hasPendingPlan(leave: LeaveDetail) {
+  const over = leave.status === "closed" || (leave.status === "returning" && leave.ended);
+  return !over && leave.assignments.some((a) => a.status === "proposed");
+}
+
 /** What this persona needs to do now, derived from the same rules the API enforces. */
 export function tasksFor(me: Person, rows: LeaveRow[]): Task[] {
   const tasks: Task[] = [];
   for (const { leave: l, changes, ret } of rows) {
     const first = l.employee.name.split(" ")[0];
-    // After the last day, cover that was never approved is history and nobody's task.
-    const over = l.status === "closed" || (l.status === "returning" && l.ended);
-    const pending = !over && l.assignments.some((a) => a.status === "proposed");
+    const pending = hasPendingPlan(l);
     const manager = me.id === l.manager.id;
     const hr = me.role === "hr" && me.organization === l.employee.organization;
     // can_approve reports plan readiness. R12 also depends on who is viewing it.

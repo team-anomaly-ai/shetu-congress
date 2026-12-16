@@ -72,8 +72,8 @@ export default function CompliancePage() {
             })}
           </dl>
           <Panel>
-            <div className="overflow-x-auto">
-              <table className="roster w-full min-w-[44rem] text-[13px]">
+            <div className="overflow-x-auto rounded-xl">
+              <table className="roster roster-compliance w-full min-w-[44rem] text-[13px]">
                 <thead className="max-sm:sr-only">
                   <tr className="border-b border-line text-left text-[13px] font-semibold text-muted-foreground">
                     <th className="px-5 py-2.5 font-semibold">Employee</th>

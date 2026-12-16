@@ -2,7 +2,8 @@
 
 import { JobTitle } from "@/components/job-title";
 import { ShieldCheck } from "lucide-react";
-import { Avatar, Badge, PageHeader } from "@/components/shared";
+import { LeaveStatus } from "@/components/leave-status";
+import { Avatar, PageHeader } from "@/components/shared";
 import { ROLE_LABEL } from "@/lib/labels";
 import { useWorkspace } from "@/lib/overview";
 import { usePersona } from "@/lib/persona";
@@ -16,9 +17,10 @@ export default function PeoplePage() {
 
   const team = people.filter((p) => p.organization === me.organization);
   const hours = new Map<string, number>();
-  const onLeave = new Set<string>();
+  const statusBadges = new Map<string, React.ReactNode>();
   for (const { leave } of rows) {
-    if (leave.status === "active" || leave.status === "returning") onLeave.add(leave.employee.id);
+    if (leave.status === "active" || leave.status === "returning")
+      statusBadges.set(leave.employee.id, <LeaveStatus status={leave.status} />);
     for (const a of leave.assignments) {
       const d = leave.duties.find((x) => x.id === a.duty_id);
       if (a.cover_person_id && d)
@@ -33,8 +35,8 @@ export default function PeoplePage() {
         description="Compare job titles, skills and weekly cover hours. Role in Shetu shows what each person can do."
       />
 
-      <div className="overflow-x-auto max-sm:rounded-xl max-sm:border max-sm:bg-card">
-        <table className="roster w-full min-w-[52rem] text-[13px]">
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <table className="roster roster-people w-full min-w-[52rem] text-[13px]">
           <thead className="max-sm:sr-only">
             <tr className="border-b border-line text-left text-[13px] font-semibold text-muted-foreground">
               <th className="px-5 py-2.5 font-semibold">Name</th>
@@ -53,7 +55,7 @@ export default function PeoplePage() {
                     <Avatar name={p.name} />
                     <span>
                       <span className="block font-bold">
-                        {p.name} {onLeave.has(p.id) && <Badge tone="crimson">On leave</Badge>}
+                        {p.name} {statusBadges.get(p.id)}
                       </span>
                     </span>
                   </span>
@@ -100,7 +102,8 @@ export default function PeoplePage() {
 
       <p className="text-xs text-muted-foreground">
         <ShieldCheck aria-hidden className="mr-2 inline size-4 text-leaf" />
-        Shetu never scores or ranks people. Cover hours are shown so no one is overloaded.
+        Shetu never scores or ranks people. Cover hours add up weekly assignments across all plans you can
+        see, including past plans.
       </p>
     </div>
   );

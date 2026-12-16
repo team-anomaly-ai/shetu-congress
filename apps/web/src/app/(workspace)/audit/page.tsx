@@ -163,16 +163,16 @@ function AuditBoard({ rows, days, count }: { rows: Activity[]; days: number[]; c
   }
   return (
     <section className="overflow-hidden rounded-xl border border-[var(--petal-line)] bg-white">
-      <header className="flex flex-wrap items-center gap-3 p-4">
+      <header className="flex flex-wrap items-center gap-3 bg-[#eac6d0] p-4 text-ink">
         <h2 className="mr-auto flex items-center gap-2 text-lg font-bold tracking-tight">
-          <CalendarDays aria-hidden className="size-5 text-crimson-ink" />
+          <CalendarDays aria-hidden className="size-5" />
           Activity by employee
         </h2>
-        <p className="text-[13px] text-ink-2">
+        <p className="text-[13px]">
           {rows.length} {rows.length === 1 ? "employee" : "employees"} · {count}{" "}
           {count === 1 ? "event" : "events"}
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-1 text-ink">
           <Button variant="secondary" size="sm" disabled={edges.start} onClick={() => move(-1)}>
             <ChevronLeft aria-hidden />
             Earlier
