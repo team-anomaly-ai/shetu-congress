@@ -666,3 +666,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** On People, cover hours add up assignments from every plan the viewer can see, including past ones (the page now says so).
 - **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
 - **Setup to refresh:** none.
+
+### 2026-12-16: Ahmad Maruf Hossain : cover hours, sideways shift, README pictures (U32 to U34)
+
+- **Did:** People "Cover hours" now counts only approved cover running today, plus duties kept in a phased return (`apps/web/src/lib/cover-hours.ts`, three tests). Fixed the page moving 15px sideways when the Cards view brought a scrollbar (`globals.css`). Retook seven README pictures from a local run with prepared replies and recorded the status and table colors in `DESIGN.md`. Formatting, lint, types, production build and all 94 browser tests passed.
+- **Left unfinished:** The video still shows the earlier look. No check on a real phone.
+- **Stubbed or fake:** Nothing new.
+- **Broken or risky:** With a pop-up open on a wide screen, the reserved scrollbar space stays undimmed (a thin strip on the right).
+- **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
+- **Setup to refresh:** none.

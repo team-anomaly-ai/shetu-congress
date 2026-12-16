@@ -186,13 +186,19 @@ A warm paper-and-ink neutral set carrying one brand crimson family and two signa
 
 ### Signal
 - **Leaf** (leaf) on **Leaf Mist** (leaf-soft): passing rules, confirmed duties, approved changes, closed leaves, within-capacity bars.
-- **Harvest Gold** (gold) with **Gold Wash** (gold-soft) and **Gold Ink** (gold-ink): pending decisions, open change reports (rows stay washed gold until acknowledged), the "Synthetic demo data" chip, the planning status.
+- **Harvest Gold** (gold) with **Gold Wash** (gold-soft) and **Gold Ink** (gold-ink): pending decisions, open change reports (rows stay washed gold until acknowledged), the "Synthetic demo data" chip.
 
 ### Panel Tints
 - **Messages** (mist `#e1effc` header, navy `#294e78` title): the interview, Report a change, Ask the handover.
 - **Decisions** (petal `#f1d6d8` header, wine `#6f2031` title): the Role Map, cover plan, changes waiting.
 - **Rules** (`#dff2e6` header, `#22563a` title): the rules check.
 - **Jobs:** each job title has one of six tints and its own icon (`data-job` in `globals.css`), used on names, cover groups and the audit grid. It identifies the job; it never ranks the person.
+
+### Status and Table Tints
+These identify a leave status or a table. They are not signals, and each status also has its own word and icon, so colour is never the only cue.
+- **Leave status** (card, then row): planning `#f1c9a7` / `#f8dfc9`; on leave `#eac6d0` / `#f4dce2`; returning `#f1dca0` / `#f8eac4`; closed `#bbd2bf` / `#d4e5d9`.
+- **Overview:** needs attention `#f1c9a7`; on leave `#eac6d0`; starting soon `#d8cbea`; awaiting approval `#f3d6a6`; cover assignments `#a4c8b8`; leave calendar `#c5d9e8`; duties held `#d8e8e5`.
+- **Table headers** (header, then name column): People `#d8cbea` / `#e4ddf0`; Mandatory leave `#c5d9e8` / `#d5e5ed`; Audit log header `#eac6d0`, pinned column `#f0d5d9`.
 
 ### Neutral
 - **Paper** (paper): page ground and the translucent top bar.

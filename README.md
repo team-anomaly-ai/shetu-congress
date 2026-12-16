@@ -131,28 +131,28 @@ Three roles are always named in the same order: **the employee is the person She
 
 ## Screenshots
 
-> Captured on 14 December 2026 from the app running locally. All people, organizations and figures are synthetic. The interview and Role Map show a real AI run.
+> Captured on 16 December 2026 from the app running locally with replies prepared in advance. The interview and Role Map picture was captured on 14 December and shows a real AI run. All people, organizations and figures are synthetic.
 
 **Sign in.** Demo accounts, each seeing only what its role allows.
-![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=10)
+![Sign-in page with suggested demo accounts and a searchable list](docs/images/sign-in.png?v=12)
 
 **Manager overview.** What needs a decision, the team's leave calendar and every leave's stage.
-![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=10)
+![Overview with the attention list, four summary figures and the leave calendar](docs/images/overview.png?v=12)
 
 **Interview and Role Map.** A Banglish interview; each duty shows its evidence, and a suggestion waits for the employee's answer.
 ![Interview transcript beside a Role Map with documented, said and suggested duties](docs/images/interview.png?v=10)
 
 | Cover plan with rule checks | During leave: a change waiting for a decision |
 |---|---|
-| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=10) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=10) |
+| ![Cover plan grouped by colleague, with load bars and the maker-checker notice](docs/images/cover-plan.png?v=12) | ![Leave workspace with the bridge, an open change, the report box and Ask the handover](docs/images/leave-during.png?v=12) |
 
 | At return: while you were away, and the return check | Audit log: who did what, day by day |
 |---|---|
-| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=10) | ![Audit activity grid by employee and date](docs/images/audit.png?v=10) |
+| ![Changes and unanswered questions from the leave, above the return check](docs/images/return-check.png?v=12) | ![Audit activity grid by employee and date](docs/images/audit.png?v=12) |
 
 **Cover link.** A colleague's phone page, with no account: their own duties, the handover and a change report.
 
-<img src="docs/images/cover-link.png?v=11" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
+<img src="docs/images/cover-link.png?v=12" alt="Phone page listing a cover colleague's duty, with Ask the handover and Report a change" width="320">
 
 ---
 
@@ -548,7 +548,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 15 December 2026 there are 337 API tests (309 passed and 28 were skipped locally) and 83 browser tests; on 16 December, after the workspace changes, 91 browser tests. The 28 skipped API tests need PostgreSQL (people who act on one leave at the same moment, and the migration of return decisions); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
+On 16 December 2026 there are 337 API tests (on 15 December, 309 passed and 28 were skipped locally) and 94 browser tests. The 28 skipped API tests need PostgreSQL (people who act on one leave at the same moment, and the migration of return decisions); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 

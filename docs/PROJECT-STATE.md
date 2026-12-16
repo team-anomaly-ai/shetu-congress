@@ -2,7 +2,7 @@
 
 The first file every person and every AI assistant reads. If it disagrees with the code or with `origin/main`, the code wins: fix this file.
 
-Last updated: 2026-12-16 (Ahmad, after merging the workspace branch).
+Last updated: 2026-12-16 (Ahmad: cover hours, sideways shift, README pictures).
 
 A readable copy of this status for the team lives in the team's shared document. This file is the source of truth for AI assistants; when you change a task here, tell the member so the shared document can follow.
 
@@ -37,7 +37,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Safety: sign-in with signed sessions, AI call limits per person, an audit log, synthetic data labelled on every screen.
 - Return Guard (R8): the return stage opens with a panel that shows what blocks closing a leave and what the employee must still answer; the manager cannot close a leave while a decision is open.
 - Quick guided tour: a short bar over the real screens (eight steps, started from the sign-in page or the sidebar). It words each step from the leave's current state, switches demo accounts for the visitor, never resets data, and can go back to step 1. HR's "Reset demo data" is the only restore. The header says whether the AI is live or "Prepared replies, not live AI". Notes and the state table are in `docs/demo.md`.
-- Quality: on 15 Dec, 309 API tests passed and 28 were skipped locally (the 28 need PostgreSQL and run in CI; 337 in all), and 83 browser tests passed (91 on 16 Dec after the workspace changes; Playwright, four spec files, including 30 tour-wording unit tests and 8 tour tests that drive the real API). CI runs on every push and was green on `main` at `df8437f`.
+- Quality: on 15 Dec, 309 API tests passed and 28 were skipped locally (the 28 need PostgreSQL and run in CI; 337 in all), and on 16 Dec 94 browser tests passed (Playwright, five spec files, including 30 tour-wording unit tests, 3 cover-hour unit tests and 8 tour tests that drive the real API). CI runs on every push and was green on `main` at `df8437f`.
 - The API is kept awake by an uptime monitor.
 
 ## Tasks
@@ -113,6 +113,9 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 | U29 | Front end | Open the records behind Overview totals and refine the four illustrations | Local review | Done | Tonni, 16 Dec | All four cards open matching records with links to the leave or cover plan. Counts and colors preserved. Local only. |
 | U30 | Front end | Warm the Overview attention panel | Local review | Done | Tonni, 16 Dec | Soft tangerine header, warm border and white body. Local only. |
 | U31 | Front end | Verify and share the reviewed dashboard and workspace changes | Branch review | Done | Tonni, 16 Dec | Reviewed U21–U30 for wip/redesign. Production build, 91 Playwright checks and four role checks passed. Ahmad reviewed, ran the 91 again and merged into `main` on 16 Dec. |
+| U32 | Front end | Count only running cover in People "Cover hours" | 16 Dec | Done | Ahmad, 16 Dec | `lib/cover-hours.ts`, same rule as the API: approved, running today, plus duties kept in a phased return. |
+| U33 | Front end | Stop the page moving sideways when a view grows (Leaves, List to Cards) | 16 Dec | Done | Ahmad, 16 Dec | The scrollbar's space is always reserved. Measured in Chrome with visible scrollbars. |
+| U34 | Docs | Retake the README pictures and record the new colors in `DESIGN.md` | 16 Dec | Done | Ahmad, 16 Dec | Seven pictures retaken; the interview picture (real AI run, 14 Dec) kept. |
 | A5 | Pitch | Name the first pilot after the Congress, honestly: one team to approach (a university department, an NGO finance team or one bank branch), who asked, when, and what was agreed. Do not claim a pilot that is not agreed | 14 Dec | Not started | | Our mentor asked for 2 to 3 lines on this in the submission |
 | S1 | Pitch | Rebuild the deck around what is new (rules, maker-checker, return guard) and name the rival handover tools | 14 Dec | Not started | | |
 | S2 | Pitch | Write the 3-minute pitch, choose the presenter and the Bangla and English mix, rehearse | 24 Dec | Not started | | |
@@ -124,9 +127,9 @@ The redesign (U12 to U19) is merged and live. See the 12 Dec handoff for the P0 
 
 ## Known gaps
 
-- The README screenshots, the video and `DESIGN.md` do not show the 16 Dec workspace changes (status colors, List view on Leaves, clickable Overview totals).
+- The video does not show the 16 Dec workspace changes (status colors, List view on Leaves, clickable Overview totals).
 - Shetu sends no email. The manager copies a cover link or sends the message from their own mail app; anyone who has the link can open it until it expires.
-- Two browser tests of account switching (`shetu.spec.ts`, "signing out and in" and "the account menu switches") sometimes time out against `next dev` on a laptop, with and without recent changes; all 83 tests passed against a production build on 16 Dec.
+- Two browser tests of account switching (`shetu.spec.ts`, "signing out and in" and "the account menu switches") sometimes time out against `next dev` on a laptop, with and without recent changes; all 94 tests passed against a production build on 16 Dec.
 - Change reports: a local run on 15 Dec read nine of nine checklist sentences as expected on the free Groq model, once each. Run `docs/change-report-checks.md` on the live app after release. A wrong match is possible; it is shown on the card and the manager can correct it. A report approved before this fix with no duty stays a record only.
 - A title match works only when the duty title is written out in full.
 - The server's day is UTC, so a leave is due back from 06:00 in Dhaka. There is no organization time zone.
