@@ -657,3 +657,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The responsive checks used Chrome viewport sizes. Physical devices remain unverified.
 - **Next person, start here:** Compare wip/redesign with main, open the four Overview totals and follow a leave from both List and Cards.
 - **Setup to refresh:** none.
+
+### 2026-12-16: Ahmad Maruf Hossain : merged the workspace branch
+
+- **Did:** Reviewed `wip/redesign` (`3b4ed85`, Tonni's four commits): front end only. Formatting, lint, types, production build and all 91 browser tests passed; checked Overview, Leaves, People and Audit log on desktop and phone width. Merged into `main` by fast-forward.
+- **Left unfinished:** README screenshots and `DESIGN.md` still show the earlier look. No check on a real phone.
+- **Stubbed or fake:** Nothing new.
+- **Broken or risky:** On People, cover hours add up assignments from every plan the viewer can see, including past ones (the page now says so).
+- **Next person, start here:** nothing; development stays paused apart from what the leader asks for.
+- **Setup to refresh:** none.
