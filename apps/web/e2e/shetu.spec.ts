@@ -741,7 +741,7 @@ test("the guided tour walks the real screens, switches accounts, types a sentenc
   page,
 }) => {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: /quick guided tour/ }).click();
+  await page.getByRole("button", { name: /Try the live app/ }).click();
   const tour = page.getByRole("region", { name: "Guided tour" });
   await expect(tour).toContainText("step 1 of 8");
   await expect(page).toHaveURL(/\/$/);
@@ -776,10 +776,12 @@ test("the guided tour walks the real screens, switches accounts, types a sentenc
 
 test("the tour can be started from the sidebar and ended at any step", async ({ page }) => {
   await signIn(page, "farzana");
-  await page.getByRole("button", { name: "Take the quick guided tour" }).click();
+  await page.getByRole("button", { name: "Practice on shared data" }).click();
   const tour = page.getByRole("region", { name: "Guided tour" });
   await expect(tour).toContainText("step 1 of 8");
-  await expect(tour.getByRole("button", { name: "Continue as Rafiq" })).toBeVisible();
+  // Step 1 is Rafiq's, so starting it signs in as Rafiq. Check where it settles, not the short
+  // moment before the sign-in answers.
+  await expect(tour).toContainText("You are Rafiq Ahmed");
   await tour.getByRole("button", { name: "End tour" }).click();
   await expect(tour).toHaveCount(0);
 });
@@ -853,7 +855,7 @@ for (const [width, height] of [
   test(`the tour and the main screens fit a projector at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/sign-in");
-    await page.getByRole("button", { name: /quick guided tour/ }).click();
+    await page.getByRole("button", { name: /Try the live app/ }).click();
     await expect(page.getByRole("region", { name: "Guided tour" })).toBeVisible();
     for (const path of ["/", "/leaves/leave-nusrat?stage=cover", "/leaves/leave-farhana?stage=during"]) {
       await page.goto(path);

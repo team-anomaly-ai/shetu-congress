@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/shared";
 import { api, unwrap } from "@/lib/api/client";
@@ -12,6 +12,28 @@ import { fillDraft } from "@/lib/draft";
 import { DEMO_PASSWORD, usePersona } from "@/lib/persona";
 import { actorFor, defaultLeave, pathFor, TOUR, useTour } from "@/lib/tour";
 import { guideStepFor, modeLine, pickLeaf, type AiMode, type TourFacts } from "@/lib/tour-guide";
+
+// The query cache can be ready before Next mounts the requested leave.
+// Only offer focus and sample actions once that page has its own tab panel.
+function subscribeToPanel(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-tour-leave", "hidden", "style"],
+  });
+  return () => observer.disconnect();
+}
+// Next can keep earlier routes mounted but hidden, including duplicate tab IDs.
+function visiblePanel() {
+  return Array.from(document.querySelectorAll<HTMLElement>("main [data-tour-leave]")).find(
+    (el) => el.getClientRects().length > 0,
+  );
+}
+function visibleLeave() {
+  return visiblePanel()?.dataset.tourLeave;
+}
 
 /** Moves the tour to a step: signs in as that step's demo account if needed, then opens its page. */
 function useGo() {
@@ -36,11 +58,30 @@ function useGo() {
 }
 
 /** Starts the tour from the first step. For the sign-in page and the sidebar. */
-export function StartTour({ className, children }: { className?: string; children?: React.ReactNode }) {
+export function StartTour({
+  className,
+  children,
+  autoFocus,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+  autoFocus?: boolean;
+}) {
   const go = useGo();
+  const [busy, setBusy] = useState(false);
   return (
-    <button type="button" className={className} onClick={() => void go(0)}>
-      {children ?? "Take the quick guided tour"}
+    <button
+      type="button"
+      className={className}
+      autoFocus={autoFocus}
+      disabled={busy}
+      onClick={() => {
+        setBusy(true);
+        void go(0).finally(() => setBusy(false));
+      }}
+    >
+      {/* The free server can take most of a minute to wake, so say that something is happening. */}
+      {busy ? "Opening\u2026" : (children ?? "Practice on shared data")}
     </button>
   );
 }
@@ -49,7 +90,7 @@ export function StartTour({ className, children }: { className?: string; childre
  * What the tour knows about one leave, read as the signed-in account and refreshed every few
  * seconds, so a change by another visitor shows up while the tour is open. `settled` is false
  * until each request has answered or failed; an account that may not see the leave settles with
- * no facts and the step falls back to its plain words.
+ * no facts and the step shows an unavailable message.
  */
 function useFacts(id: string | undefined): { facts?: TourFacts; settled: boolean } {
   const { me } = usePersona();
@@ -109,7 +150,9 @@ function TourBody({ n }: { n: number }) {
   const mode = useAiMode();
   const [small, setSmall] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [typed, setTyped] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState("");
+  const bar = useRef<HTMLElement>(null);
+  const pathname = usePathname();
 
   const s = TOUR[n];
   const first = useFacts(s.leaves[0]);
@@ -156,95 +199,228 @@ function TourBody({ n }: { n: number }) {
   const replay = guide && (guide.state === "done" || guide.state === "gone");
   const move = (to: number) => {
     setBusy(true);
-    setTyped(null);
+    setFeedback("");
+    setSmall(false);
+    if (bar.current) bar.current.scrollTop = 0;
     void go(to).finally(() => setBusy(false));
   };
 
+  const current = chosen ? facts[chosen] : undefined;
+  const employee = current?.leave.employee.name.split(" ")[0];
+  const role = actor === "rafiq" ? "Manager" : actor === "farzana" ? "HR" : "Employee";
+  const next = TOUR[n + 1];
+  const previous = guide?.prerequisite;
+  const review = replay && !guide.live;
+  const onPage = pathname === pathFor(s, chosen ?? defaultLeave(s, pins)).split("?")[0];
+  const mountedLeave = useSyncExternalStore(subscribeToPanel, visibleLeave, () => undefined);
+  const mounted = Boolean(chosen && chosen === mountedLeave);
+  const pending = !here || (s.stage && (!ready || !chosen) && !guide);
+  // Stay on the same leave when following up on a report or reviewing a closed record.
+  const blockedByReport = n === 6 && guide?.state === "waiting" && current?.leave.status === "active";
+  const stage = blockedByReport ? "during" : guide?.state === "gone" ? "return" : s.stage;
+  const targets = [
+    "main h2",
+    sample ? '#answer, [data-tour="interview"]' : ".tour-role-map",
+    current?.leave.assignments.length ? "#plan-reason" : '[data-tour="propose"]',
+    ".plan-approval",
+    "#ask",
+    sample ? "#change" : ".decision-panel",
+    current?.leave.status === "active" ? '[data-tour="jump"]' : "section",
+    "section",
+  ];
+  const target = blockedByReport ? ".decision-panel" : guide?.state === "gone" ? ".tour-history" : targets[n];
+  const canFill = Boolean(
+    mounted &&
+    sample &&
+    draftKey &&
+    here &&
+    (n !== 1 ||
+      (current?.leave.turns.length &&
+        current.leave.turns.at(-1)?.speaker !== "employee" &&
+        !current.leave.interview_done)),
+  );
+  const locate = (insert = false) => {
+    if (!stage || !onPage || !here) return;
+    const panelId = "panel-" + stage;
+    const active = visiblePanel();
+    if (!active || active.dataset.tourLeave !== chosen) return;
+    if (active.id !== panelId) active.parentElement?.querySelector<HTMLElement>("#tab-" + stage)?.click();
+    requestAnimationFrame(() => {
+      const panel = visiblePanel();
+      if (!panel || panel.id !== panelId || panel.dataset.tourLeave !== chosen) return;
+      const node = panel.querySelector<HTMLElement>(target) ?? panel;
+      if (insert && draftKey && sample) {
+        // Never overwrite an answer the visitor has started.
+        if (node instanceof HTMLTextAreaElement && node.value && node.value !== sample) {
+          setFeedback("Your draft was kept.");
+        } else if (node instanceof HTMLTextAreaElement) {
+          fillDraft(draftKey, sample);
+          setFeedback(n === 4 ? "Sample added. Press Ask." : "Sample added. Send it when ready.");
+        } else {
+          setFeedback("Start the interview first, then add the sample.");
+        }
+      }
+      if (node.tabIndex < 0 && !node.hasAttribute("tabindex")) node.tabIndex = -1;
+      node.focus({ preventScroll: true });
+      const top = bar.current?.getBoundingClientRect().bottom ?? 56;
+      window.scrollBy({ top: node.getBoundingClientRect().top - top - 20, behavior: "instant" });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        node.animate([{ outline: "3px solid var(--color-crimson)" }, { outline: "3px solid transparent" }], {
+          duration: 1800,
+        });
+    });
+  };
   return (
     <section
+      ref={bar}
       aria-label="Guided tour"
-      className="sticky top-14 z-10 border-b border-gold/40 bg-gold-soft px-4 py-2.5 text-gold-ink sm:px-6"
+      className="sticky top-14 z-10 max-h-[42dvh] overflow-y-auto border-b border-line-strong bg-panel px-4 py-2.5 sm:px-6"
     >
-      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-5 gap-y-2">
-        <div className="min-w-0 flex-1 basis-80">
-          <p className="text-[13px] font-bold">
-            Guided tour, step {n + 1} of {TOUR.length}: {s.title}
-            {SHORT_MODE[mode] && <span className="font-semibold"> ({SHORT_MODE[mode]})</span>}
-          </p>
-          {!small && (
-            <>
-              <p className="mt-0.5 text-[13px] leading-snug">
-                <span className="font-semibold">{here ? "You are" : "Next you will be"}</span> {who}.{" "}
-                {guide?.text ?? s.notice}
-              </p>
-              {sample && draftKey && (
-                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
-                  <span className="min-w-0 rounded border border-gold/40 bg-white/70 px-2 py-0.5 font-mono text-xs break-words">
-                    {sample}
-                  </span>
-                  <button
-                    type="button"
-                    className="font-semibold underline underline-offset-4"
-                    onClick={() => {
-                      fillDraft(draftKey, sample);
-                      setTyped(n);
-                    }}
-                  >
-                    {typed === n ? "Typed in the box" : "Type it for me"}
-                  </button>
-                </p>
-              )}
-              <p className="mt-1 text-xs leading-snug">{modeLine(mode)}</p>
-              {replay && (
-                <p className="mt-1 text-xs leading-snug">
-                  The demo is shared, so earlier visitors leave their changes behind. To replay this story
-                  from the start, HR can press Reset demo data on the Leaves page. That deletes every leave,
-                  so ask the team first. The tour never resets anything.
-                </p>
-              )}
-              {last && (
-                <p className="mt-1 text-xs leading-snug">
-                  Going back to step 1 only moves you in the tour. It does not reset the demo data; the steps
-                  describe whatever is already done.
-                </p>
-              )}
-            </>
-          )}
+      <div className="mx-auto max-w-[1360px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <label className="relative flex items-center text-sm font-semibold text-crimson-ink focus-within:outline">
+            <span>
+              Shared practice · step {n + 1} of {TOUR.length}
+            </span>
+            <ChevronDown className="size-4" aria-hidden />
+            <select
+              disabled={busy}
+              aria-label="Jump to a tour step"
+              className="absolute inset-0 w-full cursor-pointer opacity-0"
+              value={n}
+              onChange={(e) => move(Number(e.target.value))}
+            >
+              {TOUR.map((step, i) => (
+                <option key={step.title} value={i}>
+                  {i + 1}. {step.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <strong className="order-last w-full text-[15px] md:order-none md:w-auto" aria-live="polite">
+            {s.title}
+            {employee && [2, 3, 6].includes(n) ? " · " + employee : ""}
+          </strong>
+          <div className="ml-auto flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-expanded={!small}
+              aria-label={small ? "Show the tour text" : "Hide the tour text"}
+              onClick={() => setSmall((v) => !v)}
+            >
+              {small ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
+            </Button>
+            <Button size="sm" variant={last ? "primary" : "ghost"} onClick={() => set(null)}>
+              <X aria-hidden />
+              End tour
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {n > 0 && (
-            <Button size="sm" variant="secondary" busy={busy} onClick={() => move(n - 1)}>
-              Back
-            </Button>
-          )}
-          {!here && (
-            <Button size="sm" busy={busy} onClick={() => move(n)}>
-              Continue as {who.split(" ")[0]}
-            </Button>
-          )}
-          {here && !last && (
-            <Button size="sm" busy={busy} onClick={() => move(n + 1)}>
-              Next step
-            </Button>
-          )}
-          {last && (
-            <Button size="sm" variant="secondary" busy={busy} onClick={() => move(0)}>
-              Back to step 1
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-expanded={!small}
-            aria-label={small ? "Show the tour text" : "Hide the tour text"}
-            onClick={() => setSmall((v) => !v)}
-          >
-            {small ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => set(null)}>
-            <X aria-hidden />
-            End tour
-          </Button>
+        {!small && (
+          <>
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-5">
+              <div className="min-w-0 flex-1 text-sm leading-snug [overflow-wrap:anywhere]">
+                <p className="text-[13px] text-ink-2">
+                  <b>
+                    {here ? "You are" : busy ? "Switching to" : "This step is for"} {who}
+                  </b>{" "}
+                  · {role} {SHORT_MODE[mode] && <span title={modeLine(mode)}>({SHORT_MODE[mode]})</span>}
+                  {review && <span className="text-leaf"> · Completed</span>}
+                </p>
+                <p>
+                  {!here && !busy
+                    ? `Press Continue as ${who.split(" ")[0]} to carry on.`
+                    : pending
+                      ? "Opening this step…"
+                      : (guide?.text ??
+                        (s.stage
+                          ? "We couldn’t load this leave. Choose a different step from the tour menu."
+                          : s.notice))}
+                </p>
+                {canFill && (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px]">
+                    <span className="text-ink-2">“{sample}”</span>
+                    <button
+                      type="button"
+                      disabled={!onPage}
+                      className="font-bold text-crimson-ink underline underline-offset-4"
+                      onClick={() => locate(true)}
+                    >
+                      Type it for me
+                    </button>
+                    <span role="status">{feedback}</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {n > 0 && (
+                  <Button size="sm" variant="ghost" busy={busy} onClick={() => move(n - 1)}>
+                    Back
+                  </Button>
+                )}
+                {!here ? (
+                  <Button size="sm" busy={busy} onClick={() => move(n)}>
+                    Continue as {who.split(" ")[0]}
+                  </Button>
+                ) : !onPage ? (
+                  <Button size="sm" busy={busy} onClick={() => move(n)}>
+                    Reopen step
+                  </Button>
+                ) : previous !== undefined ? (
+                  <Button size="sm" busy={busy} onClick={() => move(previous)}>
+                    Go to step {previous + 1}
+                  </Button>
+                ) : (
+                  s.stage &&
+                  mounted &&
+                  guide && (
+                    <Button
+                      size="sm"
+                      variant={guide.state === "todo" && !last ? "primary" : "secondary"}
+                      onClick={() => locate()}
+                    >
+                      Show me where
+                    </Button>
+                  )
+                )}
+                {here && next && (
+                  <Button
+                    size="sm"
+                    variant={
+                      previous === undefined && onPage && guide?.state !== "todo" ? "primary" : "secondary"
+                    }
+                    busy={busy}
+                    title={next.title}
+                    onClick={() => move(n + 1)}
+                  >
+                    Next step
+                  </Button>
+                )}
+                {last && (
+                  <Button size="sm" variant="secondary" busy={busy} onClick={() => move(0)}>
+                    Back to step 1
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+              <details key={n} className="min-w-0 flex-1">
+                <summary className="cursor-pointer">How this demo works</summary>
+                <p>{modeLine(mode)}</p>
+                <p>
+                  Next step only navigates. Your actions affect shared examples. HR can press Reset demo data,
+                  which deletes all demo leaves. The tour never resets anything.
+                </p>
+              </details>
+              <span className="hidden sm:inline">
+                {next ? "Next · " + next.title : "Back to step 1 does not reset the demo data."}
+              </span>
+            </div>
+          </>
+        )}
+        <div aria-hidden className="mt-2 h-0.5 bg-line">
+          <div className="h-full bg-crimson" style={{ width: ((n + 1) / TOUR.length) * 100 + "%" }} />
         </div>
       </div>
     </section>

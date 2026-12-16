@@ -398,6 +398,8 @@ Then set `SHETU_AI_PROVIDER=local` and `SHETU_LOCAL_MODEL=shetu-qwen3-4b` and re
 
 ## Using the demo
 
+Choose **Take the guided tour** on sign-in or in the sidebar to explore the Shetu workspace at `/tour` with sample data. It uses prepared replies, not live AI, and needs no sign-in: each step advances a prepared example and nothing is saved. **Try the live app** opens the shared workspace, which supports live AI and saves changes that other visitors see. It signs in as a demo manager with a short guide that can be closed.
+
 The app opens on a sign-in page with synthetic demo accounts. Every permission is still checked on the server.
 
 | Account | Role | Try this |
@@ -548,7 +550,7 @@ Continuous integration runs on every push and pull request:
 - **Web:** format check, lint, type check and a production build.
 - **Browser tests:** Playwright drives the built app against the API with recorded AI replies.
 
-On 16 December 2026 there are 337 API tests (on 15 December, 309 passed and 28 were skipped locally) and 94 browser tests. The 28 skipped API tests need PostgreSQL (people who act on one leave at the same moment, and the migration of return decisions); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
+On 16 December 2026 there are 337 API tests (on 15 December, 309 passed and 28 were skipped locally) and 108 browser tests. The 28 skipped API tests need PostgreSQL (people who act on one leave at the same moment, and the migration of return decisions); they run in CI and are skipped locally unless `SHETU_TEST_POSTGRES_URL` is set. Evaluation scripts and their synthetic cases are in [`apps/api/eval`](apps/api/eval). With the same number of questions, a fixed form matched the interview when the simulated employee was cooperative (23 and 22 of 23 hidden duties) and fell behind when the answers were vague (9 and 15): one run each, synthetic, see [the notes](apps/api/eval/results_equal/RUN-NOTES.md).
 
 The rules have at least two tests each, including boundaries such as an assignment ending exactly on the last handback day and an availability answer exactly 30 days old. The end-to-end test drives the full lifecycle in replay mode, including permission failures.
 

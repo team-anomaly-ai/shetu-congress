@@ -3,8 +3,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * The quick guided tour: a short path over the real screens and rules, for a judge with little
- * time. It is not a second app, and it never changes or resets data. Each step names the demo
+ * Practice on shared data: a short path over the real screens and rules. The guided tour at
+ * /tour is the separate simulation. This one never changes or resets data by itself. Each step names the demo
  * account, the page and what to notice. What it says is worked out from the leave as it is now
  * (lib/tour-guide.ts), because an earlier visitor may already have done part of it.
  *
@@ -22,8 +22,8 @@ export type TourStep = {
   /** The tab of the leave to open; no stage means the overview. */
   stage?: TourStage;
   title: string;
-  /** Used while the leave is still loading or cannot be read by this account. */
-  notice: string;
+  /** Introduction on the overview. Other steps use the actual leave. */
+  notice?: string;
   leaves: string[];
   group?: TourGroup;
   /** Where the sample sentence goes (see lib/draft.ts), by leave. */
@@ -33,69 +33,57 @@ export type TourStep = {
 export const TOUR: TourStep[] = [
   {
     who: "rafiq",
-    title: "Who is away, and what needs a decision",
+    title: "See who needs help",
     notice:
-      "Every leave sits on one timeline with today marked. The box on the left lists what waits for this manager. All names are synthetic.",
+      "Start with “Needs your attention”. Follow Nusrat before leave and Farhana during leave. Next step switches demo accounts without completing tasks. Actions on the page affect shared demo data.",
     leaves: [],
   },
   {
     who: "nusrat",
     stage: "map",
-    title: "An interview finds the work nobody wrote down",
-    notice:
-      "Press Start the interview, then send the sentence. Each duty Shetu finds keeps its evidence. Confirm the duties.",
+    title: "Find work missing from the job description",
     leaves: ["leave-nusrat"],
     draft: (leave) => `interview.${leave}.${EMPLOYEE_OF[leave] ?? "nusrat"}`,
   },
   {
     who: "rafiq",
     stage: "cover",
-    title: "A cover plan that overloads a colleague",
-    notice: "Press Propose cover, then read which rules fail and why approval stays locked.",
+    title: "Check who has time to help",
     leaves: ["leave-nusrat", "leave-mahmud"],
     group: "cover",
   },
   {
     who: "farzana",
     stage: "cover",
-    title: "The person who made the plan cannot approve it",
-    notice:
-      "The manager prepared this plan, so rule R12 stops them approving it. HR approves instead, and the approval goes into the audit log.",
+    title: "Review the plan as HR",
     leaves: ["leave-nusrat", "leave-mahmud"],
     group: "cover",
   },
   {
     who: "rafiq",
     stage: "during",
-    title: "An answer with its sources, or a refusal",
-    notice: "Ask the handover while the employee is away. The answer cites where it came from.",
+    title: "Ask a question without calling Farhana",
     leaves: ["leave-farhana"],
     draft: (leave) => `ask.${leave}`,
   },
   {
     who: "rafiq",
     stage: "during",
-    title: "A change is reported, checked and decided by a person",
-    notice:
-      "Report a change. The card shows which duty it touches and what approving does. Decide it, then open the Audit log.",
+    title: "Review a change to Farhana’s work",
     leaves: ["leave-farhana"],
     draft: (leave) => `change.${leave}`,
   },
   {
     who: "rafiq",
     stage: "return",
-    title: "Return Guard: a duty moved for good without the employee's agreement",
-    notice:
-      "Press Jump to the return day (demo). One duty stays with a colleague and nobody asked the employee. The leave cannot close until they decide.",
+    title: "Check what changed during leave",
     leaves: ["leave-nusrat", "leave-farhana"],
     group: "return",
   },
   {
     who: "employee",
     stage: "return",
-    title: "The employee's decision resolves it",
-    notice:
-      "Press Explain to read what changed in Bangla and English, then Return it to me. The Return Guard clears. The manager can now close the leave.",
+    title: "Choose what comes back",
     leaves: ["leave-nusrat", "leave-farhana"],
     group: "return",
   },

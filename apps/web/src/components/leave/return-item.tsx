@@ -192,13 +192,19 @@ export function ReturnItemRow({
           {isEmployee && differs && !item.employee_agreed && (
             <>
               {(item.outcome !== "changed" || item.phase_until) && (
-                <Button size="sm" onClick={() => decide.mutate("return")} busy={decide.isPending}>
+                <Button
+                  data-decision="return"
+                  size="sm"
+                  onClick={() => decide.mutate("return")}
+                  busy={decide.isPending}
+                >
                   Return it to me
                 </Button>
               )}
               <Button
                 size="sm"
                 variant="secondary"
+                data-decision="agree"
                 onClick={() => decide.mutate("agree")}
                 busy={decide.isPending}
               >
@@ -209,7 +215,7 @@ export function ReturnItemRow({
                     : "I agree to the change"}
               </Button>
               {!disputed && (
-                <Button size="sm" variant="ghost" onClick={() => setForm("dispute")}>
+                <Button size="sm" variant="ghost" data-decision="dispute" onClick={() => setForm("dispute")}>
                   Something is wrong
                 </Button>
               )}

@@ -72,6 +72,7 @@ function CurrentNav() {
 }
 
 export function AppSidebar() {
+  const { simulation } = usePersona();
   const { setOpenMobile } = useSidebar();
   return (
     <Sidebar collapsible="icon" role="complementary" aria-label="Shetu sidebar">
@@ -113,9 +114,19 @@ export function AppSidebar() {
             </p>
             AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks
             people.
-            <StartTour className="mt-2 block text-left font-semibold text-white underline underline-offset-4">
-              Take the quick guided tour
-            </StartTour>
+            {!simulation && (
+              <>
+                <a
+                  className="mt-2 block font-bold text-white underline underline-offset-4"
+                  href="/tour?from=workspace"
+                >
+                  Take the guided tour →
+                </a>
+                <StartTour className="mt-2 block text-left font-semibold text-white underline underline-offset-4">
+                  Practice on shared data
+                </StartTour>
+              </>
+            )}
           </div>
         </SidebarGroup>
       </SidebarContent>

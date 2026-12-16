@@ -1,0 +1,1554 @@
+{
+  "hr": {
+    "id": "farzana",
+    "name": "Farzana Haque",
+    "job_title": "HR Manager",
+    "team": "People",
+    "organization": "Shapla Development Foundation (synthetic)",
+    "role": "hr",
+    "skills": [],
+    "signing_limit": 0
+  },
+  "start": {
+    "id": "leave-nusrat",
+    "employee": {
+      "id": "nusrat",
+      "name": "Nusrat Jahan",
+      "job_title": "Senior Executive, Finance and Grants",
+      "team": "Finance",
+      "organization": "Shapla Development Foundation (synthetic)",
+      "role": "employee",
+      "skills": ["donor reporting", "reconciliation", "VAT and TDS"],
+      "signing_limit": 200000
+    },
+    "manager": {
+      "id": "rafiq",
+      "name": "Rafiq Ahmed",
+      "job_title": "Head of Finance",
+      "team": "Finance",
+      "organization": "Shapla Development Foundation (synthetic)",
+      "role": "manager",
+      "skills": ["finance management"],
+      "signing_limit": 1000000
+    },
+    "starts_on": "2027-01-11",
+    "ends_on": "2027-07-05",
+    "handback_days": 14,
+    "status": "planning",
+    "demo_today": null,
+    "job_description": "Senior Executive, Finance and Grants\n- Prepare monthly financial statements for the programme budget.\n- Approve vendor payments up to Tk 2,00,000 and maintain payment records.\n- Prepare quarterly donor financial reports.\n- Monitor budget against actuals and flag variances to the Head of Finance.\n- Support annual external audit.",
+    "interview_language": "auto",
+    "duties": [],
+    "assignments": [],
+    "availability": [
+      {
+        "person_id": "arman",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "jannat",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "karim",
+        "hours_per_week": 4.0,
+        "answered_on": "2026-10-17"
+      },
+      {
+        "person_id": "nabila",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "sumaiya",
+        "hours_per_week": 5.0,
+        "answered_on": "2026-12-16"
+      },
+      {
+        "person_id": "tanvir",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-16"
+      }
+    ],
+    "turns": [],
+    "team": [
+      {
+        "id": "arman",
+        "name": "Arman Chowdhury",
+        "job_title": "Budget Analyst",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["budgeting", "reporting"],
+        "signing_limit": 300000
+      },
+      {
+        "id": "farhana",
+        "name": "Farhana Islam",
+        "job_title": "Accountant",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "employee",
+        "skills": ["payroll", "bank reconciliation"],
+        "signing_limit": 100000
+      },
+      {
+        "id": "imran",
+        "name": "Imran Kabir",
+        "job_title": "Grants Accountant",
+        "team": "Grants",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "employee",
+        "skills": ["grant budgets", "donor reporting"],
+        "signing_limit": 100000
+      },
+      {
+        "id": "jannat",
+        "name": "Jannat Ferdous",
+        "job_title": "Compliance Officer",
+        "team": "Grants",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["grant compliance", "audit"],
+        "signing_limit": 0
+      },
+      {
+        "id": "karim",
+        "name": "Karim Hossain",
+        "job_title": "Accounts Officer",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["reconciliation", "vendor payments", "VAT and TDS"],
+        "signing_limit": 100000
+      },
+      {
+        "id": "mahmud",
+        "name": "Mahmud Hasan",
+        "job_title": "Procurement Officer",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "employee",
+        "skills": ["procurement", "vendor contracts"],
+        "signing_limit": 50000
+      },
+      {
+        "id": "nabila",
+        "name": "Nabila Rahman",
+        "job_title": "Junior Accountant",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["payroll", "data entry"],
+        "signing_limit": 0
+      },
+      {
+        "id": "shirin",
+        "name": "Shirin Akhter",
+        "job_title": "Finance Associate",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "employee",
+        "skills": ["accounts payable"],
+        "signing_limit": 0
+      },
+      {
+        "id": "sumaiya",
+        "name": "Sumaiya Akter",
+        "job_title": "Finance Officer",
+        "team": "Finance",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["petty cash", "payroll", "field office accounts"],
+        "signing_limit": 50000
+      },
+      {
+        "id": "tanvir",
+        "name": "Tanvir Rahman",
+        "job_title": "Grants Officer",
+        "team": "Grants",
+        "organization": "Shapla Development Foundation (synthetic)",
+        "role": "cover",
+        "skills": ["donor reporting", "grant compliance", "audit preparation"],
+        "signing_limit": 0
+      }
+    ],
+    "findings": [
+      {
+        "rule": "R2",
+        "ok": true,
+        "message": "Every suggested duty has been answered.",
+        "refs": []
+      },
+      {
+        "rule": "R3",
+        "ok": true,
+        "message": "Every duty has an owner for every day of the leave.",
+        "refs": []
+      },
+      {
+        "rule": "R4",
+        "ok": true,
+        "message": "No one is asked for more hours than they can spare.",
+        "refs": []
+      },
+      {
+        "rule": "R5",
+        "ok": true,
+        "message": "Nothing is sent to anyone who is away.",
+        "refs": []
+      },
+      {
+        "rule": "R6",
+        "ok": true,
+        "message": "Every assignment ends by 19 Jul 2027.",
+        "refs": []
+      },
+      {
+        "rule": "R7",
+        "ok": true,
+        "message": "Every availability answer is recent.",
+        "refs": []
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": "Everyone holding a signing duty is allowed to sign that amount.",
+        "refs": []
+      }
+    ],
+    "can_approve": false,
+    "interview_done": false,
+    "fit": [],
+    "capacity": [
+      {
+        "person_id": "arman",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 2.0,
+        "remaining": 4.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 2.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "farhana",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "imran",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "jannat",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": 6.0,
+        "commitments": []
+      },
+      {
+        "person_id": "karim",
+        "total": 4.0,
+        "answered_on": "2026-10-17",
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 3.0,
+        "remaining": 1.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 3.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "mahmud",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "nabila",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 6.0,
+        "remaining": 0.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 6.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "shirin",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "sumaiya",
+        "total": 5.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": 5.0,
+        "commitments": []
+      },
+      {
+        "person_id": "tanvir",
+        "total": 6.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": 6.0,
+        "commitments": []
+      }
+    ],
+    "plan_maker": null,
+    "plan_version": "9d5356789bd276d6",
+    "ended": false
+  },
+  "asking": {
+    "turns": [
+      {
+        "speaker": "shetu",
+        "text": "Apnar kaj er moddhe emon kono report ache ja protimash e deadline er moddhe jete hoy, kintu job description e lekha nai?"
+      }
+    ]
+  },
+  "mapped": {
+    "duties": [
+      {
+        "id": "454e9d163d514bc4aec6ce800493ad23",
+        "title": "Monthly donor reconciliation (Donor A)",
+        "detail": "Reconciles Donor A expenses against the ledger before the 10th of each month.",
+        "frequency": "monthly",
+        "hours_per_week": 4.0,
+        "evidence": "said",
+        "quote": "protimash er 10 tarikh er age Donor A er expense reconcile kori",
+        "source": "interview",
+        "confirmed": false,
+        "flag": null,
+        "signing_needed": null
+      },
+      {
+        "id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "title": "Quarterly VAT and TDS certificates",
+        "detail": "Collects VAT and TDS certificates from vendors every quarter.",
+        "frequency": "quarterly",
+        "hours_per_week": 3.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": false,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "5af0d109085d4ed4803b4791a6b89230",
+        "title": "Bank relationship contact",
+        "detail": "The bank's relationship manager contacts only the employee.",
+        "frequency": "weekly",
+        "hours_per_week": 2.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": false,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "a672ed2abe8449d78f20e98be71e327c",
+        "title": "Petty cash approvals above Tk 20,000",
+        "detail": "Approves field-office petty cash requests above Tk 20,000.",
+        "frequency": "weekly",
+        "hours_per_week": 2.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": false,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "4981c1209b31443e806747b2b6c5a76f",
+        "title": "Annual audit preparation folder",
+        "detail": "Prepares the audit folder each March.",
+        "frequency": "yearly",
+        "hours_per_week": 1.0,
+        "evidence": "documented",
+        "quote": "Support annual external audit.",
+        "source": "job_description",
+        "confirmed": false,
+        "flag": null,
+        "signing_needed": null
+      },
+      {
+        "id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "title": "Payroll sheet check for junior colleague",
+        "detail": "Likely checks a junior colleague's payroll sheet before it goes out.",
+        "frequency": "monthly",
+        "hours_per_week": 1.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": false,
+        "flag": null,
+        "signing_needed": null
+      }
+    ],
+    "turns": [
+      {
+        "speaker": "shetu",
+        "text": "Apnar kaj er moddhe emon kono report ache ja protimash e deadline er moddhe jete hoy, kintu job description e lekha nai?"
+      },
+      {
+        "speaker": "employee",
+        "text": "protimash er 10 tarikh er age Donor A er expense reconcile kori"
+      },
+      {
+        "speaker": "shetu",
+        "text": "Apnar kaj er moddhe emon kono report ache ja protimash e deadline er moddhe jete hoy, kintu job description e lekha nai?"
+      }
+    ],
+    "findings": [
+      {
+        "rule": "R2",
+        "ok": false,
+        "message": "4 suggested duties still need the employee's answer: Quarterly VAT and TDS certificates, Bank relationship contact, Petty cash approvals above Tk 20,000, Payroll sheet check for junior colleague.",
+        "refs": [
+          "f2b6f5cae86443f0b40fcdbb319b9e39",
+          "5af0d109085d4ed4803b4791a6b89230",
+          "a672ed2abe8449d78f20e98be71e327c",
+          "cc529b7595a24ec9b8e65db1a68d6074"
+        ]
+      },
+      {
+        "rule": "R3",
+        "ok": false,
+        "message": "Monthly donor reconciliation (Donor A) has no owner from 11 Jan to 05 Jul 2027; Annual audit preparation folder has no owner from 11 Jan to 05 Jul 2027.",
+        "refs": ["454e9d163d514bc4aec6ce800493ad23", "4981c1209b31443e806747b2b6c5a76f"]
+      },
+      {
+        "rule": "R4",
+        "ok": true,
+        "message": "No one is asked for more hours than they can spare.",
+        "refs": []
+      },
+      {
+        "rule": "R5",
+        "ok": true,
+        "message": "Nothing is sent to anyone who is away.",
+        "refs": []
+      },
+      {
+        "rule": "R6",
+        "ok": true,
+        "message": "Every assignment ends by 19 Jul 2027.",
+        "refs": []
+      },
+      {
+        "rule": "R7",
+        "ok": true,
+        "message": "Every availability answer is recent.",
+        "refs": []
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": "Everyone holding a signing duty is allowed to sign that amount.",
+        "refs": []
+      }
+    ],
+    "plan_version": "1a1d28349a0f4951"
+  },
+  "confirmed": {
+    "duties": [
+      {
+        "id": "454e9d163d514bc4aec6ce800493ad23",
+        "title": "Monthly donor reconciliation (Donor A)",
+        "detail": "Reconciles Donor A expenses against the ledger before the 10th of each month.",
+        "frequency": "monthly",
+        "hours_per_week": 4.0,
+        "evidence": "said",
+        "quote": "protimash er 10 tarikh er age Donor A er expense reconcile kori",
+        "source": "interview",
+        "confirmed": true,
+        "flag": null,
+        "signing_needed": null
+      },
+      {
+        "id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "title": "Quarterly VAT and TDS certificates",
+        "detail": "Collects VAT and TDS certificates from vendors every quarter.",
+        "frequency": "quarterly",
+        "hours_per_week": 3.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": true,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "5af0d109085d4ed4803b4791a6b89230",
+        "title": "Bank relationship contact",
+        "detail": "The bank's relationship manager contacts only the employee.",
+        "frequency": "weekly",
+        "hours_per_week": 2.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": true,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "a672ed2abe8449d78f20e98be71e327c",
+        "title": "Petty cash approvals above Tk 20,000",
+        "detail": "Approves field-office petty cash requests above Tk 20,000.",
+        "frequency": "weekly",
+        "hours_per_week": 2.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": true,
+        "flag": "Quote not found in the interview (R1).",
+        "signing_needed": null
+      },
+      {
+        "id": "4981c1209b31443e806747b2b6c5a76f",
+        "title": "Annual audit preparation folder",
+        "detail": "Prepares the audit folder each March.",
+        "frequency": "yearly",
+        "hours_per_week": 1.0,
+        "evidence": "documented",
+        "quote": "Support annual external audit.",
+        "source": "job_description",
+        "confirmed": true,
+        "flag": null,
+        "signing_needed": null
+      },
+      {
+        "id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "title": "Payroll sheet check for junior colleague",
+        "detail": "Likely checks a junior colleague's payroll sheet before it goes out.",
+        "frequency": "monthly",
+        "hours_per_week": 1.0,
+        "evidence": "suggested",
+        "quote": null,
+        "source": "interview",
+        "confirmed": true,
+        "flag": null,
+        "signing_needed": null
+      }
+    ],
+    "findings": [
+      {
+        "rule": "R2",
+        "ok": true,
+        "message": "Every suggested duty has been answered.",
+        "refs": []
+      },
+      {
+        "rule": "R3",
+        "ok": false,
+        "message": "Monthly donor reconciliation (Donor A) has no owner from 11 Jan to 05 Jul 2027; Quarterly VAT and TDS certificates has no owner from 11 Jan to 05 Jul 2027; Bank relationship contact has no owner from 11 Jan to 05 Jul 2027; Petty cash approvals above Tk 20,000 has no owner from 11 Jan to 05 Jul 2027; Annual audit preparation folder has no owner from 11 Jan to 05 Jul 2027; Payroll sheet check for junior colleague has no owner from 11 Jan to 05 Jul 2027.",
+        "refs": [
+          "454e9d163d514bc4aec6ce800493ad23",
+          "f2b6f5cae86443f0b40fcdbb319b9e39",
+          "5af0d109085d4ed4803b4791a6b89230",
+          "a672ed2abe8449d78f20e98be71e327c",
+          "4981c1209b31443e806747b2b6c5a76f",
+          "cc529b7595a24ec9b8e65db1a68d6074"
+        ]
+      },
+      {
+        "rule": "R4",
+        "ok": true,
+        "message": "No one is asked for more hours than they can spare.",
+        "refs": []
+      },
+      {
+        "rule": "R5",
+        "ok": true,
+        "message": "Nothing is sent to anyone who is away.",
+        "refs": []
+      },
+      {
+        "rule": "R6",
+        "ok": true,
+        "message": "Every assignment ends by 19 Jul 2027.",
+        "refs": []
+      },
+      {
+        "rule": "R7",
+        "ok": true,
+        "message": "Every availability answer is recent.",
+        "refs": []
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": "Everyone holding a signing duty is allowed to sign that amount.",
+        "refs": []
+      }
+    ],
+    "plan_version": "2a1f9ed8ee01a2e1"
+  },
+  "risk": {
+    "assignments": [
+      {
+        "id": "a5868cfe100b44ccb58a3fc9cb85bed5",
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Already reconciles vendor payments against the same ledger."
+      },
+      {
+        "id": "b8738f06223b40cca0e3d8923eb23dda",
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Handles VAT and TDS for vendor payments."
+      },
+      {
+        "id": "f8ea8a925d354c04806bcdc429c02238",
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Knows the bank accounts from daily payments."
+      },
+      {
+        "id": "0a842531ae3744a197d6e13d9d7e54d9",
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Runs field office petty cash day to day."
+      },
+      {
+        "id": "84f09434ac32494f994a4c9d991d0321",
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "cover_person_id": "tanvir",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Works on grant compliance and audit files."
+      },
+      {
+        "id": "7cc5d5e3904043298ae39ae51b11b46a",
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Already prepares payroll."
+      }
+    ],
+    "availability": [
+      {
+        "person_id": "arman",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "jannat",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "karim",
+        "hours_per_week": 8.0,
+        "answered_on": "2026-12-16"
+      },
+      {
+        "person_id": "nabila",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-10"
+      },
+      {
+        "person_id": "sumaiya",
+        "hours_per_week": 5.0,
+        "answered_on": "2026-12-16"
+      },
+      {
+        "person_id": "tanvir",
+        "hours_per_week": 6.0,
+        "answered_on": "2026-12-16"
+      }
+    ],
+    "findings": [
+      {
+        "rule": "R2",
+        "ok": true,
+        "message": "Every suggested duty has been answered.",
+        "refs": []
+      },
+      {
+        "rule": "R3",
+        "ok": true,
+        "message": "Every duty has an owner for every day of the leave.",
+        "refs": []
+      },
+      {
+        "rule": "R4",
+        "ok": false,
+        "message": "Karim Hossain: up to 12 h a week needed (9 h here, 3 h already covering other leave), 8 h available, weeks 1 to 26.",
+        "refs": ["karim"]
+      },
+      {
+        "rule": "R5",
+        "ok": true,
+        "message": "Nothing is sent to anyone who is away.",
+        "refs": []
+      },
+      {
+        "rule": "R6",
+        "ok": true,
+        "message": "Every assignment ends by 19 Jul 2027.",
+        "refs": []
+      },
+      {
+        "rule": "R7",
+        "ok": true,
+        "message": "Every availability answer is recent.",
+        "refs": []
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": "Everyone holding a signing duty is allowed to sign that amount.",
+        "refs": []
+      },
+      {
+        "rule": "R12",
+        "ok": true,
+        "message": "Prepared by Rafiq Ahmed. A different person approves it.",
+        "refs": []
+      }
+    ],
+    "fit": [
+      {
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "person_id": "karim",
+        "skills_matched": ["reconciliation"],
+        "hours_this_leave": 9.0,
+        "hours_elsewhere": 3.0,
+        "spare_hours": 8.0,
+        "signing_needed": null,
+        "signing_limit": 100000,
+        "covered_before": ["Bank reconciliation, operating account (for Farhana)"]
+      },
+      {
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "person_id": "karim",
+        "skills_matched": ["vendor payments"],
+        "hours_this_leave": 9.0,
+        "hours_elsewhere": 3.0,
+        "spare_hours": 8.0,
+        "signing_needed": null,
+        "signing_limit": 100000,
+        "covered_before": []
+      },
+      {
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "person_id": "karim",
+        "skills_matched": [],
+        "hours_this_leave": 9.0,
+        "hours_elsewhere": 3.0,
+        "spare_hours": 8.0,
+        "signing_needed": null,
+        "signing_limit": 100000,
+        "covered_before": ["Bank reconciliation, operating account (for Farhana)"]
+      },
+      {
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "person_id": "sumaiya",
+        "skills_matched": ["petty cash", "field office accounts"],
+        "hours_this_leave": 3.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 5.0,
+        "signing_needed": null,
+        "signing_limit": 50000,
+        "covered_before": ["Purchase order approvals under Tk 50,000 (for Mahmud)"]
+      },
+      {
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "person_id": "tanvir",
+        "skills_matched": ["audit preparation"],
+        "hours_this_leave": 1.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 6.0,
+        "signing_needed": null,
+        "signing_limit": 0,
+        "covered_before": []
+      },
+      {
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "person_id": "sumaiya",
+        "skills_matched": ["payroll"],
+        "hours_this_leave": 3.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 5.0,
+        "signing_needed": null,
+        "signing_limit": 50000,
+        "covered_before": []
+      }
+    ],
+    "capacity": [
+      {
+        "person_id": "arman",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 2.0,
+        "remaining": 4.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 2.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "farhana",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "imran",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "jannat",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": 6.0,
+        "commitments": []
+      },
+      {
+        "person_id": "karim",
+        "total": 8.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 9.0,
+        "elsewhere": 3.0,
+        "remaining": -4.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 3.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "mahmud",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "nabila",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 6.0,
+        "remaining": 0.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 6.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "shirin",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "sumaiya",
+        "total": 5.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 3.0,
+        "elsewhere": 0.0,
+        "remaining": 2.0,
+        "commitments": []
+      },
+      {
+        "person_id": "tanvir",
+        "total": 6.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 1.0,
+        "elsewhere": 0.0,
+        "remaining": 5.0,
+        "commitments": []
+      }
+    ],
+    "plan_maker": {
+      "id": "rafiq",
+      "name": "Rafiq Ahmed",
+      "job_title": "Head of Finance",
+      "team": "Finance",
+      "organization": "Shapla Development Foundation (synthetic)",
+      "role": "manager",
+      "skills": ["finance management"],
+      "signing_limit": 1000000
+    },
+    "plan_version": "d75becf55ce99eda"
+  },
+  "good": {
+    "assignments": [
+      {
+        "id": "a5868cfe100b44ccb58a3fc9cb85bed5",
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "cover_person_id": "tanvir",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Changed by the manager."
+      },
+      {
+        "id": "b8738f06223b40cca0e3d8923eb23dda",
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Handles VAT and TDS for vendor payments."
+      },
+      {
+        "id": "f8ea8a925d354c04806bcdc429c02238",
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Knows the bank accounts from daily payments."
+      },
+      {
+        "id": "0a842531ae3744a197d6e13d9d7e54d9",
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Runs field office petty cash day to day."
+      },
+      {
+        "id": "84f09434ac32494f994a4c9d991d0321",
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "cover_person_id": "tanvir",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Works on grant compliance and audit files."
+      },
+      {
+        "id": "7cc5d5e3904043298ae39ae51b11b46a",
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "proposed",
+        "rationale": "Already prepares payroll."
+      }
+    ],
+    "findings": [
+      {
+        "rule": "R2",
+        "ok": true,
+        "message": "Every suggested duty has been answered.",
+        "refs": []
+      },
+      {
+        "rule": "R3",
+        "ok": true,
+        "message": "Every duty has an owner for every day of the leave.",
+        "refs": []
+      },
+      {
+        "rule": "R4",
+        "ok": true,
+        "message": "No one is asked for more hours than they can spare.",
+        "refs": []
+      },
+      {
+        "rule": "R5",
+        "ok": true,
+        "message": "Nothing is sent to anyone who is away.",
+        "refs": []
+      },
+      {
+        "rule": "R6",
+        "ok": true,
+        "message": "Every assignment ends by 19 Jul 2027.",
+        "refs": []
+      },
+      {
+        "rule": "R7",
+        "ok": true,
+        "message": "Every availability answer is recent.",
+        "refs": []
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": "Everyone holding a signing duty is allowed to sign that amount.",
+        "refs": []
+      },
+      {
+        "rule": "R12",
+        "ok": true,
+        "message": "Prepared by Rafiq Ahmed. A different person approves it.",
+        "refs": []
+      }
+    ],
+    "can_approve": true,
+    "fit": [
+      {
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "person_id": "tanvir",
+        "skills_matched": ["donor reporting"],
+        "hours_this_leave": 5.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 6.0,
+        "signing_needed": null,
+        "signing_limit": 0,
+        "covered_before": []
+      },
+      {
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "person_id": "karim",
+        "skills_matched": ["vendor payments"],
+        "hours_this_leave": 5.0,
+        "hours_elsewhere": 3.0,
+        "spare_hours": 8.0,
+        "signing_needed": null,
+        "signing_limit": 100000,
+        "covered_before": []
+      },
+      {
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "person_id": "karim",
+        "skills_matched": [],
+        "hours_this_leave": 5.0,
+        "hours_elsewhere": 3.0,
+        "spare_hours": 8.0,
+        "signing_needed": null,
+        "signing_limit": 100000,
+        "covered_before": ["Bank reconciliation, operating account (for Farhana)"]
+      },
+      {
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "person_id": "sumaiya",
+        "skills_matched": ["petty cash", "field office accounts"],
+        "hours_this_leave": 3.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 5.0,
+        "signing_needed": null,
+        "signing_limit": 50000,
+        "covered_before": ["Purchase order approvals under Tk 50,000 (for Mahmud)"]
+      },
+      {
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "person_id": "tanvir",
+        "skills_matched": ["audit preparation"],
+        "hours_this_leave": 5.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 6.0,
+        "signing_needed": null,
+        "signing_limit": 0,
+        "covered_before": []
+      },
+      {
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "person_id": "sumaiya",
+        "skills_matched": ["payroll"],
+        "hours_this_leave": 3.0,
+        "hours_elsewhere": 0.0,
+        "spare_hours": 5.0,
+        "signing_needed": null,
+        "signing_limit": 50000,
+        "covered_before": []
+      }
+    ],
+    "capacity": [
+      {
+        "person_id": "arman",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 2.0,
+        "remaining": 4.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 2.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "farhana",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "imran",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "jannat",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": 6.0,
+        "commitments": []
+      },
+      {
+        "person_id": "karim",
+        "total": 8.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 5.0,
+        "elsewhere": 3.0,
+        "remaining": 0.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 3.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "mahmud",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "nabila",
+        "total": 6.0,
+        "answered_on": "2026-12-10",
+        "ask_again": false,
+        "here": 0.0,
+        "elsewhere": 6.0,
+        "remaining": 0.0,
+        "commitments": [
+          {
+            "employee_name": "Farhana Islam",
+            "hours_per_week": 6.0,
+            "starts_on": "2026-10-28",
+            "ends_on": "2027-04-13"
+          }
+        ]
+      },
+      {
+        "person_id": "shirin",
+        "total": null,
+        "answered_on": null,
+        "ask_again": true,
+        "here": 0.0,
+        "elsewhere": 0.0,
+        "remaining": null,
+        "commitments": []
+      },
+      {
+        "person_id": "sumaiya",
+        "total": 5.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 3.0,
+        "elsewhere": 0.0,
+        "remaining": 2.0,
+        "commitments": []
+      },
+      {
+        "person_id": "tanvir",
+        "total": 6.0,
+        "answered_on": "2026-12-16",
+        "ask_again": false,
+        "here": 5.0,
+        "elsewhere": 0.0,
+        "remaining": 1.0,
+        "commitments": []
+      }
+    ],
+    "plan_version": "faa2c7173398a269"
+  },
+  "active": {
+    "status": "active",
+    "assignments": [
+      {
+        "id": "a5868cfe100b44ccb58a3fc9cb85bed5",
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "cover_person_id": "tanvir",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Changed by the manager."
+      },
+      {
+        "id": "b8738f06223b40cca0e3d8923eb23dda",
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Handles VAT and TDS for vendor payments."
+      },
+      {
+        "id": "f8ea8a925d354c04806bcdc429c02238",
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "cover_person_id": "karim",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Knows the bank accounts from daily payments."
+      },
+      {
+        "id": "0a842531ae3744a197d6e13d9d7e54d9",
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Runs field office petty cash day to day."
+      },
+      {
+        "id": "84f09434ac32494f994a4c9d991d0321",
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "cover_person_id": "tanvir",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Works on grant compliance and audit files."
+      },
+      {
+        "id": "7cc5d5e3904043298ae39ae51b11b46a",
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "cover_person_id": "sumaiya",
+        "starts_on": "2027-01-11",
+        "ends_on": "2027-07-05",
+        "status": "approved",
+        "rationale": "Already prepares payroll."
+      }
+    ],
+    "plan_version": "1f4ab32c630b4669"
+  },
+  "returning": {
+    "status": "returning",
+    "demo_today": "2027-07-06",
+    "ended": true
+  },
+  "guard": {
+    "items": [
+      {
+        "id": "422bc8ff613e442ca5fc3843f1f47ea6",
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "duty_title": "Monthly donor reconciliation (Donor A)",
+        "hours_per_week": 4.0,
+        "covered_by": ["tanvir"],
+        "outcome": "changed",
+        "holder_id": null,
+        "note": "How this is done changed during the leave: a new reporting template.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 3
+      },
+      {
+        "id": "6799f30fd1a34b8b82661462c6206aca",
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "duty_title": "Quarterly VAT and TDS certificates",
+        "hours_per_week": 3.0,
+        "covered_by": ["karim"],
+        "outcome": "stays_with_cover",
+        "holder_id": "karim",
+        "note": "The employee agreed in month 4 that this can stay.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 3
+      },
+      {
+        "id": "f575464c4dd947768232fd068f9a494d",
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "duty_title": "Bank relationship contact",
+        "hours_per_week": 2.0,
+        "covered_by": ["karim"],
+        "outcome": "stays_with_cover",
+        "holder_id": "karim",
+        "note": "Kept by the cover person. Nobody asked the employee.",
+        "employee_agreed": null,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 2
+      },
+      {
+        "id": "4c140fefb50a4f54bde082bbc790da55",
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "duty_title": "Petty cash approvals above Tk 20,000",
+        "hours_per_week": 2.0,
+        "covered_by": ["sumaiya"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      },
+      {
+        "id": "4be191e0dabd4fd9be4dcdf1f91f27f5",
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "duty_title": "Annual audit preparation folder",
+        "hours_per_week": 1.0,
+        "covered_by": ["tanvir"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      },
+      {
+        "id": "fe06d1b0dfad4047ba5dee70b635ac68",
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "duty_title": "Payroll sheet check for junior colleague",
+        "hours_per_week": 1.0,
+        "covered_by": ["sumaiya"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      }
+    ],
+    "opens_on": "2027-06-21",
+    "open_problem": "Only a running leave with an approved plan has a return to prepare.",
+    "finding": {
+      "rule": "R8",
+      "ok": false,
+      "message": "Moved for good without the employee's agreement: Bank relationship contact. The leave cannot close.",
+      "refs": ["5af0d109085d4ed4803b4791a6b89230"]
+    },
+    "can_close": false,
+    "close_problem": "Moved for good without the employee's agreement: Bank relationship contact. The leave cannot close.",
+    "cover_open": [],
+    "needs": null,
+    "first_weeks_hours": 8.0,
+    "fit": {
+      "rule": "R11",
+      "ok": true,
+      "message": "No return needs given; everything comes back.",
+      "refs": []
+    },
+    "suggestions": [],
+    "phase_approved": false
+  },
+  "clear": {
+    "items": [
+      {
+        "id": "422bc8ff613e442ca5fc3843f1f47ea6",
+        "duty_id": "454e9d163d514bc4aec6ce800493ad23",
+        "duty_title": "Monthly donor reconciliation (Donor A)",
+        "hours_per_week": 4.0,
+        "covered_by": ["tanvir"],
+        "outcome": "changed",
+        "holder_id": null,
+        "note": "How this is done changed during the leave: a new reporting template.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 3
+      },
+      {
+        "id": "6799f30fd1a34b8b82661462c6206aca",
+        "duty_id": "f2b6f5cae86443f0b40fcdbb319b9e39",
+        "duty_title": "Quarterly VAT and TDS certificates",
+        "hours_per_week": 3.0,
+        "covered_by": ["karim"],
+        "outcome": "stays_with_cover",
+        "holder_id": "karim",
+        "note": "The employee agreed in month 4 that this can stay.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 3
+      },
+      {
+        "id": "f575464c4dd947768232fd068f9a494d",
+        "duty_id": "5af0d109085d4ed4803b4791a6b89230",
+        "duty_title": "Bank relationship contact",
+        "hours_per_week": 2.0,
+        "covered_by": ["karim"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee, as the handover agreed.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 3
+      },
+      {
+        "id": "4c140fefb50a4f54bde082bbc790da55",
+        "duty_id": "a672ed2abe8449d78f20e98be71e327c",
+        "duty_title": "Petty cash approvals above Tk 20,000",
+        "hours_per_week": 2.0,
+        "covered_by": ["sumaiya"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      },
+      {
+        "id": "4be191e0dabd4fd9be4dcdf1f91f27f5",
+        "duty_id": "4981c1209b31443e806747b2b6c5a76f",
+        "duty_title": "Annual audit preparation folder",
+        "hours_per_week": 1.0,
+        "covered_by": ["tanvir"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      },
+      {
+        "id": "fe06d1b0dfad4047ba5dee70b635ac68",
+        "duty_id": "cc529b7595a24ec9b8e65db1a68d6074",
+        "duty_title": "Payroll sheet check for junior colleague",
+        "hours_per_week": 1.0,
+        "covered_by": ["sumaiya"],
+        "outcome": "returns",
+        "holder_id": null,
+        "note": "Returns to the employee unchanged.",
+        "employee_agreed": true,
+        "employee_note": "",
+        "phase_until": null,
+        "revision": 1
+      }
+    ],
+    "finding": {
+      "rule": "R8",
+      "ok": true,
+      "message": "Nothing has moved for good without the employee's agreement.",
+      "refs": []
+    },
+    "can_close": true,
+    "close_problem": null,
+    "first_weeks_hours": 10.0
+  }
+}

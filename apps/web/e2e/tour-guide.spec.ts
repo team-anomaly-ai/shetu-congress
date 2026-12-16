@@ -79,15 +79,15 @@ test.describe("interview", () => {
     expect(r.type).toContain("Donor A");
   });
 
-  test("another visitor already started it: confirm the waiting duties, no sentence offered", () => {
+  test("already started it: confirm the waiting duties, no sentence offered", () => {
     const r = g(STEP.interview, facts(leave({ turns: 3, duties: 6, suggested: 2 })))!;
     expect(r.state).toBe("todo");
-    expect(r.text).toContain("already been started by another visitor");
+    expect(r.text).toContain("in progress");
     expect(r.text).toContain("2 duties wait");
     expect(r.type).toBeUndefined();
   });
 
-  test("the duties are confirmed, or the leave moved on: it says an earlier visitor finished", () => {
+  test("the duties are confirmed, or the leave moved on: it says the interview is complete", () => {
     for (const l of [
       leave({ turns: 3, duties: 6 }),
       leave({ status: "active", turns: 3, duties: 6 }),
@@ -95,7 +95,7 @@ test.describe("interview", () => {
     ]) {
       const r = g(STEP.interview, facts(l))!;
       expect(r.state).toBe("done");
-      expect(r.text).toContain("An earlier visitor already finished");
+      expect(r.text).toContain("This interview is complete");
       expect(r.type).toBeUndefined();
     }
   });
@@ -158,13 +158,13 @@ test.describe("cover plan", () => {
     expect(r.text).toContain("nothing to fix");
   });
 
-  test("already approved by an earlier visitor", () => {
+  test("already approved", () => {
     const r = g(
       STEP.cover,
       facts(leave({ status: "active", turns: 3, duties: 6, assignments: [{ status: "approved" }] })),
     )!;
     expect(r.state).toBe("done");
-    expect(r.text).toContain("already approved by an earlier visitor");
+    expect(r.text).toContain("already approved");
   });
 });
 
@@ -224,7 +224,7 @@ test.describe("handover and change reports", () => {
   test("a change another visitor left waiting is shown, not asked for again", () => {
     const r = g(STEP.change, facts(leave(running), [change("proposed", "Payroll moved to Tuesday.")]))!;
     expect(r.state).toBe("todo");
-    expect(r.text).toContain('already waiting from another visitor: "Payroll moved to Tuesday."');
+    expect(r.text).toContain('waiting for review: "Payroll moved to Tuesday."');
     expect(r.type).toBeUndefined();
   });
 
@@ -293,7 +293,7 @@ test.describe("Return Guard", () => {
     expect(resolved.text).toContain("already clear");
     const closed = g(STEP.guard, facts(leave({ ...active, status: "closed" })))!;
     expect(closed.state).toBe("done");
-    expect(closed.text).toContain("resolved by an earlier visitor");
+    expect(closed.text).toContain("resolved");
   });
 
   test("the employee's decision: needed, already made, or the leave is closed", () => {

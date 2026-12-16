@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useState } from "react";
 
 // Words typed but not yet sent survive a reload or a dropped connection. They stay in this tab only
 // and are removed on sign-out.
@@ -27,17 +27,22 @@ export function fillDraft(key: string, text: string) {
   window.dispatchEvent(new CustomEvent(FILLED, { detail: key }));
 }
 
+export const SampleDrafts = createContext<Record<string, string> | null>(null);
+
 export function useDraft(key: string): [string, (value: string) => void] {
-  const [value, setValue] = useState(() => load(key));
+  const samples = useContext(SampleDrafts);
+  const [value, setValue] = useState(() => (samples ? (samples[key] ?? "") : load(key)));
   useEffect(() => {
+    if (samples) return;
     const on = (e: Event) => {
       if ((e as CustomEvent<string>).detail === key) setValue(load(key));
     };
     window.addEventListener(FILLED, on);
     return () => window.removeEventListener(FILLED, on);
-  }, [key]);
+  }, [key, samples]);
   const set = useCallback(
     (next: string) => {
+      if (samples) return;
       setValue(next);
       try {
         if (next) window.sessionStorage.setItem(PREFIX + key, next);
@@ -46,7 +51,7 @@ export function useDraft(key: string): [string, (value: string) => void] {
         /* storage blocked: the words stay on screen */
       }
     },
-    [key],
+    [key, samples],
   );
   return [value, set];
 }

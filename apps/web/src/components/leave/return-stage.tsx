@@ -47,7 +47,7 @@ export function ReturnStage({ leave, me, view }: { leave: LeaveDetail; me: Perso
   const listed = items.filter((i) => !needsAnswer(i));
   const canOpen = Boolean(view && !view.open_problem);
   const jump = (
-    <Button variant="secondary" onClick={() => forward.mutate()} busy={forward.isPending}>
+    <Button data-tour="jump" variant="secondary" onClick={() => forward.mutate()} busy={forward.isPending}>
       <FastForward className="size-3.5" aria-hidden />
       Jump to the return day (demo)
     </Button>

@@ -51,6 +51,9 @@ const SLOW_MS = 5_000;
 const GIVE_UP_MS = 90_000;
 
 async function watched(request: Request): Promise<Response> {
+  // Fail closed if any component in the simulated workspace tries to use the live transport.
+  if (typeof window !== "undefined" && /^\/tour\/?$/.test(window.location.pathname))
+    throw new Error("Live requests are disabled in the tour.");
   let slow = false;
   const timer =
     request.method === "GET" && typeof window !== "undefined"
