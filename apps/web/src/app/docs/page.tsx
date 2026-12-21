@@ -103,7 +103,7 @@ const EVALUATION_VAGUE = [
 ] as const;
 
 const LIMITS = [
-  "A prototype ready for a pilot, not a production service. All data is synthetic and every screen says so.",
+  "A prototype built for a pilot, not a production service. All data is synthetic and every screen says so.",
   "Every demo account shares one password. A real deployment signs people in through the organization's identity provider; that is not built yet.",
   "Messages to cover colleagues are shown, not emailed.",
   "Hosting and the main AI models run on free plans with small limits. A local model is supported and has been run, but it is weaker, especially in Bangla.",

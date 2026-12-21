@@ -729,3 +729,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** With the local dev server (`next dev`), "the account menu switches demo account in one step" can fail because the Next.js error overlay for the "instant navigation" dev warning on `/` sits over the account button. It passes against the production build, which is what CI uses.
 - **Next person, start here:** nothing for this.
 - **Setup to refresh:** none.
+
+### 2026-12-21: Ahmad Maruf Hossain : docs page says "built for a pilot", not "ready for a pilot"
+
+- **Did:** The docs page described the product as "A prototype ready for a pilot". Real sign-in and data deletion are not built, so real data cannot be used yet; it now says "A prototype built for a pilot, not a production service." One line of text, no logic change.
+- **Left unfinished:** none.
+- **Stubbed or fake:** none.
+- **Broken or risky:** none known.
+- **Next person, start here:** nothing for this.
+- **Setup to refresh:** none.
