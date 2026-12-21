@@ -102,7 +102,9 @@ function SignIn() {
         </div>
       </aside>
 
-      <main className="flex justify-center bg-background px-4 py-8 sm:px-8 lg:h-dvh lg:overflow-y-auto">
+      {/* `relative` keeps the people search's visually hidden label inside this scroller. Without it the
+          label is placed against the page, stretches it past the screen and adds a second scrollbar. */}
+      <main className="relative flex justify-center bg-background px-4 py-8 sm:px-8 lg:h-dvh lg:overflow-y-auto">
         <div className="my-auto w-full max-w-md">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <ArchLogo className="h-6 w-auto" />

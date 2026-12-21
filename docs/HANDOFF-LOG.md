@@ -711,3 +711,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** Not tried on a real phone. Starting practice from the sidebar can show "Press Continue as Rafiq" for a moment while the sign-in answers.
 - **Next person, start here:** Try `/tour` on a real phone.
 - **Setup to refresh:** none.
+
+### 2026-12-21: Ahmad Maruf Hossain : sign-in page had two scrollbars
+
+- **Did:** On wide screens shorter than about 870 pixels, the sign-in page showed two scrollbars, and scrolling the outer one moved the crimson panel and left a blank strip. The people search has a visually hidden label positioned absolutely; the right-hand `main` was not a positioning container, so the label was placed against the page and made it taller than the screen (26 px at 1366x768, 194 px at 1024x600). `main` is now `relative`. Checked on the live page by adding the class in a browser: the overflow went to 0 at 1024x600, 1280x650, 1366x768 and 1918x870. Prettier, ESLint and TypeScript pass.
+- **Left unfinished:** none.
+- **Stubbed or fake:** none.
+- **Broken or risky:** none known.
+- **Next person, start here:** nothing for this.
+- **Setup to refresh:** none.
