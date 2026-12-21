@@ -95,6 +95,7 @@ function NewLeave() {
               onChange={setEmployee}
               label="Who is going on leave"
               emptyLabel="Choose a person"
+              searchable
             />
             {chosen && (
               <span className="text-xs text-muted-foreground">

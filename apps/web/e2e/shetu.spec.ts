@@ -169,6 +169,9 @@ test("a manager starts a new leave without giving a reason", async ({ page }) =>
   await page.getByRole("link", { name: "New leave" }).first().click();
   await expect(page.getByText("Shetu never asks why someone is away.")).toBeVisible();
   await page.getByRole("combobox", { name: "Who is going on leave" }).click();
+  // The list is grouped by team and can be searched by name, job or team.
+  await page.getByRole("combobox", { name: "Search people" }).fill("Accounts Officer");
+  await expect(page.getByRole("option")).toHaveCount(1);
   await page.getByRole("option", { name: /Karim Hossain/ }).click();
   await page.getByRole("button", { name: "Create leave" }).click();
   await expect(page).toHaveURL(/\/leaves\/(?!new)/);

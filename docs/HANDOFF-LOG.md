@@ -720,3 +720,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** none known.
 - **Next person, start here:** nothing for this.
 - **Setup to refresh:** none.
+
+### 2026-12-21: Ahmad Maruf Hossain : employee pickers grouped by team, New leave picker searchable
+
+- **Did:** `PersonSelect` now groups people under a team heading (teams and names in alphabetical order; no heading when everyone is in one team). This is an ordering only, never a ranking. On **New leave**, "Who is going on leave" is now a searchable list (Popover and Command, the same parts as the account menu): it searches by name, job title or team. The cover and return pickers keep the plain menu, now grouped. The New leave browser test searches before choosing. 108 browser tests pass against a production build (`next start`); Prettier, ESLint, TypeScript and the build pass.
+- **Left unfinished:** People still come only from the seed. Adding people by hand or importing them from a CSV or an HR system is the next step after Congress, not before.
+- **Stubbed or fake:** none.
+- **Broken or risky:** With the local dev server (`next dev`), "the account menu switches demo account in one step" can fail because the Next.js error overlay for the "instant navigation" dev warning on `/` sits over the account button. It passes against the production build, which is what CI uses.
+- **Next person, start here:** nothing for this.
+- **Setup to refresh:** none.
