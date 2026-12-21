@@ -738,3 +738,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** none known.
 - **Next person, start here:** nothing for this.
 - **Setup to refresh:** none.
+
+### 2026-12-21: Mohammad Mahadi Hasan : market research
+
+- **Did:** Wrote `docs/MARKET-RESEARCH.md`: competitors and alternatives, target segment, market size (TAM, SAM, SOM), pricing options, laws, a second country (India), running the AI on an organisation's own server, risks, and a source table with a link and date for every figure. It combines desk research with combined findings from the four interviews at three workplaces. Updated the README roadmap (interviews started; a yearly fee per employee instead of per-leave pricing) and `docs/PROJECT-STATE.md` (E2 in progress, new task M1 done, known gaps).
+- **Left unfinished:** The number of long leaves a year, willingness to pay and who holds the budget are unknown; only a buyer can answer them. The official gazette text of the 2026 Labour Act was not read.
+- **Stubbed or fake:** Nothing. The price (Tk 30 per employee per month) is an assumption and is marked so. The market figures are ceilings, not forecasts. No SOM figure is given on purpose.
+- **Broken or risky:** The interview records are private. Never add names, workplaces, sectors or individual answers to this repository; `docs/MARKET-RESEARCH.md` holds combined findings only. Do not say 2,588 women left banks because of maternity: reporting links part of that fall to board restructuring.
+- **Next person, start here:** For the pitch, take facts only from the sources table in `docs/MARKET-RESEARCH.md`. For S1, the competitor table there names the rival handover tools.
+- **Setup to refresh:** none.

@@ -607,11 +607,11 @@ Full step-by-step instructions, including first-time setup, are in [docs/deploym
 
 | Horizon | Item |
 |---|---|
-| Final round (Dec 2026) | Done: deployed demo with live AI, and a comparison against a plain checklist and a general chatbot on synthetic cases. Not yet done: interviews with managers and HR |
+| Final round (Dec 2026) | Done: deployed demo with live AI, and a comparison against a plain checklist and a general chatbot on synthetic cases. Started: four interviews at three workplaces and desk market research, in [docs/MARKET-RESEARCH.md](docs/MARKET-RESEARCH.md). No customer, pilot or confirmed price yet |
 | Next | Real sign-in (OIDC) and organization accounts; email and calendar import for duties; Bangla voice input |
 | Sector packs | Garments (skill-matrix import and maternity-benefit compliance checks), hospitals (rosters), schools (timetables) |
 | Country packs | Leave rules per country, starting with Bangladesh and the ILO baseline |
-| Scale | Organization-hosted local models; HRIS integrations; per-leave pricing for organizations and NGO pilots |
+| Scale | Organization-hosted local models; HRIS integrations; a yearly fee per employee (an assumption, untested) and free pilots first |
 
 ---
 
