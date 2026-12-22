@@ -747,3 +747,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** The interview records are private. Never add names, workplaces, sectors or individual answers to this repository; `docs/MARKET-RESEARCH.md` holds combined findings only. Do not say 2,588 women left banks because of maternity: reporting links part of that fall to board restructuring.
 - **Next person, start here:** For the pitch, take facts only from the sources table in `docs/MARKET-RESEARCH.md`. For S1, the competitor table there names the rival handover tools.
 - **Setup to refresh:** none.
+
+### 2026-12-22: Ahmad Maruf Hossain : live demo outage (Neon compute hours), new liveness route
+
+- **Did:** The live demo was down because the Neon project had used its 100 free compute hours for the month. Ahmad pointed `SHETU_DATABASE_URL` at a new Neon project; the API migrated and seeded it on start. The cause: monitors and Render's health check call `/healthz`, which queries the database, so Neon never slept. Added `/livez`, which never opens the database (with a test), and moved the keep-alive workflow, the Docker health check, `render.yaml` and the deployment guide to it. `/healthz` is unchanged.
+- **Left unfinished:** Two settings live outside this repository and must be changed by hand to `/livez`: the Health Check Path in the Render dashboard and the address in the uptime monitor. Until both are done the new database will not sleep either.
+- **Stubbed or fake:** none.
+- **Broken or risky:** GitHub runs the keep-alive workflow only about every six hours, not every ten minutes, so the uptime monitor is what really keeps the API awake. Do not pause it before Congress Day. The first request after the database has slept is slightly slower.
+- **Next person, start here:** Check the compute hours in the Neon console a day after both settings are changed; they should have almost stopped rising.
+- **Setup to refresh:** none.

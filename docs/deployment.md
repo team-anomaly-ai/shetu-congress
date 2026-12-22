@@ -32,7 +32,7 @@ The schema is created by Alembic when the API starts; nothing needs to be run in
    | Root Directory | `apps/api` |
    | Dockerfile Path | `./Dockerfile` |
    | Instance type | Free |
-   | Health Check Path (Advanced) | `/healthz` |
+   | Health Check Path (Advanced) | `/livez` (not `/healthz`, which queries the database) |
 
 3. Environment variables (do not paste a local `.env`, which sets `SHETU_ENVIRONMENT=local`; the Docker image already sets production):
 
@@ -50,6 +50,8 @@ The schema is created by Alembic when the API starts; nothing needs to be run in
 
 4. Deploy. A healthy first start logs `Running upgrade -> …, initial schema`, `seed.inserted` and `startup environment=production provider=groq`.
 5. Check https://shetu-api.onrender.com (status page) and `/healthz`.
+
+Uptime monitors must also call `/livez`. `/healthz` queries Neon, and frequent calls keep it awake until its monthly free compute hours run out, which took the demo down on 22 December 2026.
 
 The free instance sleeps after about 15 minutes without traffic and takes up to a minute to wake. Open the status page a few minutes before testing, presenting or recording.
 

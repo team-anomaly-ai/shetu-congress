@@ -160,6 +160,12 @@ def create_app() -> FastAPI:
             app_url=settings.app_url,
         )
 
+    @app.api_route("/livez", methods=["GET", "HEAD"], include_in_schema=False)
+    def livez() -> dict[str, str]:
+        """The process is up. Never opens the database: monitors call this all day, and a query
+        each time stops a serverless database from sleeping and uses up its compute hours."""
+        return {"status": "ok"}
+
     @app.get("/healthz", tags=["Operations"], response_model=Health)
     def healthz(request: Request) -> Response:
         """Liveness and dependency checks. Browsers get a page; everything else gets JSON."""

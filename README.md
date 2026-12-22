@@ -513,6 +513,7 @@ All routes are under `/api/v1`. Sign in with `POST /session` (in the demo, a per
 | `POST` | `/cover/{token}/changes` | signed cover link | Report a change to their own duties |
 | `POST` | `/leaves/{id}/demo/fast-forward` | manager (demo mode) | Put this one leave on its return day, marked as a demo date; opens the return with scripted proposals if it is not open yet |
 | `POST` | `/demo/reset` | HR (demo mode) | Restore the synthetic demo data |
+| `GET` | `/livez` | anyone, outside `/api/v1` | The process is up; never opens the database. For uptime monitors and the host's health check |
 | `GET` | `/healthz` | anyone, outside `/api/v1` | Database and AI checks, version, uptime. HTML for browsers, JSON otherwise (`503` when degraded) |
 
 ---
@@ -563,7 +564,7 @@ The live demo runs on three managed services, all on free plans:
 | Component | Service | Region | How it is configured |
 |---|---|---|---|
 | Database | [Neon](https://neon.tech) serverless PostgreSQL | Singapore | One project, database `neondb`, pooled connection string |
-| API | [Render](https://render.com) web service | Singapore | Docker build from `apps/api` ([`Dockerfile`](apps/api/Dockerfile), blueprint in [`render.yaml`](render.yaml)); runs `alembic upgrade head` and seeds an empty database on start; health check `/healthz` |
+| API | [Render](https://render.com) web service | Singapore | Docker build from `apps/api` ([`Dockerfile`](apps/api/Dockerfile), blueprint in [`render.yaml`](render.yaml)); runs `alembic upgrade head` and seeds an empty database on start; health check `/livez` |
 | Web | [Vercel](https://vercel.com) | Global edge | Next.js project rooted at `apps/web`; redeploys on every push to `main` |
 
 **API environment on Render**

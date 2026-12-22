@@ -39,7 +39,7 @@ Judging criteria: Innovation 20, Technical execution 20, Business model and glob
 - Guided simulation: 15 highlights on the workspace screens at `/tour`, using sample data and prepared replies. No API calls or stored responses. Highlights scroll and the guide docks at the bottom on narrow screens. See `docs/demo.md`.
 - Practice on shared data: a short bar over the real screens (eight steps, started by **Try the live app** on the sign-in page or from the sidebar). It words each step from the leave's current state, switches demo accounts for the visitor, never resets data, and can go back to step 1. HR's "Reset demo data" is the only restore. The header says whether the AI is live or "Prepared replies, not live AI". Notes and the state table are in `docs/demo.md`.
 - Quality: on 15 Dec, 309 API tests passed and 28 were skipped locally (the 28 need PostgreSQL and run in CI; 337 in all), and on 17 Dec 108 browser tests passed on `main` (Playwright, six spec files, including 30 tour-wording unit tests, 3 cover-hour unit tests, 11 shared-practice tests that drive the real API and 11 tests of the simulation and the two ways in). CI runs on every push and was green on `main` at `fc9001f`.
-- The API is kept awake by an uptime monitor.
+- The API is kept awake by an uptime monitor. It must call `/livez`, not `/healthz`, or the database never sleeps.
 
 ## Tasks
 

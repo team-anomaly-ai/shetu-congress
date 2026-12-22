@@ -1,7 +1,8 @@
 name: Keep the API awake
 # Render's free plan sleeps after about 15 minutes without traffic, and waking takes about 30 s.
-# This visits the health check every 10 minutes so judges never wait. One always-on service fits
-# within Render's free monthly hours.
+# This visits the liveness check so judges never wait. GitHub often runs it hours late, so an uptime
+# monitor does the same. Use /livez, never /healthz: that one queries Neon, which then never sleeps
+# and runs out of free compute hours. One always-on service fits within Render's free monthly hours.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -13,5 +14,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Ping the API health check
-        run: curl --silent --show-error --max-time 90 --output /dev/null --write-out "%{http_code}\n" https://shetu-api.onrender.com/healthz
+      - name: Ping the API liveness check
+        run: curl --silent --show-error --max-time 90 --output /dev/null --write-out "%{http_code}\n" https://shetu-api.onrender.com/livez

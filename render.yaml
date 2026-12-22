@@ -8,7 +8,7 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     region: singapore
-    healthCheckPath: /healthz
+    healthCheckPath: /livez  # not /healthz: that queries Neon and would keep it awake
     autoDeploy: true
     envVars:
       - key: SHETU_ENVIRONMENT

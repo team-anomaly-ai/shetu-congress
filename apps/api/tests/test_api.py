@@ -1,5 +1,6 @@
 """End-to-end flow in replay mode, plus permission checks (R9)."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from shetu_api.ai.gateway import get_gateway
@@ -10,6 +11,20 @@ NUSRAT = "/api/v1/leaves/leave-nusrat"
 
 def test_health(client: TestClient) -> None:
     assert client.get("/healthz").json()["status"] == "ok"
+
+
+def test_livez_never_opens_the_database(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_database() -> None:
+        raise AssertionError("the liveness check must not use the database")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("shetu_api.health.get_engine", no_database)
+        patch.setattr("shetu_api.db.get_engine", no_database)
+        assert client.get("/healthz").status_code == 503  # the readiness check does use it
+        assert client.get("/livez").json() == {"status": "ok"}
+        assert client.head("/livez").status_code == 200
 
 
 def test_persona_required(client: TestClient) -> None:
