@@ -756,3 +756,12 @@ Write an entry at the end of every working session, even a short one. Keep it fa
 - **Broken or risky:** GitHub runs the keep-alive workflow only about every six hours, not every ten minutes, so the uptime monitor is what really keeps the API awake. Do not pause it before Congress Day. The first request after the database has slept is slightly slower.
 - **Next person, start here:** Check the compute hours in the Neon console a day after both settings are changed; they should have almost stopped rising.
 - **Setup to refresh:** none.
+
+### 2026-12-22: Ahmad Maruf Hossain : correction to the outage entry above
+
+- **Did:** Read the Render logs and settings. The Health Check Path in the Render dashboard is empty, so Render was not calling `/healthz`. The caller is the outside uptime monitor: about every five minutes it sends `HEAD /healthz`, gets 405, then sends `GET /healthz`, which queries Neon. `/livez` is live and accepts both `HEAD` and `GET`. CI passed on `577f875`.
+- **Left unfinished:** One setting, not two: change the uptime monitor's address to `https://shetu-api.onrender.com/livez`. Leave the Render setting empty.
+- **Stubbed or fake:** none.
+- **Broken or risky:** Until the monitor is changed, the new Neon project keeps using compute hours at the old rate. Do not pause the monitor; it keeps the API awake.
+- **Next person, start here:** nothing else for this.
+- **Setup to refresh:** none.
